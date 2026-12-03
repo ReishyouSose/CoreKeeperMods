@@ -1,4 +1,4 @@
-{
+﻿{
     "name": "PointShop",
     "rootNamespace": "",
     "references": [
@@ -108,6 +108,8 @@
         "Pug.ECS.Hybrid.dll",
         "Pug.ECS.Serialization.dll",
         "Pug.ECS.Serialization.DOTS100.dll",
+        "Pug.ECS.States.Components.dll",
+        "Pug.ECS.SystemGroups.dll",
         "Pug.Mods.dll",
         "Pug.ObjectIDCategory.dll",
         "Pug.Objects.dll",

@@ -17,8 +17,8 @@ MonoBehaviour:
       m_low: 0
       m_high: 0
   m_address:
-    m_low: 8080731486718618921
-    m_high: -7382325550527778424
+    m_low: 5336242094891862037
+    m_high: -4014210917486555997
   m_dynamicCollections:
     m_list: []
   m_localizedTexts:
@@ -54,7 +54,7 @@ MonoBehaviour:
         m_address:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
-      title: 
+      title: "\u4F7F\u7528\u6EDA\u8F6E\u5207\u6362\u9875\u7801"
       description: "\u6C34\u6876\u4EC5\u4F5C\u63D0\u793A\uFF0C\u5B9E\u9645\u4E0A\u4E0D\u9700\u8981\n\u6728\u9504\u5934\u610F\u5473\u7740\u9700\u8981\u4EFB\u610F\u9504\u5934\uFF0C\u4F46\u4E0D\u4F1A\u6D88\u8017\u8010\u4E45\u5EA6"
     - m_language:
         m_address:
@@ -66,7 +66,7 @@ MonoBehaviour:
         m_address:
           m_low: 681352171529052915
           m_high: 2314507893210082619
-      title: 
+      title: Use scroll wheel to switch page number
       description: 'Water bucket just a tip, it''s not actually needed
 
         Wood
@@ -137,7 +137,7 @@ MonoBehaviour:
       m_address:
         m_low: 0
         m_high: 0
-    title: 
+    title: Use scroll wheel to switch page number
     description: 'Water bucket just a tip, it''s not actually needed
 
       Wood

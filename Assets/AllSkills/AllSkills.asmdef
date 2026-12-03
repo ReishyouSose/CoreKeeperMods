@@ -111,6 +111,7 @@
         "Pug.ObjectIDCategory.dll",
         "Pug.Objects.dll",
         "Pug.Other.dll",
+        "Pug.ECS.SystemGroups.dll",
         "Pug.PP.dll",
         "Pug.UnityExtensions.dll",
         "Pug.UnityExtensions.Editor.dll",

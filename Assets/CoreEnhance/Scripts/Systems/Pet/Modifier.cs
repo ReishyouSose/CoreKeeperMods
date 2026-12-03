@@ -56,8 +56,8 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class PetModifierServer : PugSimulationSystemBase
     {
-        private ComponentLookup<PetCD> petLookup;
         private ComponentLookup<PetSkinCD> petSkinLookup;
+        private BufferLookup<PetSkinPoolBuffer> petSkinPoolLookup;
         private ComponentLookup<PetOwnerCD> petOwnerLookup;
         private BufferLookup<PetTalentBuffer> petTalentLookup;
         private BufferLookup<PetTalentPoolBuffer> petTalentPoolLookup;
@@ -65,8 +65,8 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
         private InventoryAuxDataSystem invSystem;
         protected override void OnCreate()
         {
-            petLookup = SystemAPI.GetComponentLookup<PetCD>();
             petSkinLookup = SystemAPI.GetComponentLookup<PetSkinCD>();
+            petSkinPoolLookup = SystemAPI.GetBufferLookup<PetSkinPoolBuffer>();
             petOwnerLookup = SystemAPI.GetComponentLookup<PetOwnerCD>();
             petTalentLookup = SystemAPI.GetBufferLookup<PetTalentBuffer>();
             petTalentPoolLookup = SystemAPI.GetBufferLookup<PetTalentPoolBuffer>();
@@ -81,8 +81,8 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
                 return;
             var ecb = CreateCommandBuffer();
             var database = this.database;
-            var petLookup = this.petLookup;
             var petSkinLookup = this.petSkinLookup;
+            var petSkinPoolLookup = this.petSkinPoolLookup;
             var petOwnerLookup = this.petOwnerLookup;
             var petTalentLookup = this.petTalentLookup;
             var petTalentPoolLookup = this.petTalentPoolLookup;
@@ -105,25 +105,18 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
                     case PetModifyID.ResetSkin:
                         if (!InventoryUtility.HasObject(containerLookup, player, ObjectID.AncientCoin, 200))
                             return;
-                        int max = petLookup[pet].maxSkins;
-                        if (max < 2)
+                        Entity skinPet = PugDatabase.GetPrimaryPrefabEntity(id, database, objBuffer.variation);
+                        if (!petSkinPoolLookup.TryGetBuffer(skinPet, out var skins) || skins.Length < 2)
                             return;
                         if (!accessor.TryGetComponentData(auxIndex, petSkinLookup, out var skinCD))
                             return;
-                        var oldSkin = skinCD.skinIndex;
+                        var oldSkin = skinCD.currentSkin;
                         var skin = oldSkin;
                         while (skin == oldSkin)
-                            skin = rng.NextInt(max);
+                            skin = skins[rng.NextInt(skins.Length)].skinID;
                         invChangeBuffer.Add(new InventoryChangeBuffer()
                         {
-                            inventoryChangeData = new()
-                            {
-                                inventoryAction = InventoryAction.SetPetSkin,
-                                index1 = index,
-                                index2 = skin,
-                                objectID = id,
-                                inventory1 = player
-                            },
+                            inventoryChangeData = Create.SetPetSkin(player, index, id, objBuffer.variation, skin),
                             playerEntity = player
                         });
                         invChangeBuffer.Add(new()
@@ -135,9 +128,10 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
                     case PetModifyID.RollAllSkill:
                         if (!InventoryUtility.HasObject(containerLookup, player, ObjectID.AncientCoin, 200))
                             return;
-                        if (!petTalentPoolLookup.TryGetBuffer(pet, out var skills))
+                        if (!petTalentPoolLookup.TryGetBuffer(pet, out var skills) || skills.Length == 0)
                             return;
-                        if (!accessor.TryGetBuffer(auxIndex, petTalentLookup, out var talents))
+                        if (!accessor.TryGetBuffer(auxIndex, petTalentLookup, out var talents) ||
+                            talents.Length < 9)
                             return;
                         for (int i = 0; i < 9; i++)
                         {
@@ -169,9 +163,10 @@ namespace Assets.CoreEnhance.Scripts.Systems.Misc
                             return;
                         if (!InventoryUtility.HasObject(containerLookup, player, ObjectID.PetCandyEpic, 100))
                             return;
-                        if (!petTalentPoolLookup.TryGetBuffer(pet, out skills))
+                        if (!petTalentPoolLookup.TryGetBuffer(pet, out skills) || skills.Length == 0)
                             return;
-                        if (!accessor.TryGetBuffer(auxIndex, petTalentLookup, out talents))
+                        if (!accessor.TryGetBuffer(auxIndex, petTalentLookup, out talents) ||
+                            skillIndex >= talents.Length)
                             return;
                         var old = talents[skillIndex];
                         var oldTalent = old.petTalentID;

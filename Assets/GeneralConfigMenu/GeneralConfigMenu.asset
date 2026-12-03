@@ -60,6 +60,8 @@ MonoBehaviour:
       guid: 6c8ad768b892ec74294fbbfb0337cf9a
     - path: Scripts/Scripts/ConfigTags/HideIfTargetEntryDisable.cs
       guid: a3cc163ac6faad04aa7fd8c682fbe155
+    - path: Scripts/Scripts/ConfigTags/DescColor.cs
+      guid: eb9fb6acc19b8b24098d267af12638a9
     - path: Scripts/Scripts/ConfigSync/ConfigSyncSystem.cs
       guid: 3f0cb7386c70da242a445ee51d724c4b
     - path: Scripts/Scripts/ConfigSync/ConfigSyncRpc.cs
@@ -76,16 +78,6 @@ MonoBehaviour:
       guid: 700684cb124c0d14d865b5d21b01646d
     - path: Scripts/GeneralConfigMenuMod.cs
       guid: ad4e5e1338d7d4c4aa8895c3adfef5b1
-    - path: Scripts/Generated/ConfigSyncSystem__System_6585206730.g.cs
-      guid: 
-    - path: Scripts/Generated/Assets.GeneralConfigMenu.Scripts.ConfigSync_ConfigChunkRpcCommandSerializer.cs
-      guid: 
-    - path: Scripts/Generated/Assets.GeneralConfigMenu.Scripts.ConfigSync_ConfigEntryRpcCommandSerializer.cs
-      guid: 
-    - path: Scripts/Generated/Assets.GeneralConfigMenu.Scripts.ConfigSync_ConfigSyncRpcCommandSerializer.cs
-      guid: 
-    - path: Scripts/Generated/Assets.GeneralConfigMenu.Scripts.ConfigSync_SyncAllConfigRpcCommandSerializer.cs
-      guid: 
     - path: Bundles/GeneralConfigMenu_Windows.assetbundle
       guid: 
     - path: Bundles/GeneralConfigMenu_Windows.assetbundle.manifest
@@ -141,6 +133,8 @@ MonoBehaviour:
     hash: 7D5DE2E6F050E5CA089E7615447C0A0896D64F1E83510D7F603DE9333BB8315B:3f60fc9c7efcb9c28813b2158b17aab1
   - path: Assets/GeneralConfigMenu/Data/TextDataBlock/GeneralConfigMenu_Config_General/AdminOnly.asset
     hash: 0FE99CB527CC147A8ACB7FDFBDA4128CBF4E2FD24DAD28A0B7C0AE28A72F650E:4205215400479d75bdf90790606b241c
+  - path: Assets/GeneralConfigMenu/description.txt
+    hash: E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855:939213159a278e8e7df110fa02f049c5
   - path: Assets/GeneralConfigMenu/ModConfigMenu.prefab
-    hash: D1D67C4B5807CAC138B75A14A2596B145FA88CA68AEF9B06990651814831BEB8:f083c3366674c745151f4df469891c5f
+    hash: 49994B9AFD57269AF0761815A6F37B1F52CBA9E74E642C8E2399471B1E5D5CD5:582b88397305fa0ac44081d94ef811f2
   lastBuildLinux: 1

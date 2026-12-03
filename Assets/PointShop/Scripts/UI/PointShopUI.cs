@@ -27,6 +27,7 @@ namespace Assets.PointShop.Scripts.UI
         public UIPointCurrency Enemy;
         public UIPointCurrency Boss;
         private UIZoneSlot current;
+        public string CurrentZoneName => current != null && current.Zone != null ? current.Zone.name : null;
         private GridLayoutUIComponent layout;
         private UIScrollWindow scroll;
         private List<UIShopSlot> slots;
@@ -43,7 +44,7 @@ namespace Assets.PointShop.Scripts.UI
             {
                 UIZoneSlot slot = Instantiate(ZoneTemplate, page);
                 slot.Zone = zone;
-                slot.Icon.sprite = zone.Icon;
+                slot.Icon.sprite = PugDatabase.GetObjectInfo(zone.IconID).smallIcon;
                 slot.gameObject.SetActive(true);
             }
             ZonePanel.gameObject.SetActive(true);

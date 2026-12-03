@@ -1,5 +1,6 @@
 ﻿using Assets.CoreFighter.Scripts.Cores;
 using System;
+using Unity.Collections;
 using Unity.Entities;
 
 namespace Assets.CoreFighter.Scripts.Systems.Misc
@@ -27,6 +28,9 @@ namespace Assets.CoreFighter.Scripts.Systems.Misc
             if (!SystemAPI.TryGetSingletonBuffer<HealthChangeBuffer>(out var buffer))
                 return;
             float percent = value.Value;
+            // 不能边遍历 buffer 边 Add：DynamicBuffer.Add 可能扩容重分配，迭代器会失效。
+            // 先收集到临时列表，遍历完再统一写回。
+            var heals = new NativeList<HealthChangeBuffer>(buffer.Length, Allocator.Temp);
             foreach (var change in buffer)
             {
                 var changer = change.healthChange;
@@ -43,7 +47,7 @@ namespace Assets.CoreFighter.Scripts.Systems.Misc
                 source = FindOwner(source);
                 if (source == Entity.Null)
                     continue;
-                buffer.Add(new()
+                heals.Add(new()
                 {
                     healthChange = new()
                     {
@@ -54,6 +58,9 @@ namespace Assets.CoreFighter.Scripts.Systems.Misc
                     }
                 });
             }
+            for (int i = 0; i < heals.Length; i++)
+                buffer.Add(heals[i]);
+            heals.Dispose();
             base.OnUpdate();
         }
         private Entity FindOwner(Entity source)

@@ -7,7 +7,11 @@ namespace Assets.GeneralConfigMenu.Scripts
     {
         public SpriteRenderer SR;
         private readonly static WaitForSeconds _waitForSeconds0_1 = new(0.1f);
-        private readonly static Color Default = new(1, 1, 1, 150 / 255f);
+        private Color origin;
+        private void Start()
+        {
+            origin = SR.color;
+        }
         public void ShowUnEditableWarning()
         {
             StartCoroutine(UnEditableWarning());
@@ -18,7 +22,7 @@ namespace Assets.GeneralConfigMenu.Scripts
             {
                 SR.color = Color.red;
                 yield return _waitForSeconds0_1;
-                SR.color = Default;
+                SR.color = origin;
                 yield return _waitForSeconds0_1;
             }
         }

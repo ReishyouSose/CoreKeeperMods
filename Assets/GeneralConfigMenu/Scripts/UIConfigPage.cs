@@ -98,12 +98,10 @@ namespace Assets.GeneralConfigMenu.Scripts
                 var list = GeneralConfigMenuMod.Sync.SendConfigChange();
                 var menu = ModConfigMenu.Instance;
                 var mapper = menu.Mapper;
-                bool listenHost = Manager.ecs != null && Manager.ecs.ServerWorld != null;
                 foreach (var (ue, value) in serverChanges)
                 {
                     ue.ServerBox.SetRecord();
-                    if (listenHost)
-                        ue.Entry.SetSerializedValue(value);
+                    // 不在本地先改：服务器（host 也一样）才是权威，等它把生效值广播回来再写 config
                     list.Add((mapper[ue.Entry].id, value));
                 }
                 serverChanges.Clear();

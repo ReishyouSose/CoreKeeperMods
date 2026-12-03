@@ -65,18 +65,22 @@ namespace Assets.CoreEnhance.Scripts.Patchs
             if (!InventoryHandler.TryGetExtraInventoryBuffer<PetTalentBuffer>(containedObject, out var buffers))
                 return;
             __result ??= new();
-            Dictionary<PetTalent, int> talents = new();
+            Dictionary<DataBlockAddress, int> talents = new();
             for (int i = 0; i < buffers.Length; i++)
             {
                 var id = buffers[i].petTalentID;
+                if (id == DataBlockAddress.Empty)
+                    continue;
                 talents.TryGetValue(id, out int count);
                 talents[id] = count + 1;
             }
             StringBuilder builder = new();
             foreach (var talent in talents.OrderByDescending(kv => kv.Value))
             {
+                if (!ScriptableData.TryGetDataBlock<PetTalentDataBlock>(talent.Key, out var info) || info == null)
+                    continue;
                 builder.Append(' ')
-                    .Append(LocalizationManager.GetTranslation("PetTalents/" + talent.Key.ToString() + petType))
+                    .Append(LocalizationManager.GetTranslation("PetTalents/" + info.name + petType))
                     .Append("*")
                     .Append(talent.Value);
             }

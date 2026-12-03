@@ -16,36 +16,46 @@ MonoBehaviour:
     guid: 88cca6ae6a68467d8a5088ca01274e09
     name: BuildingBlueprint
     displayName: 
-    skipSafetyChecks: 1
+    skipSafetyChecks: 0
     disableScripts: 0
     accessesExtraAssemblies: 1
     disableHarmonyPatching: 0
     requiredOn: 3
     files:
-    - path: Scripts/Scripts/UI/UITileTypeSelector.cs
-      guid: f26f47de5f3e49c4abfdff506a3709bc
-    - path: Scripts/Scripts/UI/UITileTarget.cs
-      guid: 79650cd1de802684e82036326610b461
+    - path: Scripts/Scripts/UI/UISkinRoot.cs
+      guid: 7aca31c794f69d04f9ef3158df8267d5
+    - path: Scripts/Scripts/UI/UISkin.cs
+      guid: 757932bc7dff1b34687a304673d57f06
     - path: Scripts/Scripts/UI/UISingleSlot.cs
       guid: 0bde3ed03d416ad4aa38ed76df57bf24
-    - path: Scripts/Scripts/UI/UISelectionMode.cs
-      guid: 5cb6c5ef6dd4cb7479d32a6df76b792b
+    - path: Scripts/Scripts/UI/UISimpleLayer.cs
+      guid: be8d4db76ba351940b5c71369c73835e
+    - path: Scripts/Scripts/UI/UISelectingState.cs
+      guid: 66d4158d2ec14bf08468679497063ba6
+    - path: Scripts/Scripts/UI/UISelectedChecker.cs
+      guid: 2b11866f86f5d6f41a066ab382650878
     - path: Scripts/Scripts/UI/UISaveSearcher.cs
       guid: 0c69586371323b742b9887daf203f4b6
     - path: Scripts/Scripts/UI/UIPlacePivot.cs
       guid: bbcec42e9b33e7247a044f0a898bf554
+    - path: Scripts/Scripts/UI/UIOperator.cs
+      guid: 8fbd259c89bf4a899010db504734005e
+    - path: Scripts/Scripts/UI/UIMaterialButton.cs
+      guid: 0a4a0626e5796014fb5fc80766716094
     - path: Scripts/Scripts/UI/UILinearLayoutContainer.cs
       guid: c515241d664ca064c83474cd0901d2c4
     - path: Scripts/Scripts/UI/UIInputBox.cs
       guid: e23659681034a9d4fa84b1d246d4970d
     - path: Scripts/Scripts/UI/UIFolder.cs
       guid: ffd8a44134f0c1a4a905048796e0c7a5
-    - path: Scripts/Scripts/UI/UIClickOperator.cs
-      guid: 37ae3e13ea60b7c4f888373f0e517851
-    - path: Scripts/Scripts/UI/UIBuildingPreviewWindow.cs
-      guid: c4ea6439b7c265d418d2b41d2658b0d1
+    - path: Scripts/Scripts/UI/UIFilterEntry.cs
+      guid: 79650cd1de802684e82036326610b461
+    - path: Scripts/Scripts/UI/UIBuildingProperty.cs
+      guid: ec3bc175e1c24164497451ba6ceca00b
     - path: Scripts/Scripts/UI/UIBuildingName.cs
       guid: 46c1c9bfb3671844d956af6c83a98f11
+    - path: Scripts/Scripts/UI/UIBuildingMiniMap.cs
+      guid: 9af87c80d3b74df6a83a2d4d10f735f0
     - path: Scripts/Scripts/UI/UIBuildingInfo.cs
       guid: 3557f85dc9c8ade4cafd0369bb763201
     - path: Scripts/Scripts/UI/SelectHandler.cs
@@ -56,72 +66,130 @@ MonoBehaviour:
       guid: 0a85ce3cd4a6e8c4dbc3f065f0b515d4
     - path: Scripts/Scripts/UI/PlacePreviewHanlder.cs
       guid: be88359e00c2a3143bfd7f9fe8c2df31
+    - path: Scripts/Scripts/UI/MarkRenderer.cs
+      guid: 599a068ad0ffa754287125a884fbb674
+    - path: Scripts/Scripts/UI/MarkPool.cs
+      guid: 54bea357b36ea2c4d9813fbc77c5a087
+    - path: Scripts/Scripts/UI/ListSpacer.cs
+      guid: f42b558662bd3c84aa8330d755d101dc
+    - path: Scripts/Scripts/UI/InGameUITextLayer.cs
+      guid: a348fe07e6bc4d24a513873b1e625675
+    - path: Scripts/Scripts/UI/InGameUILayerRoot.cs
+      guid: f3ffa355cc9bcb448bf264bd746c543e
+    - path: Scripts/Scripts/UI/InGameUILayer.cs
+      guid: 7fd4aa8b1937a534a955101ca28f47af
+    - path: Scripts/Scripts/UI/InfoPanelHandler.cs
+      guid: 842779d4b24e9464b8f85148fa1a38ae
+    - path: Scripts/Scripts/UI/ButtonSkinRoot.cs
+      guid: 232ffd984f98412ebd1756734dea20b9
+    - path: Scripts/Scripts/UI/ButtonIconSkin.cs
+      guid: 1987d44535884162901e9e156fa0ca83
+    - path: Scripts/Scripts/UI/BoxSelector.cs
+      guid: a38c53a28ae4d0e43b1975bb07ac32b2
     - path: Scripts/Scripts/UI/BlueprintUI.cs
       guid: 71b00a9eb84248c46863e69f7d832ccd
-    - path: Scripts/Scripts/Systems/BuildingSelectSystem.cs
+    - path: Scripts/Scripts/Systems/SelectionSaveClient.cs
+      guid: cb3c41ef364cc07458aa61d9eb627746
+    - path: Scripts/Scripts/Systems/SelectionOptionSaveSystem.cs
+      guid: 511e27785fbb62e4c83f6925133d3599
+    - path: Scripts/Scripts/Systems/SelectionDisplayClient.cs
+      guid: 6a30ab275d6ce5040abe45267dbb05ab
+    - path: Scripts/Scripts/Systems/BuildingSelectServer.cs
+      guid: 7a8cfb499cf1e624eb5952ba19b772ab
+    - path: Scripts/Scripts/Systems/BuildingSelectClient.cs
       guid: 82266d29a14ec8d4fb466a08b32a440d
-    - path: Scripts/Scripts/Systems/BuildingPlaceSystem.cs
+    - path: Scripts/Scripts/Systems/BuildingPlaceServer.cs
       guid: 9cd18cc0d3577314fad3c3e0eab8068c
+    - path: Scripts/Scripts/Systems/BuildingPlaceClient.cs
+      guid: 7a8d07501e97fc94888c75b0b2c1394f
     - path: Scripts/Scripts/Systems/BlueprintStateChangeSystem.cs
       guid: 0fc9068f5405a7347ab075110ae3aa3c
     - path: Scripts/Scripts/Systems/BlockInputSystem.cs
       guid: 13bacdf129e3d384490cf6f2dbc59e82
-    - path: Scripts/Scripts/Core/UIBoxOperator.cs
-      guid: a970f5f674c68b744a09c67c009ca5be
+    - path: Scripts/Scripts/Enums/UISkinType.cs
+      guid: 8f5292ded6497b24d8f85c2294a0ebc4
+    - path: Scripts/Scripts/Enums/UILayerOrder.cs
+      guid: 8b5447620f1738c46bc78463b520bc00
+    - path: Scripts/Scripts/Enums/SortState.cs
+      guid: cc2ea51677c67cc41b407438f899fd16
+    - path: Scripts/Scripts/Enums/SelectionLayer.cs
+      guid: d3c25e16e9d591e4d96233e1c073f60a
+    - path: Scripts/Scripts/Enums/SelectingEnum.cs
+      guid: 2a2227e1a6b0a6841a1dc85af6cc210c
+    - path: Scripts/Scripts/Enums/PlacePivot.cs
+      guid: a3b44bc715278a64bb0ab88adb1f88a4
+    - path: Scripts/Scripts/Enums/PlaceOperator.cs
+      guid: 06da322a130c76049a2c3a30c07b35a7
+    - path: Scripts/Scripts/Enums/MarkSortOrder.cs
+      guid: 45b121ce1c2462f4a96de5dcdd886196
+    - path: Scripts/Scripts/Enums/MarkColor.cs
+      guid: a627ff9ce11b23e4582a52036142baa4
+    - path: Scripts/Scripts/Enums/EntityTargetType.cs
+      guid: 39451bca638fe8f43be3fa484f68047c
+    - path: Scripts/Scripts/Enums/ClickOperator.cs
+      guid: f2f68efa620080a4e8c8744631c6c8f6
+    - path: Scripts/Scripts/Enums/BuildingSortKey.cs
+      guid: f357967b022aac6489bde2b89e4fade2
+    - path: Scripts/Scripts/Enums/BoxOperator.cs
+      guid: e092e263971380c418ea1985ad4eabd8
+    - path: Scripts/Scripts/Enums/BlueprintUIAction.cs
+      guid: 27aa8282fa451ca4b8478009ab0db0e4
     - path: Scripts/Scripts/Core/TileTargetDataBlock.cs
       guid: cbc6a99b3df8f2b43bd6e2b7466fccd1
-    - path: Scripts/Scripts/Core/TilesInfo.cs
-      guid: 79fa853f0ecef40418746de9e783dcec
-    - path: Scripts/Scripts/Core/SerializeTileInfo.cs
+    - path: Scripts/Scripts/Core/SerializeTiles.cs
       guid: 9d2f7a0fad939734199d580f1cd1b1f0
-    - path: Scripts/Scripts/Core/SelectionLayer.cs
-      guid: d3c25e16e9d591e4d96233e1c073f60a
-    - path: Scripts/Scripts/Core/SelectingEnum.cs
-      guid: 2a2227e1a6b0a6841a1dc85af6cc210c
-    - path: Scripts/Scripts/Core/PlacePivot.cs
-      guid: a3b44bc715278a64bb0ab88adb1f88a4
+    - path: Scripts/Scripts/Core/SerializeEntities.cs
+      guid: 782a369e94746ac4689bc98f376165ed
+    - path: Scripts/Scripts/Core/SelectionTypes.cs
+      guid: 0b991550584183d43807d00a39a960f9
+    - path: Scripts/Scripts/Core/SelectionDisplayCodec.cs
+      guid: 64d66307f76aa0f43bdac4026b28c0e2
+    - path: Scripts/Scripts/Core/SelectedTiles.cs
+      guid: e24aba122b99bc245998ea4bc0369a45
+    - path: Scripts/Scripts/Core/SelectedEntity.cs
+      guid: c0297ba2c75289040a73a249d9b86c2b
     - path: Scripts/Scripts/Core/MiscHelper.cs
       guid: bc901d83a522aaa4a90349a098b1f205
     - path: Scripts/Scripts/Core/MaterialVariationPatch.cs
       guid: a667adc5888035d46a30d8e1963db0b1
+    - path: Scripts/Scripts/Core/ISelectionEntry.cs
+      guid: 7cc32096120f10e4eb9b67262c80dc7e
+    - path: Scripts/Scripts/Core/IPlaceCommand.cs
+      guid: cceb8cc9edc57144ca3a6e4f110fc2f5
     - path: Scripts/Scripts/Core/IOverrideHoverMaterialVariation.cs
       guid: 8fc7b7a5bb4b20b45a92b4bd139ba939
     - path: Scripts/Scripts/Core/Int2JsonConverter.cs
       guid: 43c9c4d413e804446935c0db264f01fb
-    - path: Scripts/Scripts/Core/EntityInfo.cs
-      guid: e817c24d592ca2449ba77b14b2de8536
-    - path: Scripts/Scripts/Core/EntityCD.cs
-      guid: 27d91d82f567db54c92f60533e4fceef
-    - path: Scripts/Scripts/Core/ClickOperator.cs
-      guid: f2f68efa620080a4e8c8744631c6c8f6
+    - path: Scripts/Scripts/Core/EntityFilter.cs
+      guid: 166ddced999ad934ebae62c270ff1f7c
     - path: Scripts/Scripts/Core/BuildingInfo.cs
       guid: 1a62d183727d8134a82089922b488ca0
-    - path: Scripts/Scripts/Core/BoxOperator.cs
-      guid: e092e263971380c418ea1985ad4eabd8
-    - path: Scripts/Scripts/Core/BlueprintUIAction.cs
-      guid: 27aa8282fa451ca4b8478009ab0db0e4
+    - path: Scripts/Scripts/Core/BuildingCache.cs
+      guid: 369d88d7fd7873e4495a9a16636db60a
+    - path: Scripts/Scripts/Core/BlueprintTransform.cs
+      guid: e15fe71bc91b10c40832b72e1251a78a
     - path: Scripts/Scripts/Components/TileTargetStateBuffer.cs
       guid: a0f09d3c83cd615438e2adf164410f80
     - path: Scripts/Scripts/Components/TileTargetBuffer.cs
       guid: efc992e7eac3ed743b154739f1dfb35e
-    - path: Scripts/Scripts/Components/StartPlaceRPC.cs
-      guid: 60f801d04e58ebd43991bd58ef96735b
+    - path: Scripts/Scripts/Components/SelectionRPCs.cs
+      guid: fb0024390ddec7a44b87476c5580e310
+    - path: Scripts/Scripts/Components/SelectionOptionSaved.cs
+      guid: 5d8d6a04276062c4cb1e132fa98c9f78
     - path: Scripts/Scripts/Components/SelectionOptionCD.cs
       guid: 4271033a4f2dc1b4fa218f769f8d111d
-    - path: Scripts/Scripts/Components/SelectedTileBuffer.cs
-      guid: f1d2067e1c369bc469f2d9944fd196a9
-    - path: Scripts/Scripts/Components/SelectedEntityBuffer.cs
-      guid: f06cf810c70617749986b9c50978f644
-    - path: Scripts/Scripts/Components/PlaceValidateBuffer.cs
-      guid: 6847a62f38904004da17446ecc254677
-    - path: Scripts/Scripts/Components/PlaceTileRpc.cs
-      guid: b5bc969a394e12843b3e59354bad8d94
-    - path: Scripts/Scripts/Components/PlaceEntityRpc.cs
-      guid: 7aa6013c82f5078478256d32d5b4143c
+    - path: Scripts/Scripts/Components/PlaceCommandRPC.cs
+      guid: 2a98ed9dc9257ee4793d160a59225043
+    - path: Scripts/Scripts/Components/PlaceCommandChunkRPC.cs
+      guid: 87e200d79fc962543b3e8fc088d010bf
+    - path: Scripts/Scripts/Components/PlaceCommand.cs
+      guid: f42d77e8fbead2245baee178d941f6c7
     - path: Scripts/Scripts/Components/PlaceableCD.cs
       guid: 14685d3d64f448b41b4080e71d242c32
-    - path: Scripts/Scripts/Components/InputReleaseDelayCD.cs
-      guid: 72ca45157423af94e884bb5df2b7ae13
+    - path: Scripts/Scripts/Components/EntityTargetStateBuffer.cs
+      guid: e558cccb13eac8e47aa8fab8ca248604
+    - path: Scripts/Scripts/Components/EntityTargetBuffer.cs
+      guid: 639c929b36dcffc4ab32a95e412fefb8
     - path: Scripts/Scripts/Components/BlueprintStateChangeRpc.cs
       guid: c0fce3f4c1d7f1c4a9bbb44c903f571b
     - path: Scripts/BuildingBlueprint.cs
@@ -132,29 +200,29 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/BlueprintStateChangeSystem__System_15835788231.g.cs
       guid: 
-    - path: Scripts/Generated/BuildingPlaceSystem__System_10919692780.g.cs
+    - path: Scripts/Generated/BuildingPlaceClient__System_9850974440.g.cs
       guid: 
-    - path: Scripts/Generated/BuildingPlaceSystem__System_10919692781.g.cs
+    - path: Scripts/Generated/BuildingPlaceServer__System_14933557360.g.cs
       guid: 
-    - path: Scripts/Generated/BuildingSelectSystem__System_3781700150.g.cs
+    - path: Scripts/Generated/BuildingSelectClient__System_1076871110.g.cs
       guid: 
-    - path: Scripts/Generated/BuildingSelectSystem__System_3781700151.g.cs
+    - path: Scripts/Generated/BuildingSelectServer__System_8101982750.g.cs
       guid: 
     - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_BlueprintStateChangeRpcCommandSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_PlaceEntityRpcCommandSerializer.cs
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_EntityTargetStateBufferSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_PlaceTileRpcCommandSerializer.cs
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_PlaceCommandChunkRPCCommandSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_PlaceValidateBufferSerializer.cs
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_PlaceCommandRPCCommandSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectedEntityBufferSerializer.cs
-      guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectedTileBufferSerializer.cs
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectionDisplayChunkRPCCommandSerializer.cs
       guid: 
     - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectionOptionCDSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_StartPlaceRPCCommandSerializer.cs
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectionSaveChunkRPCCommandSerializer.cs
+      guid: 
+    - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_SelectOperateRPCCommandSerializer.cs
       guid: 
     - path: Scripts/Generated/Assets.BuildingBlueprint.Scripts.Components_TileTargetStateBufferSerializer.cs
       guid: 
@@ -178,83 +246,169 @@ MonoBehaviour:
   buildLinux: 1
   assets:
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab
-    hash: 1870796E75CCDE1633CDC5F287FBC64AD63A7C6DAD0E3CE3CBE37C154B353896:6df6341b6111a6704523a0782d326f69
+    hash: AFC1ABEAD71380677B1574A6A4BB965D521F4B6CD8BD10FA451B8307DBE051C2:89af736916a5ce35407f7dce07d8249c
+  - path: Assets/BuildingBlueprint/BlueprintUI.prefab.bak
+    hash: 04FA23F2B597262818848E0D119F3CC0E1DF5DDC867FE3504D857A35797E7B29:d88ae6816fed2de003ec11d2012cc17f
+  - path: Assets/BuildingBlueprint/BlueprintUI.prefab.preopbak
+    hash: D1F3F3DB4DC1C2453AE8526CB42AB07E8E869FCC29028141C2274D7D91D164EE:579ddd6477ed6ca063a31c1182d4db41
+  - path: Assets/BuildingBlueprint/BlueprintUI.prefab.skinbak
+    hash: A667FC09A7A5FDA38DF743E4BF5258C7D0198B76C7669B5941E7ED6809410C66:885ef1053cf4e9a19f588ddfccdd90ad
+  - path: Assets/BuildingBlueprint/BlueprintUI.prefab.textlayerbak
+    hash: 86185D6B88FDC6E68B00E53F0D399FAD617FB1086F227D1C9C0E3D9AFF801C5B:30e269c4d92276d89dbe4ee79a1faede
+  - path: Assets/BuildingBlueprint/BlueprintUI.tree.txt
+    hash: B7213D9AB9A2CF349EB775C96DB235847795CAB8196332D6BA9C03797883A55F:63ef016bf33b64d771639be621ff9475
+  - path: Assets/BuildingBlueprint/BlueprintWorkflow.md
+    hash: CE478756CB55014D5957BF73CC788C75E303FE2C6499DBB1C0A1C705168FCD8D:75083c0f46a41fdb1ec2bf6173caccf4
   - path: Assets/BuildingBlueprint/Data/BuildingBlueprint.asset
     hash: A9D23B0B801DE0E383C5C0D5E9A068E1EE2FB5686AB5C100C3AFA751F3A35227:7ed723be95a9714c6ba630d7cf6a0c51
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/CleanBackupsDone.asset
+    hash: 4FA83B68E4F141A36B8F534CA30D95CB046C3F441B2F5AF4864B2B46E4468868:947e1cd1ae1cd6bf300524c02c7eb958
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Clear.asset
-    hash: F886EDBE9D7C438BDD687EE2DE0F07E19E1D1AABE1C8932586FD77CCA0BCDA98:4559653d582137c9da7f9f50c7ba5124
+    hash: 9E49475650CBB5823FFD423D89A9A7DA56639D8FA65006C4BC39255FF21A49A1:6b0dbdd5f9f2675fcda9bbea96a757f2
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Config.asset
     hash: 70C7C83A2390DA7C96A00CD79C7D23DD2401E9B69841E38635F8BCB4B953FB2F:f4b501f2e08c19e9d84742af48381efe
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Copy.asset
-    hash: 3980E3B02B58F2169433E9CFF5B9066A3C678372D841DEBDCC181EB70ECF5E4B:7ed67d59cc6b20c05952fbcac31943c6
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Delete.asset
-    hash: C3B2B7E148E49E8FD4298202AE8F186A658A92603FE42717C513FBE615978C47:a6258f69ec7ce523f3e4650f76d8be10
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Destory.asset
-    hash: 02C0265781E574EA8D3C1AA37DC9469A4B6F3E274176D8F2D2230D02E7275585:074e1c914bfaddc01e5f9223126fddcf
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Exit.asset
-    hash: 94F22C4A2D186319E8D010B8BC82A3A69E76A9279937CA0D116B6B62CC601672:02bd90972d95d956b7b2aed09d476089
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/DestoryNoPermission.asset
+    hash: DC827AB3157D005DB2DD7EC7836BB3408AD924284C84305AEF0660272782B59D:78812c14b794919f550205073171b26d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Entity.asset
+    hash: EBFB37CB57FF50ED17DEE42E2567BF1D969F51FE1174EB9B1E3EEA0CC0DF7F06:1fd881f8e4588623b3142774fab57a0d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Favorites.asset
+    hash: FC08E6486D3B7D70A97E65C845EE1E5BAC17E064E086FF3BF527C3EFDB407F70:4786716359871b4e5d05dd9957463f2e
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/FolderName.asset
     hash: F360442F1FBD9E6CC27DE025798069E94F77C5AB5BCC39C2B8466BCDC7F8F955:51122af10f4ee8a3cd6fb1a7abb425a0
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Import.asset
-    hash: F6A5C3FEE673E4AE8D330A949AC04F0F274CC3D882142973C25E14080A636B21:d19d4b56ee7b78b5977c891deaa9f0ad
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/InvalidChar.asset
-    hash: 6EADD31D8F16BAF8F8AA351A7357723ED0939CEB27C19CE45970D6C6F9134059:ae3abc0ab5d7efd5ee6dd2a49c36549a
+    hash: 26F6C7BCB30BB3DD30299EBDD656D3DD8AAD926C00172BB1FB5F21889FF73B3C:944fc68a9551c1e642bb44c1124dcb15
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/MainSwitch.asset
+    hash: E396358B8362C32C19C8BF908DB81B16451DF41EC91DFF421C0D68B9CDC70AF2:1363c467acf7015a5e0528d324ee6895
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/MaterialTip.asset
-    hash: 76289947B9536D1B037DC95FCF9AAEECA6EF001E087CD6A99A3D8B0B4F25452D:2a2622d73f2ee9d25c2cd9c423519b9b
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/NewFolder.asset
-    hash: 8AB8CF5129A835C23DDDBB58CAA10AB6027AE0E01B299C819181BA9E0A0D90DD:8f5e330e1e7b160a65b5907dc3180812
+    hash: 814F0273E5D0E300FE973A37435B7B4F8049014F37895CD066E3F7884098A02B:666b065917cc0d1f7d4953692e0343cc
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/NoSelected.asset
     hash: D836B096E7960ECD636189A03AD656B806D582DFB4E633552DD7110BBD88D371:1d5c0939e80c0b62190e0ad6a85e72a7
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/PasteAt.asset
-    hash: 605804BF374BAAF8DB989B7F9260A82F8A3ACEC259F5504096F6876DC628A152:dd30c2f14ccb01e2421af5847128467f
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/PasteToFolder.asset
-    hash: 6CA5E07BB1E273DAFEE98B204346485C871E344EA912F7E197C7E547B39181F9:c688a362c920fe3f3166bb26444bbbe4
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Place.asset
-    hash: B9A348DB73A0A4AD3CF74470AACA6C064A7FBD967B39426D2BA03266A8DB9A95:5645a98f553af1b889c141e34b69a414
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/PlacePivot.asset
-    hash: A6A73B2D56F37289A1E3B6498D121E96E722685D9FAE31326069C0A2B6E84225:c6b0246522c608e8749d20eed5c00a85
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/NotEnoughMaterials.asset
+    hash: BBEDDF744AEC44AE29086C8FF9AEA3EFD28AEC1668343C206E26E5D678E264A5:b7dd87f4218224e6a40bdc66f68d75f8
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/PlaceHint.asset
+    hash: F2103CFCEC17AD38FEC190F7887AD3B4443A452CD93242170974730502AD1E4D:52a9fcf3ec2a03bc57b2b4d481effa5c
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Remark.asset
     hash: 19D27C2CBDBADB425E2AE4D59932D04576E1FFB00C7DB01369AEBA12106602B1:f3b0f2c9c1387842fc8593544fe86cd2
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Save.asset
-    hash: CC30A89438C7E3C0D8C4D2A7E2FC3968976697BA21D0317017192FDFF8F49E01:b1e992acdf15c96925b97906cfe16a38
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Saves.asset
-    hash: 9B853E2FCD9AD794FE9881537668962CF83880F312A8C6CA2C6F4E8AAAF125B4:1af68ac19d3a72f533aeb059f301c7f8
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Saved.asset
+    hash: 77780E18CDB11035058575104123150379531BD83DD982D59C61AE4282583FB6:2aad8a642cc1ac8417800b5f59a8dfa0
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Search.asset
     hash: D0B4536A385EC6B68018BBD797FB9584568C15F3A7945A606E4DEA6D893CFE0F:dee66a18d60c6873fead3619cdd73e12
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/TargetSwitch.asset
-    hash: EE01C43A6DC28DC0E761211F2C90962101723AF275A631C78833A5DE1CA33481:7c6a0c30b4268c28c8cc276e93a8df99
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Box/Add.asset
-    hash: 06F494D123F148223E63853A390A153FF258ED328BA16D8A7711CAFC0A956733:2d847c1925b0938910a1dbd046d310f7
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Box/Intersect.asset
-    hash: 18C0970962D20E0F5E44A3694CFDDC421DC37978A2A0549F65E9AA7AD77608F6:7c0d33cb489d163370d19d11eb126215
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Box/New.asset
-    hash: 715AE09013147F486D98A78FDA6C6BFF5CB5EAD5A0D6E37022C6A93D7179D497:c65b92c3b10e22eb4b2acc387ea3eeab
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Box/Subtract.asset
-    hash: 7F45AB5E0DBF71D1257E116896E56FF44A239C1D5130F1B713B1227221C1FC82:1575e5282ba5e6f74c3c4e916fb68829
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Click/Add.asset
-    hash: B100FB27311E6F160BBEBD1837217FFB7B0E4BF32FAF305E3661E7F5D700038D:e9f17a518d7b35ecb9ce7805335b8a94
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Click/Remove.asset
-    hash: 056883961CC5D891504A85879AD2D55B799B08CE02F767A5DE4E718FAD480BFE:67322e12c9c1f54f4afaa5e2faee65d0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/SelectionTooLarge.asset
+    hash: 06463933BD338B45855C23AEE20271D52A90775847BD5CC53B1369CFA9EDBBC1:9f20f42696c6c66ce00f39caff340a56
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint/Tile.asset
+    hash: ED3F0BE6E8D77318DEB4AA75F7EC06403805E359F64248A1A130C99FDC0F3611:bd358453b0f012696b953803ea4340f0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_BuildingProperty/Date.asset
+    hash: 68228C0162FFC3DC20728AD5FD37A0AE7E45DB0F1079CD5552AFD6A4CFA9BBC6:dd2bbc19afc824c39983e11ea940f982
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_BuildingProperty/Name.asset
+    hash: 33A8CF2337502FFBBC00D3CF02EBDD9B089A28C28F507812A66B2DD0180F97CC:ab687e59782ef861f0f3e88e51ff201b
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_BuildingProperty/Size.asset
+    hash: 30349452E3B6BC28C3E9D9BA1C0CCBEA7B0107043D304671CCE9F55D97ED58C9:b551c972079b2fb581b68e3d1b54a498
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config/General.asset
     hash: C196A2F171F618E3C59CE3A6FB0D8EE47400D98D64F03DE89BEB98E0353A251A:8d576b5165951052f71c5120620711eb
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config/OnUIOpen.asset
     hash: EF79DB8A4D8BA11D988E665949E84B290D61877B015AE1F767B351A12188E2B7:72e5cfa241c1b1a6b72c04a5cb1e33d0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/BlockIfNotEnough.asset
+    hash: 3694AFE37285B70DA634A825C7D0FFAF56F5E989AA817679AA102DF19AE72859:2d6dcd40288e0e4cd601393a2ca579b1
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/DestoryPrivileges.asset
     hash: 70514DD6382F879B637A2D2473C4EEF89CE4F850F18A4EA632C4DA3C2B93F166:92139f921ffda3dd7f32b076339d13eb
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/GhostOpacity.asset
+    hash: 28702498581AD07DE2FE501AEFE59F0F97C8B2DD65ED3996CF81C7FB334231A8:f6aa73cb7607603ac5cc08d04505faa1
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/HideMaterialWhenEnough.asset
+    hash: 05A302E315A00DE2B0A96377AB51EA2B0C92F9665F7CB593EC2E427D9D1523D9:6da81cdd00c0c2fceef397cf8efce04d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/IconPreview.asset
+    hash: B4B54124A7D88ACE6129911360978E670B5FA30A7EF4F515E702AC68E8847C66:3f5da1cdee4cced501a63faa0bc43b5e
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_OnUIOpen/ClearSelected.asset
-    hash: B302CEB2331D2D355CCF30A8820BBF86642B5B45717CA5122545C13464F06E85:27a4b83e1e88edb13feeffabbb16c935
+    hash: 2CCDF222AFCD395491E17A6CF56E09933F986482B46CA4FBF3342BA6410D6EB6:45be734b42fb8eb03860eb0dae131d53
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_OnUIOpen/ExitPlaceMode.asset
-    hash: 4799FFF70CB8EDF58A04395A1B58C2194A78B0EA661904968C4D90C2C0E79C67:aac29d08049394377373b6d37525d767
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Mode/Box.asset
-    hash: 7E37EDFBD191971F9DE9E2F6BC56930D45146EBE708628A44657ED01EEFE30BC:0fd0323daeeca47d51ca6822544bf7b2
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Mode/Check.asset
-    hash: 470B26A56F0C3F0C52AC0F79AD32A779F42CFD98F87A26452D64710E8905EE36:58c65044a62d0c3d80c1e7ae249b2c5d
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Mode/Click.asset
-    hash: 5CA77077FB0E89D89D42489A524B3F3072548423D7DB2E3858A7755E8753D1E3:718c37ea74d8977b6d0610b2d9b279ac
+    hash: 0BB84EEDE4A69BA53C02875786878C85A9D35567C52FFB77CCA6C8F4A9580823:b3ebd1cf0de152b164aebd5d65edffde
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_EntityTarget/ContainerItems.asset
+    hash: 72EE63AAB739F18119C4BA390528FC3A50EDA712C1C4FA2D0942E32E1AB16410:d537fd43e5d998503af61f510b6a967d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_EntityTarget/Crop.asset
+    hash: C94DFBB4D36205DBCD9D3DF624A1D2123E49621F19A8FFADE361A8211B550683:bea005bb85d9ee878c07b9bb58f0c52b
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_EntityTarget/Filtered.asset
+    hash: EA9237BEF8476204B97D8EA97EE67FBFDE48A1569759124243594A29BFDA49BB:c8840930edd3c36ba60b9bbc876c0e60
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_EntityTarget/Painted.asset
+    hash: 51998E5B57415DFBF943F9FE78707135407E3358D2DDF8887F28165C020736F8:237732d0126898bdda10fd15d2cbdb25
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_EntityTarget/WallDecor.asset
+    hash: 31107626BB25007697EAF634BC5FC9789E27C0CBBE77BCCD74A8AFA6F4A03164:b45feb867537ab2972e2db15bc331ab9
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Back.asset
+    hash: 5D785B9DFBE295E1F633A4F0B6D11F1D39A36484FECBD908E888D6DF2C8E5361:9562a784a908c63d2e5e11c893a738e2
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/CleanBackups.asset
+    hash: 36A0A4E6326A2B6D1EDB562EB16CDEAF8EEB536B806434E9AE7F5B154084C101:6a37da57e96bc622546d81940bcce01c
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Close.asset
+    hash: 59555C2D50C622781F1192ADE54D216B3A424E76E7136669CC9AF1C853F13BF9:f2ce0b19d486e764c8adf56179911b57
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Copy.asset
+    hash: 229717E2C0C8BADAC4F9FFDA085AACC4E27968B905E641336C1FF2CCED10A179:667509a9583651b9c5bbae2bacb579a0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Cut.asset
+    hash: BA14C2D5D50F049D159C836A2A02F8B2EA879C0E662E5C068CCA1E23B70D9BFA:cebdd62b24a560998adb1ff45da13972
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Delete.asset
+    hash: 06651FE9FEF1BD5387DB740DA54608E9E2376696F95CD7F57B175E80EB53DD80:2cc5c5b8353b8ccac4f2957f6c1e31bb
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Favorite.asset
+    hash: 90C3F49F606CBC768E615C11A1B2CE1D5EC085956DBC697290F5861620DCCA9B:bfbb6a828de4e192d62709f10cf4d2e2
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Import.asset
+    hash: 780557E0FA7292035A99B54334E1D7810B2B88E8B9CC249B0155A7D30E09DCE7:0bc888262ff2be7506b1288ed2d36648
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/NewFolder.asset
+    hash: D70927198C86A072A34B02A4B6948E66206A63132ED57BADBB1335BA7D3CDAE3:e93ec15fdc4c186dbe9a028e357ae464
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Paste.asset
+    hash: 9EE5C07B208552D250BDFBA65674AEBC490CFC57EDD72C15929B564B9B468BE0:e93d125f6530d23fb1a2b4cc5164fc9c
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Refresh.asset
+    hash: F350282262B6D1F6BA892AA6E5A662BCC39C4B128A8A77301A5DF7532F03C19C:3268500f8b56e6d0560bfd54ffe03cde
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Rename.asset
+    hash: 0BC4871C12021EDB7CBE90B7246BF1E3289D1C35F5DCF4F9AF3D0C35833FBBD4:d775445ae15d6fc1a49fc881c4aee7ec
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/ResetCoordinate.asset
+    hash: A61D5813A5DCAD5B07F2EB3381DD942FBF32F4CB2471200FA3ACE70154C206BA:583e223321f53ffaf26a578ed9021b1f
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Clockwise.asset
+    hash: AE28A9E1EECDE78B497324F3FE4534678BBB00F19AB4AABE07469E0AA41C9A27:b3d0968af11b7a5f5cf645420a44244d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/CounterClockwise.asset
+    hash: 152B6CA9D56F249F78652D37C45790F99C1F9E69F7F0DBC6F21C43DB11254BE4:05ccd98937b40da3c8e2a7fed2703b95
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Destory.asset
+    hash: 40A8381274F87BB4BA04B52243EE09E72E447ABA928CDFD138C0A4967301B20A:813cc785c759ea0389d6efc6794f4970
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Exit.asset
+    hash: DA2C3628EFCD5B0C13C96A2B69EAE94D3172CC6789E6167F4D3F7C7E0298DEA5:133ac458fb7720d783e9e03db562c22e
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/HorizontalFlip.asset
+    hash: 335745A44BA7C5EDB7A6287175A7506DD935BEC547D16D39EA483B6D9F58CD38:37770a531081b7b156a9008f901b879b
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/OpenSaves.asset
+    hash: B97EE9EF87CB678F73AE59F6C0AC3CFF748B58C4A3E141CBB5B68D33D7D04726:83afe1c278601a370f79ca4586c9fa07
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Place.asset
+    hash: EEFA9109C6A50EB9B6F7F5478631331EE37738313DEB7E26C903E3B49157A9E2:d71e257bc4a2d8fed88d868827a2189d
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/PlacePivot.asset
+    hash: 798FCA83C1D34D2B5F228F14247463725FAB22DAAD24617201E265BA8C4BF65F:caabef7b467fcb04d5ce88f9ac335145
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Save.asset
+    hash: 5186FE82B1CF235D2545A6EB2D54D0FA96E2042B948C343CA374D780C31BF1AD:fea2e5c458948bf232599e97627b98af
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/VerticalFlip.asset
+    hash: 149CF9F8BE2C9833D52A911D9393D9EF5D40F49A4DCEBD96D74524162D756BE6:d4396302be8e73f437c0242ab575a7c2
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/BoxAdd.asset
+    hash: 207AF59099CE96936BA66351EF79809E739F193989B003C11A117307D508C5E2:a4c31e4118baba7cf0e887ba727b0dde
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/BoxExclude.asset
+    hash: 80273E09962BC7D40538A3A1FFC84BB41D96BD0B64793B10FF1D886529976C1C:89a8c0581ce47401053a90cb731673a2
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/BoxIntersect.asset
+    hash: 4F3D5A375E85724C8F0EA82FB12D7CD617CC86B2C16CE2DF41F20F9B0171779B:a18d305ccd60459bd70438705ba1f8be
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/BoxNew.asset
+    hash: 492B75599E7B80D94FD1A5492A427D13712530C4CB68CA2F67591215C04D8FF1:5925d446853e59cdfdb7e32984715184
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/BoxSubtract.asset
+    hash: FA52ADDDFD9A2B30FD88D1309B096B74760BAF27CD3B7140F64B18C6C23F8828:5d3635811d048f88da1be7c234bbadba
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/Check.asset
+    hash: 294535DA7E5C7612C36B852A747B064A8380FF5B0AAD98CBAB9D5D289F1FFAE8:6490515f557243712db58587622daa96
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/ClickAdd.asset
+    hash: 28F91E7B5D3F27F462CDD9908868367201F96FFF324B785A0943FCE54B97BDB7:4547b19c679373429b82392a425d95f0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_SelectOperator/ClickRemove.asset
+    hash: ED7BD11C44413CA4864B81ACE5125C768A937A2C35B2EBE6C7D1D6F49696CDCF:e7221a644590f1db2cf7b3d553a5e919
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/ancientCircuitPlate.asset
+    hash: 17CD4B8A4B3860C53E7E37E5914BD6FC4583155968A953CAFEDBD1F68E7D6B0B:6b114c510b32927f49f7ec4e1f37f2cc
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/ancientCrystal.asset
+    hash: D5F37FBEFD6544994D209CD66E7B1AE66111E99F14048B826E8E6CC299B33E15:ab287ecc41adaa3c39a6d0df989fb295
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/bigRoot.asset
+    hash: F4BEA6ED7980D754894F73DB1F82EE1027F24CAC9BC539FB8FA193D287DB1C0B:8efad2db1adbf55935ada76cd9ecb6f6
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/bridge.asset
     hash: 7A96CABF93ABBA09B236FDB6538E4AB72AF07730C1C40C5AA893E53F62FFBF5F:b695063457564b81de713e89f456abdd
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/chrysalis.asset
     hash: CEAD2744E456681419D3EAE03FB72ADF763C7B80E0AD349D612DBD408F40D322:fbc92b6479a2cf26e5742d18b676a6f3
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/circuitPlate.asset
+    hash: D47568B9FABDF0781F430C8F1C75161E91D4FE26CC6BAEF5605A698E8581CB16:2fea1164f7f8692c946549889dfabc78
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/debris.asset
+    hash: 1BE0662D5500D6A5EF8DC61A2E867F6DFF8A24F3EA38B5F8C906214D79516EEC:2ef4c7f0745f73dd57a0443d1e149669
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/debris2.asset
+    hash: 7C4F0DF49E1213D5C3198178FD407F64AF6CB34DAE0106D72CA5EC7833B49EE2:ad942f3143dbaa97b2af09e71511a11d
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/DisableAll.asset
     hash: 2F87257AB72ACF8707F2E5227DCBE5D47C06ABECACC9678A599BD6745769F66F:e937bfd521a41a9404e1e9cf68f9eb1d
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/dugUpGround.asset
@@ -263,36 +417,78 @@ MonoBehaviour:
     hash: 00C26C8F953ED5D9B076BE131F658DEB562B043F53FBB3319BC7C3123D670F57:3176a9081f9383fda3486c2b7587bcb5
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/fence.asset
     hash: A3C7E2954385739157887B5746D6152DD9BA3575A63882A7F7BFE8F688A50F46:b74c558161f20ca6cc85c1776c88903c
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/Filter.asset
-    hash: 690131BC6644BFDEEA38E8EADA94DA918365408203DD004E80AF6D535B6C742D:a0c7d75534551f15b4881bdab2efa07b
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/floor.asset
     hash: C0C0C594B8EB22E7A926355C3409CE1D9D1577DEE4D2613298890948471D283E:6b2c933b508084c9c648f81464cbdfad
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/floorCrack.asset
+    hash: 8BB038E94A5B2AF39B4DE800B6882D06CDE059B4B5FC91762C1BA50A80167697:13cd6257294c0632e01b02798a3bf9fd
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/greatWall.asset
+    hash: E0651F764FC0E5CB1FD1EE73D30D4EA4E3B37F997079AC1D0BBB2D98739863B1:be693e5aeb868d42446b28597e2986a9
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/ground.asset
     hash: 266C7BD04320FE855879935ED6F67F225B8ABB96237079B1D0DAA8DA2741FB02:258c27571af9c77e9c44c0e7e6a2f6c0
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/groundSlime.asset
     hash: D5C9740CBFCE6D4A5D842F499E875487946F9E45CED19B3B2572F88003CD1A3A:2db69d5be8ea85163815b7fbcdda3599
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/immune.asset
+    hash: 0C74D17B38AE8687B02F1C2A458EAD437840E871882FACC8C2BE55B3584E9FE5:9b642351258ae0afc2bb161beab647fe
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/Invalid.asset
-    hash: EE2A34B615A1DF3776230DFFD391BBB4D4F92A99689AD92B3C4970EB8E16B997:bd03c6e1b6339c58971e3f64565dc44f
+    hash: BA041F28088FC14C40F6E3802C4C72CD81D11AC4AB7ED5385A504FD3354550C5:d8355c6e783e3084983d09e8c0c838f9
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/litFloor.asset
     hash: A569CC413DEF9485AABE161466E2BAEC409CEAE27049F7687FE703AC26B4A35A:7de4a76daca1fa8a4fc919d1c2a173a4
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/looseFlooring.asset
     hash: C690F89CA0A89FEB2D9EBCDE8555502E131005A2842194382CAF04DF61252CEA:a574f04372e6e45b370abd43c21e3118
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/none.asset
+    hash: 230736B550C915476F7E437B939F30FC54381B506707830EEB85081AC8B02B79:e295a4a3a680d683db73c990e0fd597b
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/ore.asset
+    hash: 3337576AAEE72876CE23EAFAD22B193C41DB10FAA4C489CE3C5F09D1D13C5CCC:ec78d380ed54c6830188e9eb3c9d40db
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/pit.asset
+    hash: 6D611BE8BE6892FAB29AE2EE46C809C12BECD9E52D68220A1B25551C0E209B69:8779de61b3eff65e31e87021688fde23
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/rail.asset
     hash: 6B52EB4097306317184EC73D14A4E95CA06F65E893ACFDB84B4314F6A063C7D4:bd0d0cff94265b7b54f3862d6753c34c
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/Reverse.asset
     hash: 72E032A07DBB949CD87CD1BE799C4ABDC18FB6CE0D400C3746BF04AD3C4B7B20:82a01a222ca3bf4179a0dfeac694e940
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/roof.asset
+    hash: 3176A8C42EA4CE1BCD4EDE69A33EF953CF1C1ECBB89782436E1282C9046C75F7:1ecc3649ec257eaffbbf8ea542f0a2c6
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/roofHole.asset
     hash: 29332D77CD91F417866FB9D1AC607219F691010D74D3C505B9D88247C7CC8978:68fc8864b6dd4d1cf2fbfc70983dcd0c
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/rug.asset
     hash: D3FCC5CCA2F23934C9FA3A14BFD2DF891C41DFF9D3C5782CEADA417CCDBC7CED:2ec914717beccd905f539e84ba9b8264
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/smallGrass.asset
+    hash: 3A0266976B0A5069D5553963635A16B6B55EC8B9418074BA2327DCC75196096C:27c557edba861c484ce969342aa75e3b
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/smallStones.asset
+    hash: 2DF0AA36431D19453E64165D6A0AA0DD8B607517422986F73EC99AABCE031368:bc9e4ca8551774f388718cd3391ed3a5
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/thinWall.asset
     hash: EB8C2BF50975EC030DCDDF0A12C30391E0B0616A4091E861DC4542445F1B72D8:bb3022689745ffca3d2813dfaa373a1d
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/wall.asset
     hash: 7CE956AD59E82A2F46D573457A272F85ABA03CC53EFE2E0ED1CCDBD9114D4396:beec5482e1ad433fbf8b71c0324f6372
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/wallCrack.asset
+    hash: 29F47ADE9242EA5BF1318339CA452477EFCFBDD27661B72F6FEF427C3FDDF4C1:7c54c7006a2e5a7ba39b424989add2ad
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/wallGrass.asset
+    hash: 0E4A3691DDC4785534602350C3BAC3918E252FAFCA7BAF288A4E13419076B787:d845edbe4fecbce856fa5579875cc361
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/water.asset
     hash: 10DE22E63DDFBE80ABD7A33791174F0B96BDE15F8A4C8CF8A030D9D65A7F921A:229df7de9cb1f88b08bde242eaa6d239
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_TileType/wateredGround.asset
+    hash: 7AAADECE2263D25A5778D9CF96E96595381C389B85764EB38AA64FF1306FF308:1cd7ebd8ae8ec47fba4cb506f83a8001
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Drag.asset
+    hash: 9ACD3F2D1F34A62F238226756047E4BD6C608B7106D4CB5739D98DEA9C04C26C:4e2c0634762b9386f330ac06ed481114
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Filter.asset
+    hash: 9F750E4CE0CB3182EDC4A2DCC6F92B72DF8E4C92BEBD2EDD76BDDB07F4DD05E3:8acdb6b52f1d10684efb91805315d21f
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Material.asset
+    hash: 77171290466207ED96CAD028CA3F646C7D9DDB6608870208A2FA52CA26100803:0661dc502e2adc517c4208a73ce7c240
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Skin.asset
+    hash: AD6458F78085ADEA4A8F62E25FE2C3AAFB756B028FBCA2B8436515C120A6FC48:f7349e85a637382fbedbacd2301575bd
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/TargetSwitch.asset
+    hash: B5ED5B6FEB05AAD755408569B3241131555E09A51812432EBE4CC56031DEE9EE:75349fd998128481b0b27179d998a469
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_FlipH.asset
+    hash: 73778610D32C7EE8B35EE97B747F343E81A01564712BB1B66C66D3091CD6DE82:58610e16d53a8ca689f4b5b46aaadb64
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_FlipV.asset
+    hash: FFD1500753C4D58E0A110BD3A6EEC4FDB0DB6739064B822CC422F71C264F9FF2:8906786099ff8b2ad38630c6c5e66c8a
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_OpenUI.asset
     hash: A0B0A8B1EBAE051A6DAE6114789F60859A2ED3F43ACA80A19BB672FD21E4A1D8:af5e98b2165d12233b80c459f7675164
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Redo.asset
+    hash: C306F29CDD42DA2A8A446176A13D0AC4B721A7A31461FAA70BE82A51EFD6DFB3:1ca2e45d944759027024c04074518534
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Rotate.asset
+    hash: 8FBECE5BA1C98E28DDE37F5458609AE87746A6BC92C7FE63508FC70FE53B77D1:fbe24511e4c0fd399b82edf26d59981e
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Undo.asset
+    hash: 57DFE4807D5C7293CC099A016A19B6F9ED8A033A7C62F1B6C104413D51783D4E:4964fe387f7779bba6691e04695337b7
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprintCategory.asset
     hash: EFCDB1AE8D1A3EE089C3BB222E822B4911CAE19A255F75EAA37A6F52B876BD6A:21afc31dabaa77c95e1d03dd289c572b
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprintDescription.asset

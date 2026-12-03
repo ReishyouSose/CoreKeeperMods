@@ -24,6 +24,7 @@ MonoBehaviour:
   Boss: 0
   EnvironmentChest: 0
   BossChest: 0
+  IconID: 8200
   Icon: {fileID: 21300000, guid: 5ef4cf2eec14ce7469bb63eec5c18131, type: 2}
   references:
     version: 2

@@ -24,6 +24,7 @@ MonoBehaviour:
   Boss: 3090
   EnvironmentChest: 216
   BossChest: 285
+  IconID: 5612
   Icon: {fileID: 21300000, guid: 77e6649546b28c648bfa44412384b2b8, type: 2}
   references:
     version: 2

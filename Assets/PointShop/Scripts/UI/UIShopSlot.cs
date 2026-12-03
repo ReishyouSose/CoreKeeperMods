@@ -94,7 +94,15 @@ namespace Assets.PointShop.Scripts.UI
             if (info == null)
                 return;
             objectBuffer = new ContainedObjectsBuffer { objectData = objData };
-            Price = sellPrice;
+            int limitPrice = way switch
+            {
+                ObtainWay.Explore => 1000,
+                ObtainWay.Chest => 20,
+                ObtainWay.Enemy => 100,
+                ObtainWay.Boss => 50,
+                _ => sellPrice
+            };
+            Price = Math.Min(limitPrice, sellPrice);
             Way = way;
             ZoneName = zoneName;
             var color = Manager.ui.GetSlotBorderRarityColor(info.rarity, false, Color.white);
@@ -206,14 +214,14 @@ namespace Assets.PointShop.Scripts.UI
             {
                 result.Insert(0, new() { text = "PointShop/RightClickToSwitchColor", color = Color.cyan });
             }
-            if (!PointShopManager.TryGetChances(objectBuffer.objectID, ZoneName, out var chances))
+            /*if (!PointShopManager.TryGetChances(objectBuffer.objectID, ZoneName, out var chances))
                 return result;
             for (int i = 0; i < chances.Length; i++)
             {
                 if (chances[i] <= 0f)
                     continue;
                 result.Add(new() { text = $"{(ObtainWay)i} " + chances[i] * 100 + "%", dontLocalize = true, color = Color.yellow });
-            }
+            }*/
             return result;
         }
 

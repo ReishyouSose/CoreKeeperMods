@@ -13,13 +13,14 @@ namespace Assets.CoreEnhance.Scripts.Helpers
         public static void UpdateOutline(InteractableObjectReferenceCD interactRef, Color color)
         {
             var interact = interactRef.Value.Value;
-            bool flag = color == Color.clear;
+            // 传 Color.clear 表示"清除高亮"，其它颜色表示"显示该颜色"
+            bool show = color.a > 0f;
             if (interact != null)
             {
                 if (interact.optionalOutlineController != null)
                 {
-                    interact.optionalOutlineController.showOutline = flag;
-                    if (flag)
+                    interact.optionalOutlineController.showOutline = show;
+                    if (show)
                     {
                         interact.optionalOutlineController.SetColor(color);
                     }
@@ -32,8 +33,8 @@ namespace Assets.CoreEnhance.Scripts.Helpers
                 {
                     foreach (OutlineController outlineController in sub.optionalOutlineControllers)
                     {
-                        outlineController.showOutline = flag;
-                        if (flag)
+                        outlineController.showOutline = show;
+                        if (show)
                         {
                             outlineController.SetColor(color);
                         }
@@ -46,6 +47,33 @@ namespace Assets.CoreEnhance.Scripts.Helpers
                     {
                         spo.outlineColor = color;
                     }
+                }
+            }
+        }
+        // 把描边交还给原版：
+        // vanilla 为 true 表示原版此刻正高亮这个可交互物（"最近可交互"的白框），
+        // 那就保留显示、只把我们设的颜色撤掉；否则隐藏。
+        public static void ReleaseOutline(InteractableObjectReferenceCD interactRef, bool vanilla)
+        {
+            var interact = interactRef.Value.Value;
+            if (interact == null)
+                return;
+            Color spriteColor = vanilla ? Manager.effects.outlineColor : Color.clear;
+            if (interact.optionalOutlineController != null)
+            {
+                interact.optionalOutlineController.showOutline = vanilla;
+                interact.optionalOutlineController.ResetColor();
+            }
+            foreach (var sub in interact.subInteractingData)
+            {
+                foreach (OutlineController outlineController in sub.optionalOutlineControllers)
+                {
+                    outlineController.showOutline = vanilla;
+                    outlineController.ResetColor();
+                }
+                foreach (SpriteObject spo in sub.optionalSpriteObjectOutlines)
+                {
+                    spo.outlineColor = spriteColor;
                 }
             }
         }

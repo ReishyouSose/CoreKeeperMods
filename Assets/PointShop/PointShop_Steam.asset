@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fileId: 3721095168
   modOwner: 76561198353976809
+  modId: PointShop
   modName: PointShop
   selectedPath: D:\Steam\steamapps\common\Core Keeper\CoreKeeper_Data\StreamingAssets\Mods\PointShop
   tags:
@@ -22,3 +23,4 @@ MonoBehaviour:
   - Client
   - Server
   - Script
+  - 1.3.1

@@ -5,7 +5,6 @@ using System.Text;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
-using UnityEngine;
 
 namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
 {
@@ -18,19 +17,15 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
         private List<ConfigEntryBase> configs;
         private NativeQueue<Entity> syncAll;
         private ComponentLookup<ConfigSyncRpc> syncLookup;
-        private ComponentLookup<ConfigEntryRpc> entryLookup;
         private ComponentLookup<ConfigChunkRpc> chunkLookup;
         private ComponentLookup<ReceiveRpcCommandRequest> receiveLookup;
         private ComponentLookup<PlayerGhost> playerLookup;
         private ComponentLookup<ConnectionAdminLevelCD> adminLookup;
         private EntityArchetype syncArchetype;
-        private EntityArchetype entryArchetype;
         private EntityArchetype chunkArchetype;
         private EntityQuery query;
         private Dictionary<(int syncID, Entity connect), ConfigSyncCollector> collectors;
-        private Dictionary<(int, Entity), List<ConfigEntryRpc>> pendingEntries;
         private Dictionary<(int, Entity), List<ConfigChunkRpc>> pendingChunks;
-
         protected override void OnCreate()
         {
             send = new();
@@ -45,25 +40,21 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
             }
             syncAll = new(Allocator.Persistent);
             syncArchetype = EntityManager.CreateArchetype(typeof(ConfigSyncRpc), typeof(SendRpcCommandRequest));
-            entryArchetype = EntityManager.CreateArchetype(typeof(ConfigEntryRpc), typeof(SendRpcCommandRequest));
             chunkArchetype = EntityManager.CreateArchetype(typeof(ConfigChunkRpc), typeof(SendRpcCommandRequest));
-            query = SystemAPI.QueryBuilder().WithAll<ReceiveRpcCommandRequest>().WithAny<ConfigSyncRpc, ConfigEntryRpc, ConfigChunkRpc>().Build();
+            query = SystemAPI.QueryBuilder().WithAll<ReceiveRpcCommandRequest>()
+                .WithAny<ConfigSyncRpc, ConfigChunkRpc>().Build();
             syncLookup = SystemAPI.GetComponentLookup<ConfigSyncRpc>();
-            entryLookup = SystemAPI.GetComponentLookup<ConfigEntryRpc>();
             chunkLookup = SystemAPI.GetComponentLookup<ConfigChunkRpc>();
             receiveLookup = SystemAPI.GetComponentLookup<ReceiveRpcCommandRequest>();
             collectors = new();
-            pendingEntries = new();
             pendingChunks = new();
             base.OnCreate();
         }
-
         protected override void OnDestroy()
         {
             syncAll.Dispose();
             base.OnDestroy();
         }
-
         protected override void OnUpdate()
         {
             EntityCommandBuffer ecb = CreateCommandBuffer();
@@ -71,29 +62,18 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
             var send = this.send;
             var syncAll = this.syncAll;
             var syncLookup = this.syncLookup;
-            var entryLookup = this.entryLookup;
             var chunkLookup = this.chunkLookup;
             var receiveLookup = this.receiveLookup;
             var collectors = this.collectors;
-            var pendingEntries = this.pendingEntries;
             var pendingChunks = this.pendingChunks;
 
             using var entities = query.ToEntityArray(Allocator.Temp);
             foreach (var entity in entities)
             {
-                ecb.DestroyEntity(entity);
                 var source = receiveLookup[entity].SourceConnection;
                 if (syncLookup.TryGetComponent(entity, out ConfigSyncRpc sync))
                 {
-                    var key = (sync.SyncID, source);
-                    collectors[key] = new ConfigSyncCollector(sync);
-                }
-                else if (entryLookup.TryGetComponent(entity, out ConfigEntryRpc entry))
-                {
-                    var key = (entry.SyncID, source);
-                    if (!pendingEntries.TryGetValue(key, out var list))
-                        list = pendingEntries[key] = new();
-                    list.Add(entry);
+                    collectors[(sync.SyncID, source)] = new ConfigSyncCollector(sync);
                 }
                 else if (chunkLookup.TryGetComponent(entity, out ConfigChunkRpc chunk))
                 {
@@ -102,71 +82,7 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
                         list = pendingChunks[key] = new();
                     list.Add(chunk);
                 }
-            }
-
-            var entryKeys = pendingEntries.Keys.ToArray();
-            foreach (var key in entryKeys)
-            {
-                if (collectors.TryGetValue(key, out var collector))
-                {
-                    var entries = pendingEntries[key];
-                    int count = entries.Count;
-                    for (int i = count - 1; i >= 0; i--)
-                    {
-                        collector.CollectEntry(entries[i]);
-                        entries.RemoveAt(i);
-                    }
-                }
-            }
-            var chunkKeys = pendingChunks.Keys.ToArray();
-            foreach (var key in chunkKeys)
-            {
-                if (collectors.TryGetValue(key, out var collector))
-                {
-                    var chunks = pendingChunks[key];
-                    int count = chunks.Count;
-                    for (int i = count - 1; i >= 0; i--)
-                    {
-                        if (collector.CollectChunk(chunks[i]))
-                            chunks.RemoveAt(i);
-                    }
-                }
-            }
-
-            var collectorKeys = collectors.Keys.ToArray();
-            foreach (var key in collectorKeys)
-            {
-                var collector = collectors[key];
-                if (!collector.Completed)
-                    continue;
-                collectors.Remove(key);
-                pendingEntries.Remove(key);
-                pendingChunks.Remove(key);
-                if (isServer)
-                    ApplyIncoming(ecb, key.connect, collector);
-                else
-                    DeliverToMenu(collector);
-            }
-
-            while (send.Count > 0)
-            {
-                foreach (var (target, modifies) in send)
-                {
-                    int syncID = isServer ? 0 : ++sendTimes;
-                    var changes = new Dictionary<int, ConfigEntryCollector>();
-                    foreach (var (id, value) in modifies)
-                    {
-                        byte[] bytes = Encoding.UTF8.GetBytes(value);
-                        changes[id] = new()
-                        {
-                            ChunkCount = (bytes.Length - 1) / 16 + 1,
-                            Value = bytes,
-                        };
-                    }
-                    var player = isServer || !Manager.main.player ? Entity.Null : Manager.main.player.entity;
-                    SendSnapshot(ecb, syncID, isServer ? target : Entity.Null, player, changes);
-                }
-                send.Clear();
+                ecb.DestroyEntity(entity);
             }
 
             if (isServer)
@@ -181,10 +97,60 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
                     .Schedule();
             }
 
+            // 包可能比头先到（不同类型的 RPC 由不同系统序列化），先挂起，等 collector 建好再解包
+            var chunkKeys = pendingChunks.Keys.ToArray();
+            foreach (var key in chunkKeys)
+            {
+                if (!collectors.TryGetValue(key, out var collector))
+                    continue;
+                var chunks = pendingChunks[key];
+                for (int i = chunks.Count - 1; i >= 0; i--)
+                {
+                    collector.CollectChunk(chunks[i]);
+                    chunks.RemoveAt(i);
+                }
+            }
+
+            var collectorKeys = collectors.Keys.ToArray();
+            foreach (var key in collectorKeys)
+            {
+                var collector = collectors[key];
+                if (!collector.Completed)
+                    continue;
+                // 收齐后必须取出来：以前只有"数量对不上"才移除，
+                // 结果整批会每帧重复投递 —— 客户端保存图标绿→透明无限循环，
+                // 服务端还会每帧重复应用、重复写盘、重复广播。
+                collectors.Remove(key);
+                pendingChunks.Remove(key);
+                // 数量对不上（丢包/重复 id）时仍然投递已收到的部分，行为和以前一致
+                //if (collector.Changes.Count != collector.ConfigCount)
+                //    Debug.LogWarning($"[ConfigSync] batch {collector.SyncID}: entries {collector.Changes.Count}/{collector.ConfigCount} mismatch");
+                if (isServer)
+                    ApplyIncoming(ecb, key.connect, collector);
+                else
+                    DeliverToMenu(collector);
+            }
+
+            var player = isServer || !Manager.main.player ? Entity.Null : Manager.main.player.entity;
+            while (send.Count > 0)
+            {
+                foreach (var (target, modifies) in send)
+                {
+                    int syncID = isServer ? 0 : ++sendTimes;
+                    var changes = new Dictionary<int, byte[]>(modifies.Count);
+                    foreach (var (id, value) in modifies)
+                        changes[id] = Encoding.UTF8.GetBytes(value);
+                    SendSnapshot(ecb, syncID, isServer ? target : Entity.Null, player, changes);
+                }
+                send.Clear();
+            }
+
             while (syncAll.TryDequeue(out var connect))
             {
                 if (isServer)
+                {
                     SendValues(ecb, connect);
+                }
                 else
                 {
                     var e = ecb.CreateEntity();
@@ -206,79 +172,113 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
             bool guest = SystemAPI.TryGetSingleton(out WorldInfoCD worldInfo) && worldInfo.guestMode;
             bool adminOnly = GeneralConfigMenuMod.config.AdminOnly.Value;
             bool accepted = false;
-            foreach (var (id, change) in collector.Changes)
+            // 整批只在这里校验一次权限，然后把（可能被拒绝后回退的）实际值广播给所有客户端
+            var applied = new Dictionary<int, byte[]>(collector.Changes.Count);
+            foreach (var (id, bytes) in collector.Changes)
             {
                 if ((uint)id >= (uint)configs.Count || configs[id] == null)
                 {
-                    Debug.Log("Rejected unknown config id " + id);
+                    //Debug.Log("Rejected unknown config id " + id);
                     continue;
                 }
                 var config = configs[id];
                 string name = config.GetFullName();
-                string requested = Encoding.UTF8.GetString(change.Value);
+                string requested = Encoding.UTF8.GetString(bytes);
                 bool allowed = privileges > 0
                     || (!guest && !adminOnly && config.Scope.accessLevel == ConfigAccessLevel.Server);
                 if (allowed)
                 {
                     config.SetSerializedValue(requested);
                     accepted = true;
-                    Debug.Log($"Accepted {name} = {config.GetSerializedValue()}");
+                    //Debug.Log($"Accepted {name} = {config.GetSerializedValue()}");
                 }
                 else
-                    Debug.Log($"Rejected {name}, privileges {privileges}, guest {guest}, adminOnly {adminOnly}");
-                byte[] stored = Encoding.UTF8.GetBytes(config.GetSerializedValue());
-                change.ChunkCount = (stored.Length - 1) / 16 + 1;
-                change.Value = stored;
+                    //Debug.Log($"Rejected {name}, privileges {privileges}, guest {guest}, adminOnly {adminOnly}");
+                    applied[id] = Encoding.UTF8.GetBytes(config.GetSerializedValue());
             }
-            SendSnapshot(ecb, collector.SyncID, Entity.Null, collector.Player, collector.Changes);
-            if (!accepted || !Manager.networking.currentSessionIsDedicatedServer)
+            SendSnapshot(ecb, collector.SyncID, Entity.Null, collector.Player, applied, echo: true);
+            if (!accepted)
                 return;
+            // 只要当前进程是服务端（不管是专用服务器还是直接开服）就应该落盘，
+            // 否则 host 改过的设置项重启后会回到文件里的旧值。
             var saved = new HashSet<ConfigFile>();
-            foreach (var id in collector.Changes.Keys)
+            foreach (var id in applied.Keys)
             {
                 var file = configs[id].ConfigFile;
                 if (!saved.Add(file))
                     continue;
                 file.Save();
-                Debug.Log("Saved " + file.ConfigFilePath);
+                //Debug.Log("Saved " + file.ConfigFilePath);
             }
         }
 
         private void DeliverToMenu(ConfigSyncCollector collector)
         {
             var menu = ModConfigMenu.Instance;
-            if (menu != null && collector.SyncID != 0 && collector.SyncID == sendTimes)
-                menu.SetWaitState(false);
-            bool listenHost = Manager.ecs != null && Manager.ecs.ServerWorld != null;
-            foreach (var (id, change) in collector.Changes)
+            if (menu != null)
             {
-                string value = Encoding.UTF8.GetString(change.Value);
+                if (collector.SyncID == 0)
+                    // 服务器的全量同步快照（进服/重连时 RequestSyncAll 的回复）：
+                    // 没有等待中的保存，也要播一次绿色告诉玩家已收到
+                    menu.SetWaitState(false, true);
+                else if (collector.SyncID == sendTimes)
+                    // 自己那次保存的回执
+                    menu.SetWaitState(false);
+            }
+            foreach (var (id, bytes) in collector.Changes)
+            {
+                string value = Encoding.UTF8.GetString(bytes);
                 if ((uint)id >= (uint)configs.Count)
                     continue;
-                if (!(listenHost && collector.SyncID == 0))
-                    configs[id].SetSerializedValue(value);
+                // 服务端快照就是权威值，host 也要写回：mod 读的是 config.Value，不是 UI 上的显示值
+                configs[id].SetSerializedValue(value);
                 if (menu != null)
                     menu.Receive.Add((id, value));
             }
         }
 
-        private void SendSnapshot(EntityCommandBuffer ecb, int syncID, Entity target, Entity player, Dictionary<int, ConfigEntryCollector> changes)
+        private void SendSnapshot(EntityCommandBuffer ecb, int syncID, Entity target, Entity player, Dictionary<int, byte[]> changes, bool echo = false)
         {
-            var sync = ecb.CreateEntity(syncArchetype);
-            ecb.SetComponent(sync, new ConfigSyncRpc(syncID, changes.Count, player));
-            ecb.SetComponent(sync, new SendRpcCommandRequest { TargetConnection = target });
-            foreach (var (id, change) in changes)
+            // 拼成一条逻辑字节流再按包切分：记录允许跨包，单条值的上限只受 Length(ushort) 限制
+            int capacity = ConfigChunkRpc.PayloadCapacity;
+            var chunks = new List<FixedString4096Bytes>();
+            var current = default(FixedString4096Bytes);
+            var header = new byte[ConfigChunkRpc.RecordHeaderSize];
+            int packed = 0;
+            foreach (var (id, bytes) in changes)
             {
-                var bytes = change.Value;
-                var entry = ecb.CreateEntity(entryArchetype);
-                ecb.SetComponent(entry, new ConfigEntryRpc(syncID, id, change.ChunkCount, bytes.Length));
-                ecb.SetComponent(entry, new SendRpcCommandRequest { TargetConnection = target });
-                for (int i = 0; i < change.ChunkCount; i++)
+                if (bytes.Length > ushort.MaxValue)
                 {
-                    var chunk = ecb.CreateEntity(chunkArchetype);
-                    ecb.SetComponent(chunk, new ConfigChunkRpc(syncID, id, i * 16, bytes));
-                    ecb.SetComponent(chunk, new SendRpcCommandRequest { TargetConnection = target });
+                    //Debug.LogWarning($"[ConfigSync] config {id} value too long ({bytes.Length} bytes), skipped");
+                    continue;
                 }
+                header[0] = (byte)id;
+                header[1] = (byte)(id >> 8);
+                header[2] = (byte)bytes.Length;
+                header[3] = (byte)(bytes.Length >> 8);
+                ConfigChunkRpc.AppendBytes(ref chunks, ref current, capacity, header, 0, header.Length);
+                ConfigChunkRpc.AppendBytes(ref chunks, ref current, capacity, bytes, 0, bytes.Length);
+                packed++;
+            }
+            if (current.Length > 0)
+                chunks.Add(current);
+
+            // echo 用来给发起方收尾（清掉保存提示），所以即使一条都没发也要发头
+            if (packed == 0 && !echo)
+                return;
+            var sync = ecb.CreateEntity(syncArchetype);
+            ecb.SetComponent(sync, new ConfigSyncRpc(syncID, packed, chunks.Count, player));
+            ecb.SetComponent(sync, new SendRpcCommandRequest { TargetConnection = target });
+            for (int i = 0; i < chunks.Count; i++)
+            {
+                var chunk = ecb.CreateEntity(chunkArchetype);
+                ecb.SetComponent(chunk, new ConfigChunkRpc
+                {
+                    SyncID = (ushort)syncID,
+                    ChunkIndex = (ushort)i,
+                    Payload = chunks[i],
+                });
+                ecb.SetComponent(chunk, new SendRpcCommandRequest { TargetConnection = target });
             }
         }
 
@@ -324,20 +324,11 @@ namespace Assets.GeneralConfigMenu.Scripts.ConfigSync
             return string.CompareOrdinal(a.Definition.Key, b.Definition.Key);
         }
 
-        private static ConfigEntryCollector Pack(string value)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(value);
-            return new()
-            {
-                ChunkCount = bytes.Length == 0 ? 1 : (bytes.Length + 15) / 16,
-                Value = bytes,
-            };
-        }
         private void SendValues(EntityCommandBuffer ecb, Entity connect)
         {
-            var changes = new Dictionary<int, ConfigEntryCollector>();
+            var changes = new Dictionary<int, byte[]>(configs.Count);
             for (int i = 0; i < configs.Count; i++)
-                changes[i] = Pack(configs[i].GetSerializedValue());
+                changes[i] = Encoding.UTF8.GetBytes(configs[i].GetSerializedValue());
             SendSnapshot(ecb, 0, connect, Entity.Null, changes);
         }
     }

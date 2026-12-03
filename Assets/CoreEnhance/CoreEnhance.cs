@@ -46,7 +46,6 @@ namespace Assets.CoreEnhance
             SledgeRangeSystem.MarkSledge(entity, authoringData, entityManager);
             InfinityBossScanSystem.MarkCircleMoveBoss(entity, authoringData, entityManager);
             MoveChestClient.AddHoveredChest(entity, authoringData, entityManager);
-            MoveChestClient.MarkPlayer(entity, authoringData, entityManager);
             ProjectileTimerMultiplierSystem.MarkProjectileTileLeft(entity, authoringData, entityManager);
             //CraftStationRangeSystem.MarkCraftStation(entity, authoringData, entityManager);
             Test(entity, authoringData, entityManager);

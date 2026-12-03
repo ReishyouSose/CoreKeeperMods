@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fileId: 3721047666
   modOwner: 76561198353976809
+  modId: AllSkills
   modName: AllSkills
   selectedPath: D:\Steam\steamapps\common\Core Keeper\CoreKeeper_Data\StreamingAssets\Mods\AllSkills
   tags:
@@ -21,3 +22,4 @@ MonoBehaviour:
   - Server
   - Client
   - Script
+  - 1.3.1

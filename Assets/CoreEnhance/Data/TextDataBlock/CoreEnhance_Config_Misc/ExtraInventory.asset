@@ -55,7 +55,7 @@ MonoBehaviour:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
       title: "\u989D\u5916\u80CC\u5305\u680F"
-      description: 
+      description: "\uFF01\uFF01\uFF01\u8B66\u544A\uFF01\uFF01\uFF01\n\u66F4\u6539\u8BE5\u6761\u76EE\u5E76\u91CD\u542F\u6E38\u620F\u4E4B\u524D\u52A1\u5FC5\u6E05\u7A7A\u80CC\u5305\uFF01\n\u6570\u503C\u5FC5\u987B\u548C\u4E3B\u673A\u4E00\u81F4\uFF01\n\u5305\u62EC\u88C5\u5907\u680F\uFF01\n\u5305\u62EC\u65F6\u88C5\u680F\uFF08\u8863\u67DC\uFF09\uFF01\n\u5305\u62EC\u53E3\u888B\uFF01\n\u8FD8\u6709\u4F60\u7684\u5BA0\u7269\uFF01\uFF01\uFF01"
     - m_language:
         m_address:
           m_low: -2957573344710624914
@@ -67,7 +67,9 @@ MonoBehaviour:
           m_low: 681352171529052915
           m_high: 2314507893210082619
       title: Extra Inventory Slot
-      description: 
+      description: "!!!WARNING!!!\nYou must empty your inventory before changing
+        this entry and restarting the game!\nThe value must match that of the host!\nIncludes
+        equipment slots!\nVanity slots (Dresser)! \nPouch slots!\nAnd your pet!!!"
     - m_language:
         m_address:
           m_low: 6040640903323332866
@@ -135,7 +137,9 @@ MonoBehaviour:
         m_low: 0
         m_high: 0
     title: Extra Inventory Slot
-    description: 
+    description: "!!!WARNING!!!\nYou must empty your inventory before changing this
+      entry and restarting the game!\nThe value must match that of the host!\nIncludes
+      equipment slots!\nVanity slots (Dresser)! \nPouch slots!\nAnd your pet!!!"
   m_shouldBeLocalized: 1
   m_header: CoreEnhance_Config_Misc
   references:

@@ -217,7 +217,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 5833241594562338499}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 444a65c77aab47d40b26141aeb042d79, type: 3}
+  m_Script: {fileID: 11500000, guid: 44206680427d5d1438f1c6d241a26a3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   materialName: UGC SpriteObject Shadow
@@ -355,7 +355,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 9192588405306917276}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 444a65c77aab47d40b26141aeb042d79, type: 3}
+  m_Script: {fileID: 11500000, guid: 44206680427d5d1438f1c6d241a26a3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   materialName: UGC SpriteObject Lit

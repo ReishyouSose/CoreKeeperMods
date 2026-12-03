@@ -15,8 +15,8 @@ namespace Assets.BuildingBlueprint.Scripts.Components
         public int Num3;
         public int Num4;
 
-        // 执行放置：Player + Origin，ID = LocalId
-        public static PlaceCommandRPC Place(Entity player, int id, int2 origin)
+        // 执行放置：Player + Origin + 朝向 key（0..7，见 BlueprintTransform.OrientationKey）
+        public static PlaceCommandRPC Place(Entity player, int id, int2 origin, int orientation)
         {
             return new()
             {
@@ -25,12 +25,14 @@ namespace Assets.BuildingBlueprint.Scripts.Components
                 Num1 = id,
                 Num2 = origin.x,
                 Num3 = origin.y,
+                Num4 = orientation & 0xFF,
             };
         }
-        public readonly void Place(out int id, out int2 origin)
+        public readonly void Place(out int id, out int2 origin, out int orientation)
         {
             id = Num1;
             origin = new(Num2, Num3);
+            orientation = Num4 & 0xFF;
         }
 
         public static PlaceCommandRPC DestroyTile(Entity player, TileCD tile, int2 pos)

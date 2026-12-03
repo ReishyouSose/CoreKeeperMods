@@ -1,9 +1,9 @@
-﻿using Assets.BuildingBlueprint.Scripts.Core;
+﻿using Assets.BuildingBlueprint.Scripts.Components;
+using Assets.BuildingBlueprint.Scripts.Core;
 using Assets.BuildingBlueprint.Scripts.Enums;
 using Assets.BuildingBlueprint.Scripts.Systems;
 using CoreLib.Submodule.UserInterface.Interface;
 using Pug.UnityExtensions;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
@@ -11,79 +11,86 @@ using UnityEngine;
 
 namespace Assets.BuildingBlueprint.Scripts.UI
 {
+    // 蓝图 UI 外壳：生命周期、面板互斥、保存/摧毁两个动作、输入路由。
+    // 选区数据与交互在 BoxSelector，渲染在 MarkRenderer，详情面板在 InfoPanelHandler。
     public class BlueprintUI : MonoBehaviour, IModUI
     {
-        private static WaitForSeconds waitForSeconds0_1 = new WaitForSeconds(0.1f);
-
         internal static BlueprintUI Ins { get; private set; }
-        public SpriteRenderer SelectBorder;
-        public SpriteRenderer MarkTemplate;
         public SpriteRenderer HoverMark;
-        public GameObject DestoryMark;
-        public Transform MarkContainer;
         public Transform Camera;
         public SelectHandler SelectHandler;
-        public UISingleSlot EntitySlot;
-        public LinearLayoutUIComponent EntityLayout;
-        public UITileTypeSelector TileSelector;
-        public LinearLayoutUIComponent TileLayout;
         public GameObject LeaderContainer;
-        public GameObject InfoContainer;
         public SaveHandler SavesHandler;
         public GameObject Exit;
-        public UIBuildingPreviewWindow PreviewWindow;
+        // 放置模式的按钮面板（Exit / Rotation / Pivot），不再包含材料预览
+        public GameObject PlacePanel;
         public UIBuildingInfo BuildingTemplate;
-        public LinearLayoutUIComponent BuildingsLayout;
         public PlacePreviewHanlder PlaceHanlder;
-        private List<UISingleSlot> entityList;
-        private List<UITileTypeSelector> tileSelectors;
-        private List<SpriteRenderer> marks;
-        private Dictionary<int2, SerializeEntities> entityPreview;
-        private Dictionary<int2, SerializeEntities> entityRecord;
-        private Dictionary<int2, SelectedTiles> tilePreview;
-        private Dictionary<int2, SelectedTiles> tileRecord;
-        private Dictionary<TileCD, bool> currentTile;
+        // 拆分出来的子组件
+        public MarkRenderer Marks;
+        public BoxSelector Box;
+        public InfoPanelHandler Info;
+
         private bool open;
+        // 保存请求已发出，等服务器生成命令回来
+        private bool savePending;
+        private float saveRequestTime;
         private const string PopKey = "BuildingBlueprint/NoSelected";
         public GameObject Root => transform.GetChild(0).gameObject;
+        // 蓝图界面是否打开（含放置模式）
+        public bool IsOpen => open;
         public bool ShowWithPlayerInventory => false;
 
         public bool ShouldPlayerCraftingShow => false;
+        public bool SavePending => savePending;
+
         private void Awake()
         {
             Ins = this;
-            marks = new();
-            MarkTemplate.gameObject.SetActive(false);
-            SelectBorder.gameObject.SetActive(false);
+            // 子组件互相接线：prefab 上已有的引用都还挂在 BlueprintUI 上，这里转交
+            if (Marks)
+            {
+                Marks.CameraRoot = Camera;
+                Marks.HoverMark = HoverMark;
+                Marks.Init();
+            }
+            if (PlaceHanlder)
+            {
+                // 放置预览和选区共用同一个 MarkPool / MarkContainer
+                PlaceHanlder.SetPool(Marks ? Marks.Pool : null);
+                PlaceHanlder.Camera = Camera;
+                PlaceHanlder.Marks = Marks;
+            }
+            if (Box)
+            {
+                Box.Marks = Marks;
+                Box.SelectHandler = SelectHandler;
+                Box.Init();
+            }
+            if (Info)
+            {
+                Info.Box = Box;
+                Info.Marks = Marks;
+                if (Box)
+                    Box.Info = Info;
+            }
             HoverMark.gameObject.SetActive(false);
             Exit.SetActive(false);
-            entityPreview = new();
-            entityRecord = new();
-            tilePreview = new();
-            tileRecord = new();
-            entityList = new()
-            {
-               EntitySlot
-            };
-            tileSelectors = new()
-            {
-                TileSelector
-            };
-            EntitySlot.gameObject.SetActive(false);
-            TileLayout.gameObject.SetActive(false);
             BuildingTemplate.gameObject.SetActive(false);
             ShowInfoContainer();
             HideUI();
         }
+
         public void HideUI()
         {
             open = false;
             Root.SetActive(false);
             SavesHandler.ClearCut();
             BlueprintStateChangeClient.SwitchState(BlueprintUIAction.SwitchUIState, 0);
-            if (BuildingSelectClient.Ins == null)
+            if (!BuildingSelectClient.IsAlive)
                 return;
-            BuildingSelectClient.Ins.Enabled = false;
+            BuildingSelectClient.Ins.CancelDrag();
+            BuildingSelectClient.SetEnabled(false);
         }
 
         public void ShowUI()
@@ -91,544 +98,292 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             open = true;
             Root.SetActive(true);
             BlueprintStateChangeClient.SwitchState(BlueprintUIAction.SwitchUIState, 1);
-            BuildingSelectClient.Ins.Enabled = true;
-            DestoryMark.SetActive(false);
+            BuildingSelectClient.SetEnabled(true);
+            // 重新打开时强制重排一次，避免停在远处时的旧布局
+            if (Marks)
+            {
+                Marks.MarkBaseDirty();
+                Marks.RebuildNow();
+            }
 
             if (BuildingBlueprint.ClearSelected.Value)
                 ClearRecord();
+            // 不论是否清空都拉一次权威快照：
+            // 换世界/换角色后 UI 是常驻的，旧显示/旧修订号只能靠 ResetAll 校正
+            Box.RequestDisplaySync();
             if (BuildingBlueprint.ExitPlaceMode.Value)
                 ExitPlaceMode();
         }
 
-        public void StartSelect()
+        // 客户端 ECS world 重建（换世界/换角色）：清掉旧世界的显示/乐观状态，再拉权威快照
+        internal void OnClientWorldStarted()
         {
-            SelectBorder.gameObject.SetActive(true);
-            SelectBorder.transform.localPosition = Vector3.zero;
-            SelectBorder.size = Vector2.zero;
+            if (Box == null)
+                return;
+            Box.ResetClientState();
+            Box.RequestDisplaySync();
         }
 
-        public void EndSelect()
-        {
-            SelectBorder.gameObject.SetActive(false);
-            entityRecord = entityPreview.ToDictionary(x => x.Key, x => x.Value);
-            tileRecord = tilePreview.ToDictionary(x => x.Key, x => x.Value);
-        }
-        public void BoxOperate(Rect rect, List<SelectedEntity> selected, BoxOperator op)
-        {
-            Dictionary<int2, SerializeEntities> s = new();
-            foreach (var select in selected)
-            {
-                var pos = select.Position;
-                if (!s.TryGetValue(pos, out var info))
-                    info = s[pos] = new() { Position = pos, Entities = new() };
-                info.Entities.Add(select);
-            }
-            entityPreview = entityRecord.ToDictionary(x => x.Key, x => x.Value);
-            switch (op)
-            {
-                case BoxOperator.New:
-                    entityPreview = s;
-                    break;
-                case BoxOperator.Add:
-                    foreach (var (k, v) in s)
-                    {
-                        if (!entityPreview.TryGetValue(k, out var info))
-                            info = entityPreview[k] = new() { Position = k, Entities = new() };
-                        var list = info.Entities;
-                        foreach (var e in v.Entities)
-                            list.Add(e);
-                    }
-                    break;
-                case BoxOperator.Subtract:
-                    foreach (var (k, v) in s)
-                    {
-                        if (!entityPreview.TryGetValue(k, out var info))
-                            continue;
-                        var list = info.Entities;
-                        foreach (var e in v.Entities)
-                            list.Remove(e);
-                    }
-                    break;
-                case BoxOperator.Intersect:
-                    var dict = new Dictionary<int2, SerializeEntities>(entityPreview.Count);
-                    foreach (var (k, v) in s)
-                    {
-                        if (entityPreview.TryGetValue(k, out var previewInfo))
-                        {
-                            var intersected = previewInfo.Entities.Intersect(v.Entities);
-                            if (intersected.Any())
-                            {
-                                dict[k] = new SerializeEntities
-                                {
-                                    Position = k,
-                                    Entities = intersected.ToHashSet()
-                                };
-                            }
-                        }
-                    }
-                    entityPreview = dict;
-                    break;
-            }
-            RefreshVisual(entityPreview);
-            SelectBorder.transform.localPosition = new(rect.x, rect.y, 0);
-            SelectBorder.size = rect.size;
-        }
-        public void BoxOperate(Rect rect, List<SelectedTiles> selected, BoxOperator op)
-        {
-            var s = selected.ToDictionary(x => x.Position);
-            tilePreview = tileRecord.ToDictionary(x => x.Key, x => x.Value);
-            switch (op)
-            {
-                case BoxOperator.New:
-                    tilePreview = s;
-                    break;
-                case BoxOperator.Add:
-                    foreach (var (k, v) in s)
-                        tilePreview[k] = v;
-                    break;
-                case BoxOperator.Subtract:
-                    foreach (var key in s.Keys)
-                        tilePreview.Remove(key);
-                    break;
-                case BoxOperator.Intersect:
-                    tilePreview = tilePreview.Where(kv => s.ContainsKey(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
-                    break;
-            }
-            RefreshVisual(tilePreview);
-            SelectBorder.transform.localPosition = new(rect.x, rect.y, 0);
-            SelectBorder.size = rect.size;
-        }
+        // ---- 选区（转发到 BoxSelector） ----
 
-        public void ClickOperate(bool hover, SerializeEntities info, bool click, ClickOperator op)
-        {
-            if (Manager.ui.currentSelectedUIElement || !hover)
-            {
-                HoverMark.gameObject.SetActive(false);
-                return;
-            }
-            HoverMark.gameObject.SetActive(true);
-            SetPosition(HoverMark, info.Entities.Aggregate((x, y) => x.X * x.Y > y.X * y.Y ? x : y));
-            if (click)
-            {
-                switch (op)
-                {
-                    case ClickOperator.Add:
-                        entityRecord.TryAdd(info.Position, info);
-                        break;
-                    case ClickOperator.Remove:
-                        entityRecord.Remove(info.Position);
-                        break;
-                }
-                RefreshVisual(entityRecord);
-            }
-        }
-        public void ClickOperate(bool hover, SelectedTiles info, bool click, ClickOperator op)
-        {
-            if (Manager.ui.currentSelectedUIElement || !hover)
-            {
-                HoverMark.gameObject.SetActive(false);
-                return;
-            }
-            HoverMark.gameObject.SetActive(true);
-            SetPosition(HoverMark, info);
-            if (click)
-            {
-                switch (op)
-                {
-                    case ClickOperator.Add:
-                        tileRecord.TryAdd(info.Position, info);
-                        break;
-                    case ClickOperator.Remove:
-                        tileRecord.Remove(info.Position);
-                        break;
-                }
-                RefreshVisual(tileRecord);
-            }
-        }
-        private void RefreshVisual(Dictionary<int2, SerializeEntities> entities)
-        {
-            int i = 0;
-            foreach (var info in entities.Values)
-            {
-                foreach (var cd in info.Entities)
-                {
-                    var mark = GetOrCreateSlot(i++);
-                    SetPosition(mark, cd);
-                }
-            }
-            DeactiveExcessSlot(i);
-        }
-        private void RefreshVisual(Dictionary<int2, SelectedTiles> tiles)
-        {
-            int i = 0;
-            foreach (var info in tiles.Values)
-            {
-                var mark = GetOrCreateSlot(i++);
-                // 转换世界坐标到渲染坐标
-                SetPosition(mark, info);
-            }
-            DeactiveExcessSlot(i);
-        }
+        public void BoxOperate(Rect rect, List<SelectedEntity> selected, BoxOperator op) => Box.Box(rect, selected, op);
+        public void BoxOperate(Rect rect, List<SelectedTiles> selected, BoxOperator op) => Box.Box(rect, selected, op);
+        public void ClickOperate(bool hover, List<SerializeEntities> infos, bool click, ClickOperator op) => Box.Click(hover, infos, click, op);
+        public void ClickOperate(bool hover, in SerializeEntities info, ClickOperator op) => Box.Click(hover, info, op);
+        public void ClickOperate(bool hover, SelectedTiles info, bool click, ClickOperator op) => Box.Click(hover, info, click, op);
+        public void Undo() => Box.Undo();
+        public void Redo() => Box.Redo();
+        public void ClearSelection(bool single) => Box.ClearSelection(single);
+        public void StartSelect() => Box.Begin();
+        public void EndSelect() => Box.End();
         public void SwitchPreview(SelectionLayer layer)
         {
-            if (layer == SelectionLayer.Entity)
-                RefreshVisual(entityRecord);
-            else
-                RefreshVisual(tileRecord);
+            Marks.SwitchPreview(layer);
+            // 切目标：详情面板和锁定的蓝标一起收掉（它们只对原目标有意义）
+            Info.Hide();
         }
-        public void SetPosition(SpriteRenderer mark, SelectedEntity info)
+        // 退出检查模式：把锁定的蓝标关掉（详情面板保持原样）
+        public void ExitCheckMode() => Marks.HideCheck();
+        public void ChangeIncludeState(UISelectedChecker selector) => Info.ChangeIncludeState(selector);
+
+        // ---- 面板互斥（存档列表 / 预览 / 放置 / 详情） ----
+
+        // 选择模式：只有框选/选区 UI 和详情面板可见
+        private void SetSelectPanel()
         {
-            SetPosition(mark, info.Position, info.GetEntityOffset(out var size), size);
-        }
-        public void SetPosition(SpriteRenderer mark, SelectedTiles info)
-        {
-            SetPosition(mark, info.Position, float2.zero, new(1, 1));
-        }
-        private void SetPosition(SpriteRenderer mark, int2 pos, float2 offset, int2 size)
-        {
-            mark.GetComponent<RecordPosition>().Position = pos;
-            mark.transform.localPosition = new Vector3(pos.x + offset.x, pos.y + offset.y, 0);
-            mark.size = new(size.x, size.y);
+            if (Marks != null)
+            {
+                Marks.enabled = true;
+                Marks.MarkBaseDirty();
+            }
+            if (SelectHandler != null)
+                SelectHandler.gameObject.SetActive(true);
+            if (SavesHandler != null)
+                SavesHandler.gameObject.SetActive(false);
+            if (PlacePanel != null)
+                PlacePanel.SetActive(false);
+            if (PlaceHanlder != null)
+                PlaceHanlder.gameObject.SetActive(false);
+            if (Info != null)
+                Info.SetVisible(true);
         }
 
-        private void Update()
+        // 存档模式：只显示文件列表，隐藏框选 UI
+        private void SetSavePanel()
         {
-            if (open && (Manager.ui.isAnyInventoryShowing || Manager.menu.menuStackCount > 0))
+            if (Marks != null)
             {
-                HideUI();
-                return;
+                Marks.ReleaseAll();
+                Marks.enabled = false;
             }
-            var camera = -Manager.camera.smoothedCameraPosition;
-            Camera.localPosition = new(camera.x, camera.z, 0);
-            if (SelectHandler.Mode != SelectionMode.Click)
-                HoverMark.gameObject.SetActive(false);
-            if (PreviewWindow.gameObject.activeInHierarchy || SelectHandler.Mode != SelectionMode.Check)
-                return;
-            if (Manager.ui.currentSelectedUIElement)
-                return;
-            bool hover = false;
-            var mouse = EntityMonoBehaviour.ToWorldFromRender(Manager.ui.mouse.GetMouseGameViewPosition()).ToFloat2();
-            bool click = Input.GetMouseButtonDown(0);
-            foreach (var sr in marks)
-            {
-                if (!sr.gameObject.activeInHierarchy)
-                    continue;
-                var center = sr.transform.localPosition;
-                var size = sr.size;
-                Rect rect = new(center.x - size.x / 2f, center.y - size.y / 2f, size.x, size.y);
-                if (!rect.Contains(mouse))
-                    continue;
-                hover = true;
-                HoverMark.gameObject.SetActive(true);
-                HoverMark.size = sr.size;
-                HoverMark.transform.localPosition = sr.transform.localPosition;
-                if (click)
-                {
-                    switch (SelectHandler.Layer)
-                    {
-                        case SelectionLayer.Entity:
-                            CheckEntityInfo(entityRecord[sr.GetComponent<RecordPosition>()]);
-                            break;
-                        case SelectionLayer.Tile:
-                            CheckTilesInfo(tileRecord[sr.GetComponent<RecordPosition>()]);
-                            break;
-                    }
-                }
-                break;
-            }
-            if (!hover)
-                HoverMark.gameObject.SetActive(false);
+            if (SelectHandler != null)
+                SelectHandler.gameObject.SetActive(false);
+            if (SavesHandler != null)
+                SavesHandler.gameObject.SetActive(true);
+            if (PlacePanel != null)
+                PlacePanel.SetActive(false);
+            if (PlaceHanlder != null)
+                PlaceHanlder.gameObject.SetActive(false);
+            if (Info != null)
+                Info.SetVisible(false);
         }
-        private void CheckTilesInfo(SelectedTiles info)
+
+        // 放置模式：只显示预览和放置 UI
+        private void SetPlacePanel()
         {
-            ShowInfoContainer();
-            EntityLayout.gameObject.SetActive(false);
-            TileLayout.gameObject.SetActive(true);
-            currentTile = info.Tiles;
-            int i = 0;
-            var except = SelectHandler.ExceptTiles;
-            foreach (var (tile, state) in currentTile)
+            if (Marks != null)
             {
-                if (tileSelectors.Count <= i)
-                {
-                    tileSelectors.Add(Instantiate(TileSelector, TileLayout.transform));
-                }
-                var selector = tileSelectors[i];
-                selector.gameObject.SetActive(true);
-                selector.Set(tile, i, except.Contains(tile.tileType), state);
-                i++;
+                Marks.ReleaseAll();
+                Marks.enabled = false;
             }
-            for (int j = i; j < tileSelectors.Count; j++)
-                tileSelectors[j].gameObject.SetActive(false);
-            TileLayout.RenderUIComponent(true);
+            if (SelectHandler != null)
+                SelectHandler.gameObject.SetActive(false);
+            if (SavesHandler != null)
+                SavesHandler.gameObject.SetActive(false);
+            if (PlacePanel != null)
+                PlacePanel.SetActive(true);
+            if (PlaceHanlder != null)
+                PlaceHanlder.gameObject.SetActive(true);
+            if (Info != null)
+                Info.SetVisible(false);
         }
-        private void CheckEntityInfo(SerializeEntities info)
+
+        public void ShowInfoContainer()
         {
-            ShowInfoContainer();
-            TileLayout.gameObject.SetActive(false);
-            EntityLayout.gameObject.SetActive(true);
-            int i = 0;
-            foreach (var entity in info.Entities)
-            {
-                if (entityList.Count <= i)
-                {
-                    entityList.Add(Instantiate(EntitySlot, EntityLayout.transform));
-                }
-                var slot = entityList[i];
-                slot.gameObject.SetActive(true);
-                slot.Contained = new()
-                {
-                    objectData = new()
-                    {
-                        objectID = entity.ObjectID,
-                        variation = entity.Variation,
-                        amount = 1
-                    }
-                };
-                i++;
-            }
-            for (int j = i; j < entityList.Count; j++)
-                entityList[j].gameObject.SetActive(false);
-            EntityLayout.RenderUIComponent(true);
+            SetSelectPanel();
         }
-        public void ClearSelection(bool single)
+
+        public void SwitchBuildingList()
         {
-            if (single)
+            if (SavesHandler.gameObject.activeSelf)
             {
-                switch (SelectHandler.Layer)
-                {
-                    case SelectionLayer.Entity:
-                        entityRecord.Clear();
-                        break;
-                    case SelectionLayer.Tile:
-                        tileRecord.Clear();
-                        break;
-                }
+                SetSelectPanel();
             }
             else
             {
-                entityRecord.Clear();
-                tileRecord.Clear();
+                SetSavePanel();
+                Marks.HideHover();
+                SavesHandler.RenderSaves();
             }
-            DeactiveExcessSlot();
         }
-        public void ChangeTileState(UITileTypeSelector selector)
+
+        public void SelectBuilding()
         {
-            currentTile[selector.TileCD] = !currentTile[selector.TileCD];
-        }
-        public void Save()
-        {
-            var player = Manager.main.player;
-            var pop = player.RenderPosition + Vector3.up * 0.7f;
-            if (entityRecord.Count == 0 && tileRecord.Count == 0)
-            {
-                CombatText.SpawnCombatText(PopKey, CombatText.NumberColor.White, pop, false, false, true);
-                return;
-            }
-            float minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
-            List<IPlaceCommand> result = new();
-            List<TileCommand> tiles = new();
-            foreach (var (pos, entity) in entityRecord)
-            {
-                var x = pos.x;
-                var y = pos.y;
-                minX = Mathf.Min(x, minX);
-                minY = Mathf.Min(y, minY);
-                maxX = Mathf.Max(x, maxX);
-                maxY = Mathf.Max(y, maxY);
-            }
-            var remove = tileRecord.Where(x => x.Value.Tiles.All(v => !v.Value)).Select(x => x.Key).ToArray();
-            foreach (var r in remove)
-                tileRecord.Remove(r);
-            foreach (var (pos, tile) in tileRecord)
-            {
-                var x = pos.x;
-                var y = pos.y;
-                minX = Mathf.Min(x, minX);
-                minY = Mathf.Min(y, minY);
-                maxX = Mathf.Max(x, maxX);
-                maxY = Mathf.Max(y, maxY);
-            }
-            int oriX = (int)minX;
-            int oriY = (int)minY;
-            bool any = false;
-            var client = BuildingSelectClient.Ins;
-            int2 origin;
-            var except = SelectHandler.ExceptTiles;
-            foreach (var (pos, tile) in tileRecord)
-            {
-                SerializeTiles info = new()
-                {
-                    Position = pos,
-                };
-                origin = new(pos.x - oriX, pos.y - oriY);
-                foreach (var (t, state) in tile.Tiles)
-                {
-                    if (!state)
-                        continue;
-                    if (except.Contains(t.tileType))
-                        continue;
-                    //result.Add(new TileCommand() { TileCD = t, Pos = origin });
-                    tiles.Add(new TileCommand() { TileCD = t, Pos = origin });
-                    any = true;
-                }
-            }
-            foreach (var tile in tiles.OrderBy(x => MiscHelper.GetPlaceOrder(x.TileCD.tileType)))
-                result.Add(tile);
-            origin = new(oriX, oriY);
-            foreach (var (pos, entity) in entityRecord)
-            {
-                foreach (var e in entity.Entities)
-                {
-                    var commands = client.GetCommands(e, origin);
-                    result.AddRange(commands);
-                    any = true;
-                }
-            }
-            if (!any)
-            {
-                CombatText.SpawnCombatText(PopKey, CombatText.NumberColor.White, pop, false, false, true);
-                return;
-            }
-            SavesHandler.gameObject.SetActive(true);
-            SavesHandler.Save(new()
-            {
-                Commands = result.ConvertAll(x => x.Write()),
-                Size = new((int)(maxX - minX), (int)(maxY - minY)),
-            });
+            SetPlacePanel();
+            var building = SavesHandler.Current;
+            // 放置模式：朝向回到原样
+            PlaceHanlder.RefreshPreview(building, true);
+            // 点“放置”按钮的那次左键还会传到 LateUpdate，用一次短冷却把它挡掉
+            BuildingPlaceClient.Ins?.BlockPlace(0.2f);
+            BuildingBlueprint.ShowTip("BuildingBlueprint/PlaceHint");
+            BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Place, 1);
+            BuildingPlaceClient.Ins?.Prepare(building);
+            Exit.SetActive(true);
             ClearRecord();
         }
+
+        public void ExitPlaceMode()
+        {
+            BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Place, 0);
+            Exit.SetActive(false);
+            // 存档面板打开时，退出放置不要强行拉回选择面板
+            if (SavesHandler != null && SavesHandler.gameObject.activeSelf)
+            {
+                PlacePanel.SetActive(false);
+                PlaceHanlder.gameObject.SetActive(false);
+                return;
+            }
+            SetSelectPanel();
+        }
+
+        // ---- 动作 ----
+
+        public void Save()
+        {
+            if (savePending || Box.Optimistic)
+                return;
+            // 选区可能整块都在镜头外：不要用本地窗口记录判断空，交给服务器裁决
+            savePending = true;
+            saveRequestTime = Time.unscaledTime;
+            BuildingSelectClient.SendSave();
+        }
+
+        // 服务器保存结果：commands 为空 / blueprintId==0 表示空选区或失败
+        public void OnSaveResult(int blueprintId, int2 size, List<PlaceCommand> commands)
+        {
+            savePending = false;
+            var player = Manager.main.player;
+            if (blueprintId == 0 || commands == null || commands.Count == 0)
+            {
+                if (player)
+                    CombatText.SpawnCombatText(PopKey, CombatText.NumberColor.White,
+                        player.RenderPosition + Vector3.up * 0.7f, false, false, true);
+                return;
+            }
+            // 统一走面板切换入口：显示存档页的同时关闭选择面板
+            SetSavePanel();
+            var info = new BuildingInfo
+            {
+                Commands = commands,
+                Size = size,
+                ID = blueprintId,
+            };
+            SavesHandler.Save(info);
+            // 保存成功给个反馈（失败在上面已经弹过 PopKey）
+            BuildingBlueprint.ShowTip("BuildingBlueprint/Saved");
+            // 服务端已在保存时 pin 好命令；本客户端 world 内放置直接复用，重连后会自动重新上传
+            BuildingPlaceClient.MarkPinned(info);
+            // 服务器已在保存时清空权威选区；这里只清本地投影，不重置修订号
+            Box.ClearProjection();
+        }
+
         public void Destory()
         {
             var player = Manager.main.player;
             if (player.guestMode || BuildingBlueprint.DestoryPrivileges.Value && player.adminPrivileges <= 0)
             {
-                StartCoroutine(DestoryWarning());
+                BuildingBlueprint.ShowTip("BuildingBlueprint/DestoryNoPermission");
                 return;
             }
-            var pe = player.entity;
-            var pop = player.RenderPosition + Vector3.up * 0.7f;
-            var sys = BuildingPlaceClient.Ins;
-            if (entityRecord.Count == 0 && tileRecord.Count == 0)
-            {
-                CombatText.SpawnCombatText(PopKey, CombatText.NumberColor.White, pop, false, false, true);
+            if (Box.Optimistic)
                 return;
-            }
-            var remove = tileRecord.Where(x => x.Value.Tiles.All(v => !v.Value)).Select(x => x.Key).ToArray();
-            foreach (var r in remove)
-                tileRecord.Remove(r);
-            bool any = false;
-            foreach (var entity in entityRecord.Values)
-            {
-                foreach (var e in entity.Entities)
-                {
-                    sys.Destory(e, pe);
-                    any = true;
-                }
-            }
-            var except = SelectHandler.ExceptTiles;
-            foreach (var (pos, tile) in tileRecord)
-            {
-                foreach (var (t, state) in tile.Tiles.Reverse())
-                {
-                    if (!state)
-                        continue;
-                    if (except.Contains(t.tileType))
-                        continue;
-                    sys.Destory(t, pos, pe);
-                    any = true;
-                }
-            }
-            if (!any)
-            {
-                CombatText.SpawnCombatText(PopKey, CombatText.NumberColor.White, pop, false, false, true);
-            }
-            ClearRecord();
+            // 选区可能整块都在镜头外：交给服务器按权威选区解析。
+            // 本地不清除：等服务器确认后发 ResetAll 再清，被拒绝时选区不会白白丢掉。
+            BuildingSelectClient.SendDestroy();
         }
+
         private void ClearRecord()
         {
-            entityRecord.Clear();
-            entityPreview.Clear();
-            tileRecord.Clear();
-            tilePreview.Clear();
-            DeactiveExcessSlot();
-            InfoContainer.SetActive(false);
-            HoverMark.gameObject.SetActive(false);
+            Box.ClearSelection(false);
+            Info.Hide();
         }
-        private SpriteRenderer GetOrCreateSlot(int index)
+
+        private void Update()
         {
-            if (index >= marks.Count)
-                marks.Add(Instantiate(MarkTemplate, MarkContainer));
-            marks[index].gameObject.SetActive(true);
-            return marks[index];
-        }
-        private void DeactiveExcessSlot(int index = 0)
-        {
-            for (int i = index; i < marks.Count; i++)
+            // 乐观操作丢失或跨世界残留时自救（不依赖 UI 是否打开）
+            if (Box != null)
+                Box.TickWatchdog(Time.unscaledTime);
+            if (open && (Manager.ui.isAnyInventoryShowing || Manager.menu.menuStackCount > 0))
             {
-                marks[i].gameObject.SetActive(false);
+                HideUI();
+                return;
             }
-        }
-        public void SwitchBuildingList()
-        {
-            if (SavesHandler.gameObject.activeSelf)
+            Marks.SetDisplay(SelectHandler.Option.EntityEnabled, SelectHandler.Option.TileEnabled);
+            if (savePending && Time.unscaledTime - saveRequestTime > 5f)
+                savePending = false;
+            Marks.Refresh();
+            // 存档/放置面板打开时选择面板已隐藏，不要再显示选区 hover
+            if (!SelectHandler.gameObject.activeSelf)
             {
-                SavesHandler.gameObject.SetActive(false);
-                InfoContainer.SetActive(true);
+                Marks.HideHover();
+                return;
+            }
+            if (!SelectHandler.IsClick)
+                Marks.HideHover();
+            if (!SelectHandler.IsCheck)
+                return;
+            if (Manager.ui.currentSelectedUIElement)
+                return;
+            var mouse = EntityMonoBehaviour.ToWorldFromRender(Manager.ui.mouse.GetMouseGameViewPosition()).ToFloat2();
+            bool click = Input.GetMouseButtonDown(0);
+            // 两个总开关都开时实体和物块各查一次，可以同时 hover / 锁定
+            var cell = mouse.RoundToInt2();
+            bool hasEntity = Marks.TryGetEntityMark(cell, out var entityHit);
+            SerializeEntities entityInfo = default;
+            if (hasEntity)
+            {
+                hasEntity = entityHit.Mark && entityHit.Mark.gameObject.activeInHierarchy
+                    && Box.EntityRecord.TryGetValue(entityHit.RecordPos, out entityInfo);
+            }
+            bool hasTile = Marks.TryGetTileMark(cell, out var tileHit);
+            SelectedTiles tileInfo = default;
+            if (hasTile)
+            {
+                hasTile = tileHit.Mark && tileHit.Mark.gameObject.activeInHierarchy
+                    && Box.TileRecord.TryGetValue(tileHit.RecordPos, out tileInfo);
+            }
+
+            if (hasEntity && hasTile)
+            {
+                Marks.ShowHover(entityInfo, tileInfo);
+                if (click)
+                    Info.ShowCell(cell, entityInfo, tileInfo);
+            }
+            else if (hasEntity)
+            {
+                Marks.ShowHover(entityInfo);
+                if (click)
+                    Info.ShowEntities(cell, entityInfo);
+            }
+            else if (hasTile)
+            {
+                Marks.ShowHover(tileInfo);
+                if (click)
+                    Info.ShowTiles(tileInfo);
             }
             else
             {
-                SavesHandler.gameObject.SetActive(true);
-                InfoContainer.SetActive(false);
-                HoverMark.gameObject.SetActive(false);
-                SavesHandler.RenderSaves();
-            }
-            ExitPlaceMode();
-        }
-        public void CloseBuildingList()
-        {
-            if (SavesHandler.gameObject.activeSelf)
-            {
-                SavesHandler.gameObject.SetActive(false);
-                InfoContainer.SetActive(true);
-            }
-        }
-        public void SelectBuilding()
-        {
-            SavesHandler.gameObject.SetActive(false);
-            PreviewWindow.gameObject.SetActive(true);
-            PlaceHanlder.gameObject.SetActive(true);
-            var building = SavesHandler.Current;
-            PreviewWindow.Refresh(building);
-            PlaceHanlder.RefreshPreview(building);
-            BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Place, 1);
-            BuildingPlaceClient.Ins.SendCache(building);
-            Exit.SetActive(true);
-            SelectHandler.gameObject.SetActive(false);
-        }
-        public void ExitPlaceMode()
-        {
-            PreviewWindow.gameObject.SetActive(false);
-            PlaceHanlder.gameObject.SetActive(false);
-            BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Place, 0);
-            Exit.SetActive(false);
-            SelectHandler.gameObject.SetActive(true);
-        }
-        public void ShowInfoContainer()
-        {
-            InfoContainer.SetActive(true);
-            SavesHandler.gameObject.SetActive(false);
-            PreviewWindow.gameObject.SetActive(false);
-            PlaceHanlder.gameObject.SetActive(false);
-        }
-        private IEnumerator DestoryWarning()
-        {
-            for (int i = 0; i < 3; i++)
-            {
-                DestoryMark.SetActive(true);
-                yield return waitForSeconds0_1;
-                DestoryMark.SetActive(false);
-                yield return waitForSeconds0_1;
+                Marks.HideHover();
             }
         }
     }

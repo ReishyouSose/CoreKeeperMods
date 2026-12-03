@@ -92,7 +92,6 @@ namespace Assets.CoreEnhance.Scripts.Systems.Accelerate
             RequireForUpdate<NetworkTime>();
             base.OnCreate();
         }
-
         protected override void OnUpdate()
         {
             if (!EnhanceConfig.TryGetValues(EnhanceCategory.Crafting, out var values))
@@ -125,8 +124,10 @@ namespace Assets.CoreEnhance.Scripts.Systems.Accelerate
                 var big = bigRef.Value;
                 if (!objectLookup.TryGetComponent(big, out var objectData) || !IsBatchCrafter(objectData.objectID))
                     continue;
-                if (autoLookup.TryGetComponent(big, out var automation) && !automation.isActive)
+                bool hasAutomation = autoLookup.TryGetComponent(big, out var automation);
+                if (hasAutomation && !automation.isActive)
                     continue;
+                bool automationActive = hasAutomation && automation.isActive;
                 if (!timerLookup.TryGetBuffer(big, out var timers) || !recipeStateLookup.TryGetBuffer(big, out var recipeState))
                     continue;
                 int index = slotCD.slotIndex;
@@ -151,10 +152,33 @@ namespace Assets.CoreEnhance.Scripts.Systems.Accelerate
                     if (!InventoryUtility.Craft(in shared, big, objectData, inventories, recipe, 0, transform.Position, false))
                         break;
                 }
+                // 关键：原版从来不把 timeLeftToCraft 写成 0 后还留着活干。
+                // 它在同一 tick 里"做完了就立刻把下一份的 timeLeftToCraft 重新填上"，
+                // 所以客户端读到的值始终 > 0，贴图不会在工作和未工作之间闪。
+                // 我们以前直接写 0 + -1，等于人为插了一帧"未工作"，于是贴图来回横跳。
+                int next = -1;
+                for (int i = 0; i < recipes.Length; i++)
+                {
+                    if (InventoryUtility.CanCraft(in shared, big, objectData, inventories, recipes[i], 1f))
+                    {
+                        next = i;
+                        break;
+                    }
+                }
                 inventories.Dispose();
 
-                timers.ElementAt(index).timeLeftToCraft = 0f;
-                recipeState.ElementAt(index).currentlyCraftingIndex = -1;
+                if (automationActive && next >= 0)
+                {
+                    // 还有配方能做：直接接过接力棒，本 tick 结束时的值仍然是"工作中"
+                    // （后面的 PugAutomationCraftingSystem 会照常做一件并重新起计时）
+                    recipeState.ElementAt(index).currentlyCraftingIndex = next;
+                    timers.ElementAt(index).timeLeftToCraft = 1f;
+                }
+                else
+                {
+                    timers.ElementAt(index).timeLeftToCraft = 0f;
+                    recipeState.ElementAt(index).currentlyCraftingIndex = -1;
+                }
             }
             base.OnUpdate();
         }

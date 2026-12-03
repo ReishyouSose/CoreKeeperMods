@@ -82,6 +82,7 @@ namespace Assets.PointShop.Scripts.Systems
         private ComponentLookup<LocalTransform> transLookup;
         private BufferLookup<ContainedObjectsBuffer> containedLookup;
         private BufferLookup<PointCurrencyBuffer> currencyLookup;
+        private ComponentLookup<GodModeCD> godModeLookup;
         private EntityArchetype archetype;
         protected override void OnCreate()
         {
@@ -91,6 +92,7 @@ namespace Assets.PointShop.Scripts.Systems
             transLookup = SystemAPI.GetComponentLookup<LocalTransform>();
             containedLookup = SystemAPI.GetBufferLookup<ContainedObjectsBuffer>();
             currencyLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
+            godModeLookup = SystemAPI.GetComponentLookup<GodModeCD>(true);
             archetype = EntityManager.CreateArchetype(typeof(BuyFailureRPC), typeof(SendRpcCommandRequest));
             base.OnCreate();
         }
@@ -104,10 +106,10 @@ namespace Assets.PointShop.Scripts.Systems
             var transLookup = this.transLookup;
             var containedLookup = this.containedLookup;
             var currencyLookup = this.currencyLookup;
+            var godModeLookup = this.godModeLookup;
             var database = this.database;
             var archetype = this.archetype;
             var coin = PointShop.Coin;
-            bool creative = WorldInfo.IsWorldModeEnabled(WorldMode.Creative);
             Entities.ForEach((Entity e, in PointShopRPC rpc, in ReceiveRpcCommandRequest receive) =>
             {
                 ecb.DestroyEntity(e);
@@ -115,7 +117,9 @@ namespace Assets.PointShop.Scripts.Systems
                 var boss = rpc.Boss;
                 bool usePointCoin = rpc.Way == ObtainWay.Old;
                 var price = rpc.Price;
-                if (!creative && boss != ObjectID.None)
+                // 只有玩家自己开了上帝模式才跳过消耗；创造世界不再等于免费
+                bool godMode = godModeLookup.IsComponentEnabled(player);
+                /*if (!godMode && boss != ObjectID.None)
                 {
                     bool defeated = false;
                     foreach (var killed in killeds)
@@ -131,7 +135,7 @@ namespace Assets.PointShop.Scripts.Systems
                         SendFailure(ecb, archetype, 0, receive);
                         return;
                     }
-                }
+                }*/
                 var item = rpc.Item;
                 var id = item.objectID;
                 var variation = item.variation;
@@ -142,7 +146,7 @@ namespace Assets.PointShop.Scripts.Systems
                     price *= 10;
                     amount *= 10;
                 }
-                if (!creative)
+                if (!godMode)
                 {
                     if (usePointCoin)
                     {
@@ -222,6 +226,25 @@ namespace Assets.PointShop.Scripts.Systems
             var e = ecb.CreateEntity(archetype);
             ecb.SetComponent(e, new BuyFailureRPC() { Reason = reason });
             ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = receive.SourceConnection });
+        }
+        public static void GetExchangePrice(ObtainWay way, out int require, out int count)
+        {
+            require = way switch
+            {
+                ObtainWay.Explore => 5,
+                ObtainWay.Chest => 1,
+                ObtainWay.Enemy => 1,
+                ObtainWay.Boss => 1,
+                _ => 0
+            };
+            count = way switch
+            {
+                ObtainWay.Explore => 1,
+                ObtainWay.Chest => 5,
+                ObtainWay.Enemy => 1,
+                ObtainWay.Boss => 10,
+                _ => 0
+            };
         }
     }
 }

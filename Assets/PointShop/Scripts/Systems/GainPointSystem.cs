@@ -76,9 +76,9 @@ namespace Assets.PointShop.Scripts.Systems
                     currency.Enemy += (uint)(enemy * multiplier);
                     currency.Boss += (uint)(boss * multiplier);
                     currencies[i] = currency;
-                    Entity e = ecb.CreateEntity(archetype);
+                    /*Entity e = ecb.CreateEntity(archetype);
                     ecb.SetComponent(e, new PointGainReportRPC() { Zone = zone, Way = gain.Way });
-                    ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = playerGhost.connection });
+                    ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = playerGhost.connection });*/
                     break;
                 }
             }

@@ -24,14 +24,14 @@ MonoBehaviour:
     files:
     - path: Scripts/Scripts/Tiles/BoulderDemolishEM.cs
       guid: 1ef597e7ef260164dba9c355452c69bc
-    - path: Scripts/Scripts/Systems/Quick/InstantHook.cs
-      guid: e7a1c4b92d6f4a83b5e0c17d8f3a6b24
     - path: Scripts/Scripts/Systems/Quick/OpenLockedMelody.cs
       guid: 6443762876343db44b222d5f8cbc82ca
     - path: Scripts/Scripts/Systems/Quick/OpenLockedChest.cs
       guid: 5bac40d44c88ce742bbeca053dd6537c
     - path: Scripts/Scripts/Systems/Quick/MoveChest.cs
       guid: 543282493327f6f4083ffbb0fbce1402
+    - path: Scripts/Scripts/Systems/Quick/InstantHook.cs
+      guid: e7a1c4b92d6f4a83b5e0c17d8f3a6b24
     - path: Scripts/Scripts/Systems/Pet/Modifier.cs
       guid: 62b2b2f29d0649644bff7a1cd9e4123a
     - path: Scripts/Scripts/Systems/Misc/SledgeRange.cs
@@ -108,6 +108,12 @@ MonoBehaviour:
       guid: 77b31bc24fa1a6b4b82cceab5847b20f
     - path: Scripts/Generated/Arena__System_21198745320.g.cs
       guid: 
+    - path: Scripts/Generated/AutoFish__System_18193337710.g.cs
+      guid: 
+    - path: Scripts/Generated/AutoFish__System_18193337711.g.cs
+      guid: 
+    - path: Scripts/Generated/AutoFish__System_18193337712.g.cs
+      guid: 
     - path: Scripts/Generated/BossScan__System_3698256870.g.cs
       guid: 
     - path: Scripts/Generated/BoulderDemolish__System_6807536970.g.cs
@@ -126,17 +132,23 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/Crafting__System_11812170680.g.cs
       guid: 
+    - path: Scripts/Generated/Crafting__System_11812170681.g.cs
+      guid: 
     - path: Scripts/Generated/DeathNoDrop__System_15192936710.g.cs
       guid: 
     - path: Scripts/Generated/Door__System_9804176880.g.cs
       guid: 
     - path: Scripts/Generated/Durability__System_8883317580.g.cs
       guid: 
+    - path: Scripts/Generated/Durability__System_8883317581.g.cs
+      guid: 
     - path: Scripts/Generated/FishingNetCanGetItem__System_14473766640.g.cs
       guid: 
     - path: Scripts/Generated/FishingNetNoCritter__System_9716111650.g.cs
       guid: 
     - path: Scripts/Generated/ForcePickup__System_501551320.g.cs
+      guid: 
+    - path: Scripts/Generated/InstantHook__System_18618685820.g.cs
       guid: 
     - path: Scripts/Generated/Level__System_17605050000.g.cs
       guid: 
@@ -147,6 +159,8 @@ MonoBehaviour:
     - path: Scripts/Generated/MoveChest__System_9565025900.g.cs
       guid: 
     - path: Scripts/Generated/MoveChest__System_9565025901.g.cs
+      guid: 
+    - path: Scripts/Generated/MoveChest__System_9565025902.g.cs
       guid: 
     - path: Scripts/Generated/OpenLockedChest__System_2253056810.g.cs
       guid: 
@@ -182,7 +196,7 @@ MonoBehaviour:
   modPath: Assets\CoreEnhance
   forceReimport: 1
   buildBundles: 1
-  cacheBundles: 0
+  cacheBundles: 1
   buildLinux: 1
   assets:
   - path: Assets/CoreEnhance/Data/CoreEnhance.asset
@@ -227,6 +241,8 @@ MonoBehaviour:
     hash: C53733936A0D48EA7F7330511461624F1AC602A86B7BD1CE2284B28068159A95:d65a00a99784ebd57eee5a5749335db0
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Accelerate/CraftingAnimals.asset
     hash: D587A30872144A3745AC79AFF6739A257AA5D09CEF71340EB11AEA6DADA16243:8aab685826b4dfa3cff828af562c985a
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Accelerate/CraftingFinishAll.asset
+    hash: 3B55775DCE37785DE22D4035337A4B0EB818AB965DB19C067D86A984E1400383:71493095e8271fe8ec892843e002a759
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Accelerate/CraftingFishingNet.asset
     hash: 41372B9672CBC48140D1D8FF4DEE9141D5812B7C90C5320879FC51520A63F9F3:c257058b5704b15ccba4e3724dec5e8d
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Accelerate/Level.asset
@@ -245,14 +261,14 @@ MonoBehaviour:
     hash: 66F09E46E24F5197B1E96CFD5DBF72C361495E6271D09DDF2CBC01EA693C3021:5748f958508d80a4098d5ea9d0c53cfc
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Accelerate/TitanValue.asset
     hash: 1040AD0F9FFF0B5B9853CEDDCF4EA1E4D36CFE4EACAE329563595D56DA251B3B:2f3e080350417b5d8ba5e938252df285
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFish.asset
+    hash: ECA27351A08C1219684EF5F902A0216310B47FD7C2C86B24C08A32E3049D95AF:ef1c5c73d50adc36ef0ef1d5c899fda5
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFishInvincible.asset
+    hash: 686BC5395A7DAE2DC674F70367386A48AC38D899469579FBD30DBC331DD15754:965bbbb32ab655443a22ede962c4f4f7
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFishRefill.asset
+    hash: 13C78E760165C8F6BDC4A186AD957438E601D279A01246457C77ECE59659ED25:d38d5cf1de19a52aba8f4fb902e120f0
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/Door.asset
     hash: 5EF591E82924E3F82AE7661B77975EFEA13E26A9E1068347DB2CBB468268EF8F:3872777e620391caadcb74c6b73b8420
-  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFish.asset
-    hash: 4AD8BF92868027D2D4DAF90DD7ECB75846951C23BD1927419E454AEFF597FA37:232087b94c66935f917c77d4a7da9b88
-  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFishInvincible.asset
-    hash: 686BC5395A7DAE2DC674F70367386A48AC38D899469579FBD30DBC331DD15754:40238e5880984cf8b0c9cec8bf02932b
-  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/AutoFishRefill.asset
-    hash: 13C78E760165C8F6BDC4A186AD957438E601D279A01246457C77ECE59659ED25:16dbc60b6fd33a8ac86a3941f280c6b0
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/FishingNetCanGetItem.asset
     hash: 4F95B43B508A4D82C10A828AEFAF389B71A7AED01723B5FF9676F46B7614681C:47ef611306bd636cd59402b63cdf260b
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Automation/FishingNetCanGetItemValue.asset
@@ -270,15 +286,21 @@ MonoBehaviour:
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/BossScan.asset
     hash: 0916B0120A5540249EFC1030C05E9DA0DD4EE2AB70F1B8BB4E75F23E30A4F66D:0808f2dec3b944156dc88f4b646df711
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/BossScanValue.asset
-    hash: E115CB7ABC71172546DD334A7C98478582FA596CFDE8F994331FCE480134A9A2:e5f033a6725c8d51a27e9bfeb8d33aea
+    hash: 2280776DC83617D783EC8E99B7B0BB63C9981B29574792E5C6D075AB2F9AC08B:97c79688efa580deb1c268577e7f27a7
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/Boulder.asset
     hash: 19E2EBB559E701C1E38646BF4F218C8324BCC92056B4DFD6A7C6789A8FB7B534:8c66731255ae407df38514af15e5a09b
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/Durability.asset
     hash: 93BA694F33787C72921DB25E1FC4A8EECF6D7A65DADA65906A9B764203D1D125:51e57cbb0b0f86f5bc5c47af00ac4821
-  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/DurabilityValue.asset
-    hash: 396C81F601D2F727B9D28CBB340D4C677B75F9AEB55066ACB2FA873941E15DC0:a41cc27ed2adaffb07babb9d9413e173
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/DurabilityInterval.asset
+    hash: 5B923DA3391D291FC549F772077E82E3C9531D63B38ECD6DAC3E2C60C011321A:271f83f319b7449a67c463728780443c
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/DurabilityState.asset
+    hash: FB64456A6D5C3F2E496385AA6D3DE554810F0995CF57D7D58D6CB74843FC8BE8:ebd771a2049bffe1d7dffc1345b774d2
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity/Minion.asset
     hash: A1ED637B42479F9034F58588B07E06A716EEA7F7740EB8E103A90EE3A59C1F4D:211ed7915de1d554aa4becdb245a8f94
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity_DurabilityState/Block.asset
+    hash: CA3D972590736ED62732827DC3581507A19631A358CD0865FCBF5769D55FCAB1:9e0c7e865cb82fea59330b338d325510
+  - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Infinity_DurabilityState/Refill.asset
+    hash: B05822F3878DCC77BAE99763E4AD043626D897D10790D0BD82CBFD707069C23E:6d8bf3c490f642b000f72c26c689eca7
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/ChainMining.asset
     hash: 47EA4562CF02537AA27091BAAACA2032BF6EBBA106D8AF360E9909A962CF79A5:6a07f312b022d6318d96a1818fd9eaeb
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/ChainMiningAdsorption.asset
@@ -296,7 +318,7 @@ MonoBehaviour:
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/DeathNoDrop.asset
     hash: 8AF3621318D554EC5DB50A84DDED441F29F89AE8BA2F4CB2EE531A78AC309752:7452fcff680d7d011c99836892efbabf
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/ExtraInventory.asset
-    hash: 2443936DB8721AAC1D8BDE38EABB96B2B11F5B558D6A00B78377265A8D835B97:f23d97209d8b5366b1934d45dbe9b95e
+    hash: 976CBA000DFF6A200063ECAC178C96F5A5AA129832D6AF0F8A010B272D3E4766:eb1de7f995fad3283d1b04dd681cd70e
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/ExtraInventoryValue.asset
     hash: 84C8F0869D9D7FF596A2D8954CA115CD6EB166B02D432E298192F3D16E7BD39E:283e2a1909c9168868d955a7110438f8
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Misc/IgnoreModifySledgeRange.asset
@@ -324,7 +346,7 @@ MonoBehaviour:
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Pet/TalentDisplay.asset
     hash: A1E25E9C3CDAFC66BAC189AF3E50832FB50DD4F12BB554313F950E43D9691E8A:c44a3b62b29265752ac7ca0702b2601a
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Quick/InstantHook.asset
-    hash: 81F67DC201C30D135E889005B69713D3E791BCE7CB870743EE503F41D862098A:3108262013c8422da3738b0be7016250
+    hash: 81F67DC201C30D135E889005B69713D3E791BCE7CB870743EE503F41D862098A:e0daf5623e80d30d49eafcc3c785bc2c
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Quick/MoveChestContent.asset
     hash: 7B038A63F113F8721D9F9C295D13870857C87F3ECFB3990900528E2A5071DEA0:eff5fda206a6b4c3bbd1e8f664741dac
   - path: Assets/CoreEnhance/Data/TextDataBlock/CoreEnhance_Config_Quick/OpenLockedChest.asset
@@ -340,11 +362,11 @@ MonoBehaviour:
   - path: Assets/CoreEnhance/description_zh.txt
     hash: 2B2B20A4D9EB1B042804A5CCD9CA525A1081958B7EC919407DAEDA2F31B6C796:93c869825f2ebf2a5a79bd398d7b6560
   - path: Assets/CoreEnhance/Prefabs/Items/BoulderDemolishItem.prefab
-    hash: 24D02A9F5EAC19103B248A2ED68B5DAF509871EA260736C53D97E1877DF0F486:c522876613020ec03556cadd32d32d13
+    hash: 24D02A9F5EAC19103B248A2ED68B5DAF509871EA260736C53D97E1877DF0F486:d542e5a5a25302d2b188023163e1103d
   - path: Assets/CoreEnhance/Prefabs/Items/HoloWorm.prefab
     hash: 19766B4E4AF81A735242BFE2FB624CCF33041E337E00C75263471C976FAED5A7:046939209ff544763309369478aa9274
   - path: Assets/CoreEnhance/Prefabs/Tiles/BoulderDemolishTile.prefab
-    hash: 4BCB87BD3C8A31D8101BB7BCFA09C6B2778EC1FC6A1874AEA074666762308B90:eff69f6d2a1d16c585c76f21c17ad19f
+    hash: 4BCB87BD3C8A31D8101BB7BCFA09C6B2778EC1FC6A1874AEA074666762308B90:c336e6c3fc806019cdf569c466e35735
   - path: Assets/CoreEnhance/Shaders/IconClipShader.shader
     hash: E6758C11B3E77F4469CC3E09BF359629BAAE60A2E05D5C7299A7ABB163857442:16baf841b645b3acb962e07d2d8f68c8
   - path: Assets/CoreEnhance/SpriteAssetManifest.asset

@@ -7,15 +7,32 @@ namespace Assets.BuildingBlueprint.Scripts.UI
     {
         [HideInInspector]
         public LinearLayoutUIComponent Layout;
+        protected UIComponentMonoBehaviour layoutComponent;
         protected Transform Container;
         protected UIScrollWindow Scroll;
         public virtual void Awake()
         {
-            Layout = GetComponentInChildren<LinearLayoutUIComponent>();
             Scroll = GetComponent<UIScrollWindow>();
-            Container = Layout.transform;
+            Layout = GetComponentInChildren<LinearLayoutUIComponent>();
+            // 滚动内容上可能换成了 GridLayout 等其它布局组件，
+            // 用基类 UIComponentMonoBehaviour 取，避免只认 LinearLayout 导致 Layout 为空。
+            layoutComponent = Scroll != null && Scroll.scrollingContent != null
+                ? Scroll.scrollingContent.GetComponent<UIComponentMonoBehaviour>()
+                : null;
+            if (layoutComponent == null)
+                layoutComponent = Layout;
+            Container = layoutComponent != null
+                ? layoutComponent.transform
+                : (Scroll != null && Scroll.scrollingContent != null ? Scroll.scrollingContent : transform);
         }
-        public float GetCurrentWindowHeight() => Layout.GetUIComponentRenderHeight();
+        public float GetCurrentWindowHeight()
+        {
+            if (layoutComponent != null)
+                return layoutComponent.GetUIComponentRenderHeight();
+            if (Layout != null)
+                return Layout.GetUIComponentRenderHeight();
+            return 0f;
+        }
 
         public bool IsBottomElementSelected()
         {
@@ -34,11 +51,14 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         }
         public void UpdateContainingElements(float _)
         {
-            if (!Layout)
+            var root = layoutComponent != null
+                ? layoutComponent.transform
+                : (Layout != null ? Layout.transform : null);
+            if (root == null)
                 return;
             Vector3 center = Scroll.transform.position + (Vector3)Scroll.windowLocalCenter;
             Rect rect = new(center.x - Scroll.windowWidth / 2f, center.y - Scroll.windowHeight / 2f, Scroll.windowWidth, Scroll.windowHeight);
-            foreach (Transform trans in Layout.transform)
+            foreach (Transform trans in root)
             {
                 if (trans.TryGetComponent<UIComponentMonoBehaviour>(out var ui))
                 {

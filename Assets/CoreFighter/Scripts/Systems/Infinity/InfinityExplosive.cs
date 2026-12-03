@@ -1,6 +1,6 @@
 ﻿using Assets.CoreFighter.Scripts.Cores;
-using PlayerState;
 using Unity.Entities;
+using Unity.NetCode;
 
 namespace Assets.CoreFighter.Scripts.Systems.Infinity
 {
@@ -9,6 +9,14 @@ namespace Assets.CoreFighter.Scripts.Systems.Infinity
     [UpdateBefore(typeof(ConditionsSystem))]
     public partial class InfinityExplosiveSystem : PugSimulationSystemBase
     {
+        // 多久刷新一次条件（秒）。
+        private const float RefreshSeconds = 1f;
+        // 条件本身的有效期要比刷新间隔长，这样刷新的间隙里不会断档；
+        // 关掉开关后最多 2 秒自然过期。
+        // （ChanceToNotConsumeExplosives 在 ConditionsTable 里 isPermanent = 0，
+        // duration = 0 会被当成"永不过期"，所以这里不能写 0。）
+        private const float ConditionDuration = RefreshSeconds * 2f;
+
         private float timer;
         private uint tickRate;
         protected override void OnCreate()
@@ -21,7 +29,7 @@ namespace Assets.CoreFighter.Scripts.Systems.Infinity
         {
             if (!FighterConfig.IsEnable(FighterCategory.Explosive))
                 return;
-            if (timer < 1)
+            if (timer < RefreshSeconds)
             {
                 timer += World.Time.DeltaTime;
                 return;
@@ -31,19 +39,17 @@ namespace Assets.CoreFighter.Scripts.Systems.Infinity
             var tick = GetServerTick();
             var tickRate = this.tickRate;
             Entities.ForEach((in DynamicBuffer<ConditionsBuffer> c1,
-                in PlayerStateCD state, in DynamicBuffer<SummarizedConditionsBuffer> c2) =>
+                in DynamicBuffer<SummarizedConditionsBuffer> c2) =>
             {
-                if (!state.HasAnyState(PlayerStateEnum.Teleporting))
-                    return;
-
                 EntityUtility.AddOrRefreshCondition(new ConditionData()
                 {
                     conditionID = ConditionID.ChanceToNotConsumeExplosives,
                     value = 100,
-                    duration = 0
+                    duration = ConditionDuration
                 }, c1, condition, tick, tickRate, c2);
             })
                 .WithName("InfinityExplosive")
+                .WithAll<PlayerGhost>()
                 .WithBurst()
                 .Schedule();
             base.OnUpdate();

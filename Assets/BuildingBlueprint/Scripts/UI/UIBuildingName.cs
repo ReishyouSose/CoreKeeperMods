@@ -1,5 +1,6 @@
 ﻿using Assets.BuildingBlueprint.Scripts.Core;
 using System.Collections.Generic;
+using UnityEngine;
 using static PugDatabase;
 
 namespace Assets.BuildingBlueprint.Scripts.UI
@@ -14,7 +15,8 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         }
         public override List<MaterialInfo> GetRequiredMaterials(bool isRepairing, bool isReinforcing)
         {
-            return info.Info.GetTooltipMaterials(out variations);
+            // 列表里不分页：只显示到 tooltip 的行数上限
+            return info.Info.GetTooltipMaterials(out variations, false);
         }
         public override List<TextAndFormatFields> GetHoverDescription()
         {
@@ -30,8 +32,8 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                     dontLocalize = true
                 }
             };
-            // Item kinds that did not fit in the tooltip's rows; no words, so it needs no translation
-            int hidden = info.Info.GetHiddenTooltipCount();
+            // 被行数上限截断的材料种类，纯数字不需要翻译
+            int hidden = info.Info.HiddenTooltipCount;
             if (hidden > 0)
                 lines.Add(new() { text = $"+{hidden} …", dontLocalize = true });
             return lines;

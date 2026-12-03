@@ -21,20 +21,9 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
     }
     public struct HoverChestCD : IComponentData
     {
-        public bool Hovered;
+        // 当前描边状态：0 无 / 1 悬停（青）/ 2 选中（金）/ 3 移动完成（红）。
+        public byte shown;
         public float lockTime;
-    }
-
-    [GhostComponent]
-    public struct MoveChestBlockInputCD : IComponentData
-    {
-        [GhostField]
-        public bool block;
-    }
-    public struct MoveChestBlockInputRPC : IRpcCommand
-    {
-        public bool Block;
-        public Entity Player;
     }
 
     [UpdateAfter(typeof(VisualOutlineDisplaySystem))]
@@ -42,22 +31,26 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
     [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation, WorldSystemFilterFlags.Default)]
     public partial class MoveChestClient : PugSimulationSystemBase
     {
+        private const byte OutlineNone = 0;
+        private const byte OutlineHovered = 1;
+        private const byte OutlineSelected = 2;
+        private const byte OutlineTransfer = 3;
+
         private NativeList<Entity> selected;
         private EntityArchetype moveArchetype;
-        private EntityArchetype blockArchetype;
         private ComponentLookup<DirectionCD> directionLookup;
+        private ComponentLookup<IsClosestLocalInteractableCD> closestLookup;
         private float timer;
-        private bool held;
         protected override void OnCreate()
         {
             NeedDatabase();
             directionLookup = SystemAPI.GetComponentLookup<DirectionCD>();
+            closestLookup = SystemAPI.GetComponentLookup<IsClosestLocalInteractableCD>();
             selected = new NativeList<Entity>(1, Allocator.Persistent)
             {
                 Entity.Null
             };
             moveArchetype = EntityManager.CreateArchetype(typeof(SendRpcCommandRequest), typeof(MoveChestContentRPC));
-            blockArchetype = EntityManager.CreateArchetype(typeof(MoveChestBlockInputRPC), typeof(SendRpcCommandRequest));
             base.OnCreate();
         }
         protected override void OnUpdate()
@@ -71,17 +64,6 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
             var ecb = CreateCommandBuffer();
             bool enabled = EnhanceConfig.IsEnable(EnhanceCategory.MoveChestContent);
             bool press = enabled && player.inputModule.rewiredPlayer.GetButton(ModKeyBind.MoveChest);
-            if (press != held)
-            {
-                held = press;
-                var blockSend = ecb.CreateEntity(blockArchetype);
-                ecb.SetComponent(blockSend, new MoveChestBlockInputRPC { Block = press, Player = player.entity });
-            }
-            if (!enabled)
-            {
-                base.OnUpdate();
-                return;
-            }
             var selected = this.selected;
             if (press)
                 timer = 1.6f;
@@ -93,62 +75,82 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
             var delta = World.Time.DeltaTime;
             timer -= delta;
             var mouse = MiscHelper.MouseWorld.ToFloat2();
-            var database = this.database;
             bool click = Input.GetMouseButtonDown(0);
             var moveArchetype = this.moveArchetype;
             var directionLookup = this.directionLookup;
+            var closestLookup = this.closestLookup;
             if (selected[0] != Entity.Null && !EntityManager.Exists(selected[0]))
                 selected[0] = Entity.Null;
             Entities.ForEach((Entity entity, ref HoverChestCD hover, in ObjectDataCD objData,
                 in LocalTransform trans, in InteractableCD interactable, in InteractableObjectReferenceCD interact) =>
             {
+                // 移动完成后的红色反馈：和按键无关，1 秒后自然结束
                 if (hover.lockTime > 0)
                 {
                     hover.lockTime -= delta;
-                    GraphicEntityHelper.UpdateOutline(interact, Color.red);
+                    SetOutline(interact, ref hover.shown, OutlineTransfer, closestLookup, entity);
                     return;
                 }
-                ref bool hovered = ref hover.Hovered;
-                if (selected[0] == entity)
-                    GraphicEntityHelper.UpdateOutline(interact, Color.yellow);
-                else if (hovered)
-                    GraphicEntityHelper.UpdateOutline(interact, Color.cyan);
+                // 没按住移动键 → 一律还原（青色和金色都必须清掉）
                 if (!press)
                 {
-                    if (hovered)
-                        hovered = false;
+                    SetOutline(interact, ref hover.shown, OutlineNone, closestLookup, entity);
                     return;
                 }
                 directionLookup.TryGetComponent(entity, out var direction);
                 var rect = GraphicEntityHelper.GetInteractableRect(trans, interactable, Direction.FromVector(direction.direction).id);
+                bool over = rect.Contains(mouse);
+                // 选中金 > 悬停青 > 不显示：按住但没悬停时，未被选中的箱子也必须还原
+                if (selected[0] == entity)
+                    SetOutline(interact, ref hover.shown, OutlineSelected, closestLookup, entity);
+                else if (over)
+                    SetOutline(interact, ref hover.shown, OutlineHovered, closestLookup, entity);
+                else
+                    SetOutline(interact, ref hover.shown, OutlineNone, closestLookup, entity);
+                if (!over || !click)
+                    return;
                 var first = selected[0];
-                if (rect.Contains(mouse))
+                if (first == Entity.Null)
+                    selected[0] = entity;
+                else if (first == entity)
+                    selected[0] = Entity.Null;
+                else
                 {
-                    if (click)
-                    {
-                        if (first == Entity.Null)
-                            selected[0] = entity;
-                        else if (first == entity)
-                            selected[0] = Entity.Null;
-                        else
-                        {
-                            var send = ecb.CreateEntity(moveArchetype);
-                            ecb.SetComponent(send, new MoveChestContentRPC() { MoveFrom = first, MoveTo = entity });
-                            hover.lockTime = 1f;
-                            selected[0] = Entity.Null;
-                        }
-                    }
-                    if (!hovered)
-                        hovered = true;
+                    var send = ecb.CreateEntity(moveArchetype);
+                    ecb.SetComponent(send, new MoveChestContentRPC() { MoveFrom = first, MoveTo = entity });
+                    hover.lockTime = 1f;
+                    selected[0] = Entity.Null;
+                    SetOutline(interact, ref hover.shown, OutlineTransfer, closestLookup, entity);
                 }
-                else if (hovered)
-                    hovered = false;
             })
                 .WithName("ChooseChest")
                 .WithoutBurst()
                 .Schedule();
             base.OnUpdate();
         }
+        // 只在状态真的变化时才去改描边，避免每帧对基地里每个箱子都写一遍 Unity 组件。
+        private static void SetOutline(InteractableObjectReferenceCD interact, ref byte shown, byte want,
+            ComponentLookup<IsClosestLocalInteractableCD> closestLookup, Entity entity)
+        {
+            if (shown == want)
+                return;
+            shown = want;
+            if (want == OutlineNone)
+            {
+                // 交还描边：原版如果正把它当"最近可交互"高亮（白框），就保留，只撤掉我们的颜色
+                bool vanilla = closestLookup.HasComponent(entity) && closestLookup.IsComponentEnabled(entity);
+                GraphicEntityHelper.ReleaseOutline(interact, vanilla);
+                return;
+            }
+            GraphicEntityHelper.UpdateOutline(interact, want switch
+            {
+                OutlineHovered => Color.cyan,
+                OutlineSelected => Color.yellow,
+                OutlineTransfer => Color.red,
+                _ => Color.clear,
+            });
+        }
+
         internal static void AddHoveredChest(Entity e, GameObject authoringData, EntityManager manager)
         {
             if (authoringData.HasComponent<LocalInteractableAuthoring>() && authoringData.HasComponent<InventoryAuthoring>()
@@ -158,57 +160,143 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
                 manager.AddComponent<HoverChestCD>(e);
             }
         }
-        internal static void MarkPlayer(Entity entity, GameObject authoringData, EntityManager manager)
+    }
+
+    // 光标判定 + 公共小工具。纯几何，只在客户端用。
+    internal static class MoveChestHover
+    {
+        // 粗筛半径平方（4 格），先排除远处的箱子再算精确矩形。
+        private const float QuickDistanceSq = 16f;
+
+        // 光标世界坐标（和放置预览同源，已经是游戏坐标）。
+        public static float2 Cursor()
+            => EntityMonoBehaviour.ToWorldFromRender(Manager.ui.mouse.GetMouseGameViewPosition()).ToFloat2();
+
+        // 光标是否落在这个可交互物的矩形里。
+        // 这里复制了 GraphicEntityHelper.GetInteractableRect 的几何算法，但只用 float 边界，
+        // 不碰 UnityEngine.Rect，所以这个判定能进 Burst 作业。
+        public static bool Contains(in LocalTransform transform, in InteractableCD interactable, in DirectionCD direction, float2 cursor)
         {
-            if (!authoringData.HasComponent<PlayerAuthoring>())
-                return;
-            manager.AddComponentData(entity, new MoveChestBlockInputCD());
+            if (math.distancesq(cursor, transform.Position.xz) > QuickDistanceSq)
+                return false;
+
+            ref var data = ref interactable.interactableData.Value;
+            var id = Direction.FromVector(direction.direction).id;
+            ref var points = ref interactable.interactablePointOffsetsData.Value.GetInteractablePointsInDirection(id);
+            float3 basePoint = transform.Position + data.directionOffset.GetDataInDirection(id, data.directionOffset.forward).ToFloat3();
+
+            // 和原函数一致：非交互半径模式下固定 0.5 格
+            const float radius = 0.5f;
+            float minX, maxX, minZ, maxZ;
+            if (points.Length == 0)
+            {
+                // 没有交互点：基准点 ± 半径
+                minX = basePoint.x - radius;
+                maxX = basePoint.x + radius;
+                minZ = basePoint.z - radius;
+                maxZ = basePoint.z + radius;
+            }
+            else
+            {
+                // 有交互点：所有交互点的 2D 包围盒 + 半径边距
+                minX = float.MaxValue;
+                maxX = float.MinValue;
+                minZ = float.MaxValue;
+                maxZ = float.MinValue;
+                for (int i = 0; i < points.Length; i++)
+                {
+                    float3 worldPoint = basePoint + points[i].point;
+                    minX = math.min(minX, worldPoint.x);
+                    maxX = math.max(maxX, worldPoint.x);
+                    minZ = math.min(minZ, worldPoint.z);
+                    maxZ = math.max(maxZ, worldPoint.z);
+                }
+                minX -= radius;
+                maxX += radius;
+                minZ -= radius;
+                maxZ += radius;
+            }
+            // Rect.Contains 的语义：min 闭区间、max 开区间
+            return cursor.x >= minX && cursor.x < maxX && cursor.y >= minZ && cursor.y < maxZ;
         }
     }
 
+    // 客户端：按住移动键 + 左键按下 + 光标在箱子上 → 拦掉这次交互。
+    // 服务端不用参与：interactBlockedUntilRelease 是原版 SendClientInputSystem 生成
+    // Interact_HeldDown 时的门，客户端把它置上，服务端根本收不到这次点击。
+    // 每帧现算，没有任何需要复位的状态，所以丢包/切场景都不会卡死。
     [UpdateInGroup(typeof(EquipmentUpdateSystemGroup))]
     [UpdateBefore(typeof(EquipmentUpdateSystem))]
-    [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation | WorldSystemFilterFlags.ServerSimulation)]
-    public partial class MoveChestBlockInputSystem : PugSimulationSystemBase
+    [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
+    public partial class MoveChestBlockInputClient : PugSimulationSystemBase
     {
-        private ComponentLookup<MoveChestBlockInputCD> blockLookup;
+        // 命中结果队列：作业里直接判定后入队，主线程只取"有没有命中"
+        private NativeQueue<Entity> hovered;
         protected override void OnCreate()
         {
-            blockLookup = SystemAPI.GetComponentLookup<MoveChestBlockInputCD>();
+            hovered = new(Allocator.Persistent);
             base.OnCreate();
+        }
+        protected override void OnDestroy()
+        {
+            if (hovered.IsCreated)
+                hovered.Dispose();
+            base.OnDestroy();
         }
         protected override void OnUpdate()
         {
-            var ecb = CreateCommandBuffer();
-            var blocks = blockLookup;
-            Entities.ForEach((Entity e, in MoveChestBlockInputRPC rpc) =>
-            {
-                ecb.DestroyEntity(e);
-                var option = blocks.GetRefRWOptional(rpc.Player);
-                if (option.IsValid)
-                {
-                    option.ValueRW.block = rpc.Block;
-                }
-            })
-                .WithName("MoveChestBlockInputRPC")
-                .WithAll<ReceiveRpcCommandRequest>()
-                .WithBurst()
-                .Schedule();
+            if (!EnhanceConfig.IsEnable(EnhanceCategory.MoveChestContent))
+                return;
+            var player = Manager.main.player;
+            if (player == null)
+                return;
+            // 键没按 / 鼠标没按下 → 完全不动输入
+            if (!player.inputModule.rewiredPlayer.GetButton(ModKeyBind.MoveChest))
+                return;
+            if (!Input.GetMouseButton(0))
+                return;
 
-            Entities.ForEach((ref ClientInput input, in MoveChestBlockInputCD block) =>
+            var cursor = MoveChestHover.Cursor();
+            var queue = hovered;
+            queue.Clear();
+            Entities.ForEach((Entity entity, in LocalTransform trans, in InteractableCD interactable, in DirectionCD dir) =>
             {
-                if (!block.block)
-                    return;
-                input.SetButtonState(CommandInputButtonStateNames.Interact_HeldDown, false);
-                input.SetButtonState(CommandInputButtonStateNames.SecondInteract_HeldDown, false);
+                if (MoveChestHover.Contains(trans, interactable, dir, cursor))
+                    queue.Enqueue(entity);
             })
-                .WithName("BlockInputWhenMoveChest")
+                .WithAll<HoverChestCD>()
                 .WithBurst()
                 .Schedule();
-            base.OnUpdate();
+            // 拦截必须和这一帧的输入同帧生效，所以这里要等作业跑完
+            Dependency.Complete();
+            if (queue.Count == 0)
+                return;
+
+            var lookup = SystemAPI.GetComponentLookup<ClientInput>();
+            var e = player.entity;
+            if (!lookup.TryGetComponent(e, out var input))
+                return;
+            input.SetButtonState(CommandInputButtonStateNames.Interact_HeldDown, false);
+            input.SetButtonState(CommandInputButtonStateNames.Interact_Pressed, false);
+            input.SetButtonState(CommandInputButtonStateNames.SecondInteract_HeldDown, false);
+            input.SetButtonState(CommandInputButtonStateNames.SecondInteract_Pressed, false);
+            lookup[e] = input;
+            // 同时走原版"拦到松开为止"的机制：SendClientInputSystem 会用这个标志
+            // 把 Interact_HeldDown 直接写成 false 再发给服务器，客户端 PlayerController
+            // 和服务器看到的就是同一份输入，不会再出现"客户端先把东西用出去、服务器再回滚"
+            var historyLookup = SystemAPI.GetComponentLookup<ClientInputHistoryCD>();
+            if (historyLookup.TryGetComponent(e, out var history))
+            {
+                history.interactBlockedUntilRelease = true;
+                history.secondInteractBlockedUntilRelease = true;
+                historyLookup[e] = history;
+            }
         }
     }
 
+    // 服务端只负责"两个箱子都选好了"那一次搬运；拦截完全在客户端做。
+    // 不用原版 InventoryUtility.MoveAllToOrDrop：它在这套箱子上会把整堆都判定为"放不下"，
+    // 结果全部掉到地上，所以这里保留按容量自己搬的实现。
     [UpdateInGroup(typeof(InventorySystemGroup))]
     [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation, WorldSystemFilterFlags.Default)]
     public partial class MoveChestServer : PugSimulationSystemBase
@@ -226,7 +314,6 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
             public int variation;
             public int remainingCapacity;
         }
-
         protected override void OnCreate()
         {
             NeedDatabase();
@@ -235,7 +322,6 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
             transLookup = SystemAPI.GetComponentLookup<LocalTransform>();
             base.OnCreate();
         }
-
         protected override void OnUpdate()
         {
             if (!EnhanceConfig.IsEnable(EnhanceCategory.MoveChestContent))
@@ -252,11 +338,15 @@ namespace Assets.CoreEnhance.Scripts.Systems.Quick
 
                 var source = rpc.MoveFrom;
                 var target = rpc.MoveTo;
-                float3 sourcePosition = transLookup[source].Position;
 
-                if (!invLookup.HasBuffer(source) || !invLookup.HasBuffer(target) ||
-                    !containerLookup.HasBuffer(source) || !containerLookup.HasBuffer(target))
+                // 选中之后源/目标箱子可能已经被拆掉或卸载，先全部确认存在再取 transform
+                if (source == Entity.Null || target == Entity.Null || source == target)
                     return;
+                if (!invLookup.HasBuffer(source) || !invLookup.HasBuffer(target) ||
+                    !containerLookup.HasBuffer(source) || !containerLookup.HasBuffer(target) ||
+                    !transLookup.TryGetComponent(source, out var sourceTrans))
+                    return;
+                float3 sourcePosition = sourceTrans.Position;
 
                 var sourceInv = invLookup[source];
                 var targetInv = invLookup[target];

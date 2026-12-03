@@ -40,6 +40,9 @@ namespace Assets.GeneralConfigMenu.Scripts
 
         private LinearLayoutUIComponent layout;
         private bool expand;
+        // 从 ConfigEntry 的 Tags 里缓存的描述颜色（DescColor）。
+        private bool hasDescColor;
+        private Color descColor;
 
         protected override void Awake()
         {
@@ -55,7 +58,15 @@ namespace Assets.GeneralConfigMenu.Scripts
 
         public override List<TextAndFormatFields> GetHoverDescription()
         {
-            return base.GetHoverDescription();
+            var lines = base.GetHoverDescription();
+            // 只有真的会显示 desc（showHoverDesc）并且配了 DescColor 才改颜色
+            if (!hasDescColor || lines == null || lines.Count == 0)
+                return lines;
+            // 第一行是描述，后面可能是快捷键行，保持原样
+            var desc = lines[0];
+            if (desc != null)
+                desc.color = descColor;
+            return lines;
         }
 
         public void BindEntry(ConfigEntryBase entry, ConfigTemplate template, int hierarchy = 0)
@@ -86,6 +97,13 @@ namespace Assets.GeneralConfigMenu.Scripts
                 showHoverDesc = true;
                 optionalHoverDesc = new() { mTerm = desc };
             }
+            // DescColor：从 ConfigEntry.Description.Tags 取，缓存到本 entry
+            if (entry.Description.Tags.FirstOrDefault(x => x is DescColor) is DescColor colorTag
+                && colorTag.Color.a > 0f)
+            {
+                hasDescColor = true;
+                descColor = colorTag.Color;
+            }
             if (Scope.requireReload)
                 Instantiate(template.Reload, Offset).localPosition = new(1.5f, -1.5f, 0);
 
@@ -109,7 +127,11 @@ namespace Assets.GeneralConfigMenu.Scripts
                 box.ApplyUserChange(Entry.DefaultValue.ToString());
         }
 
-        public void OnReceivedSync(string value) => ServerBox.OnReceiveSync(value);
+        public void OnReceivedSync(string value)
+        {
+            if (ServerBox)
+                ServerBox.OnReceiveSync(value);
+        }
 
         private void AdjustByHierarchy(int hierarchy)
         {

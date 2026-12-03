@@ -4,10 +4,11 @@
     {
         SwitchUIState,
         Layer,
-        Mode,
         Operator,
         TileTarget,
         Place,
-        Release,
+        EntityEnabled,
+        TileEnabled,
+        EntityTarget,
     }
 }

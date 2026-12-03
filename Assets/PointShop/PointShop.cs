@@ -18,6 +18,7 @@ namespace Assets.PointShop
         public static ObjectID ChestPoint { get; private set; }
         public static ObjectID EnemyPoint { get; private set; }
         public static ObjectID BossPoint { get; private set; }
+        public static ObjectID WallPointRecorder { get; private set; }
         public static ConfigEntry<bool> ShowSwitch { get; private set; }
         public static ConfigEntry<int> PointMultiplier { get; private set; }
         public void EarlyInit()
@@ -52,6 +53,7 @@ namespace Assets.PointShop
             ChestPoint = api.GetObjectID("PointShop_ChestPoint");
             EnemyPoint = api.GetObjectID("PointShop_EnemyPoint");
             BossPoint = api.GetObjectID("PointShop_BossPoint");
+            WallPointRecorder = api.GetObjectID("PointShop_WallPointRecorder");
         }
 
         public void ModObjectLoaded(Object obj)

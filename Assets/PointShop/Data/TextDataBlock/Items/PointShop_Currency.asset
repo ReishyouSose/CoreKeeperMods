@@ -55,7 +55,7 @@ MonoBehaviour:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
       title: "\u79EF\u5206\u5E01"
-      description: "\u901A\u8FC7\u51FB\u8D25\u9996\u9886\u83B7\u53D6\uFF0C\u7528\u4E8E\u5728\u79EF\u5206\u5546\u5E97\u4EA4\u6362\u7269\u54C1"
+      description: "\u901A\u8FC7\u53F3\u952E\u70B9\u51FB\u533A\u57DF\u79EF\u5206\u5151\u6362\u83B7\u5F97\n\u7528\u4E8E\u8D2D\u4E70\u901A\u7528\u5546\u5E97\u7684\u7269\u54C1"
     - m_language:
         m_address:
           m_low: -2957573344710624914
@@ -67,8 +67,10 @@ MonoBehaviour:
           m_low: 681352171529052915
           m_high: 2314507893210082619
       title: Point Coin
-      description: Obtained by defeating bosses, and used to exchange for items in
-        the points shop
+      description: 'Obtained by right-clicking to biome points
+
+        Used to
+        buy items from the general shop'
     - m_language:
         m_address:
           m_low: 6040640903323332866
@@ -135,8 +137,11 @@ MonoBehaviour:
       m_address:
         m_low: 0
         m_high: 0
-    title: 
-    description: 
+    title: Point Coin
+    description: 'Obtained by right-clicking to biome points
+
+      Used to buy
+      items from the general shop'
   m_shouldBeLocalized: 1
   m_header: Items
   references:

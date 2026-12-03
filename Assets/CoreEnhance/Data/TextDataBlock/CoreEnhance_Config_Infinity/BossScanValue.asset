@@ -66,7 +66,7 @@ MonoBehaviour:
         m_address:
           m_low: 681352171529052915
           m_high: 2314507893210082619
-      title: Roadming Only
+      title: Roaming Only
       description: Only re-scan roaming bosses
     - m_language:
         m_address:
@@ -134,7 +134,7 @@ MonoBehaviour:
       m_address:
         m_low: 0
         m_high: 0
-    title: Roadming Only
+    title: Roaming Only
     description: Only re-scan roaming bosses
   m_shouldBeLocalized: 1
   m_header: CoreEnhance_Config_Infinity

@@ -61,15 +61,20 @@ namespace Assets.CoreFighter.Scripts.Systems.Equip
         }
         public static void RecordOriginMoveSpeed(Entity entity, GameObject authoringData, EntityManager entityManager)
         {
-            float value = 1f;
-            if (authoringData.TryGetComponent<MoveFreelyWeaponAuthoring>(out var weapon))
+            // 只处理"可自由移动武器"这一类 prefab。
+            // 以前这里会给所有 object type 都加 MoveFreelyWeaponCD / OriginMoveSpeedCD，
+            // 等于全游戏每个 prefab（以及它 spawn 的每个实例）都多两个组件，纯属浪费。
+            if (!authoringData.TryGetComponent<MoveFreelyWeaponAuthoring>(out var weapon))
+                return;
+            entityManager.AddComponentData(entity, new NativeMoveFreelyCD());
+            entityManager.AddComponentData(entity, new MoveFreelyWeaponCD()
             {
-                value = weapon.moveSpeedMultiplier;
-                entityManager.AddComponentData(entity, new NativeMoveFreelyCD());
-            }
-            else
-                entityManager.AddComponentData(entity, new MoveFreelyWeaponCD() { moveSpeedMultiplier = 1 });
-            entityManager.AddComponentData(entity, new OriginMoveSpeedCD() { Value = value });
+                moveSpeedMultiplier = weapon.moveSpeedMultiplier
+            });
+            entityManager.AddComponentData(entity, new OriginMoveSpeedCD()
+            {
+                Value = weapon.moveSpeedMultiplier
+            });
         }
     }
 }

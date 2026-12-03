@@ -1,20 +1,23 @@
 ﻿using Assets.BuildingBlueprint.Scripts.Enums;
 using Unity.Entities;
-using Unity.Mathematics;
 using Unity.NetCode;
-using UnityEngine;
 
 namespace Assets.BuildingBlueprint.Scripts.Components
 {
     [GhostComponent]
-    public struct SelectionOptionCD : IComponentData
+    public struct SelectionOptionCD : IComponentData, IModSerializable<SelectionOptionSaved>
     {
         [GhostField]
         public SelectionLayer Layer;
 
+        // 顶层开关：实体/物块可以同时开。
         [GhostField]
-        public SelectionMode Mode;
+        public bool EntityEnabled;
 
+        [GhostField]
+        public bool TileEnabled;
+
+        // UI 已摊平：不再单独存 Mode，operator 本身决定是检查/点选/框选。
         [GhostField]
         public int Operator;
 
@@ -24,11 +27,23 @@ namespace Assets.BuildingBlueprint.Scripts.Components
         [GhostField]
         public bool Open;
 
-        public int2? Start;
-        public int2 Current;
-        public bool InteractHeld;
+        public int SaveVersion => 1;
 
-        public static implicit operator BoxOperator(SelectionOptionCD cd) => (BoxOperator)cd.Operator;
-        public static implicit operator ClickOperator(SelectionOptionCD cd) => (ClickOperator)cd.Operator;
+        public SelectionOptionSaved Serialize() => new()
+        {
+            EntityEnabled = EntityEnabled,
+            TileEnabled = TileEnabled,
+        };
+
+        public bool Deserialize(in SelectionOptionSaved saved)
+        {
+            EntityEnabled = saved.EntityEnabled;
+            TileEnabled = saved.TileEnabled;
+            Layer = EntityEnabled && !TileEnabled ? SelectionLayer.Entity : SelectionLayer.Tile;
+            return true;
+        }
+
+        public static implicit operator SelectionOperator(SelectionOptionCD cd) =>
+            (SelectionOperator)cd.Operator;
     }
 }

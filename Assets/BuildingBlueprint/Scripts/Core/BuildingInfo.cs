@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using Unity.Entities;
 using Unity.Mathematics;
+using UnityEngine;
 using static PugDatabase;
 
 namespace Assets.BuildingBlueprint.Scripts.Core
@@ -19,14 +20,60 @@ namespace Assets.BuildingBlueprint.Scripts.Core
         public int ID;
         public string Name;
         public string Description;
+        public DateTime Date;
+        public bool Favorite;
         [JsonIgnore]
         public string Header;
-        public List<PlaceCommand> Commands;
+        public IReadOnlyList<PlaceCommand> Commands;
         public int2 Size;
         private List<MaterialInfo> materials;
         private List<int> variations;
-        private float lastCountTime = float.NegativeInfinity;
-        private const float RecountSeconds = 1f;
+        // 上次统计材料时对应的 BuildingPlaceClient.InventoryVersion。
+        private uint countedVersion = uint.MaxValue;
+        // ---- tooltip 分页 ----
+        private readonly List<int> filtered = new();
+        private Comparison<int> missingFirst;
+        // 注意：countedVersion 初值是 uint.MaxValue（转 int 为 -1），这里不能用 -1 当哨兵
+        private int filteredVersion = int.MinValue;
+        private int filteredRows;
+        private bool filteredHide;
+        private int filteredOut;
+        private int tooltipPage;
+        private int tooltipPages = 1;
+        private readonly List<MaterialInfo> pageItems = new();
+        private readonly List<int> pageVariations = new();
+
+        // 列表模式下被行数上限截断的材料种类数（描述里显示 +N …）。按需现算，避免和预览窗口共用同一份数据时读到上一次的结果。
+        [JsonIgnore]
+        public int HiddenTooltipCount
+        {
+            get
+            {
+                var all = GetMaterails(out _);
+                if (all == null)
+                    return 0;
+                int perPage = PerPage(TooltipRows(), all.Count);
+                bool hide = BuildingBlueprint.HideMaterialWhenEnough.Value;
+                if (!hide && all.Count <= perPage)
+                    return 0;
+                RefreshFilter(all, perPage, hide);
+                return math.max(0, filtered.Count - perPage);
+            }
+        }
+        [JsonIgnore]
+        public int TooltipPage => tooltipPage;
+        // 当前材料的页数（描述行比材料行先渲染，所以这里也顺手把分页算出来）。
+        [JsonIgnore]
+        public int TooltipPageCount
+        {
+            get
+            {
+                var all = GetMaterails(out _);
+                if (all != null)
+                    RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+                return tooltipPages;
+            }
+        }
         public class Converter : JsonConverter<BuildingInfo>
         {
             [Serializable]
@@ -55,6 +102,8 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 {
                     Name = jo[nameof(Name)]?.ToString(),
                     Description = jo[nameof(Description)]?.ToString(),
+                    Date = jo[nameof(Date)]?.ToObject<DateTime>(serializer) ?? default,
+                    Favorite = jo[nameof(Favorite)]?.ToObject<bool>(serializer) ?? false,
                     Size = jo[nameof(Size)]?.ToObject<int2>(serializer) ?? default
                 };
 
@@ -64,6 +113,17 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 {
                     // 新存档：只读 Commands，旧字段忽略
                     info.Commands = jo[nameof(Commands)]?.ToObject<List<PlaceCommand>>(serializer);
+                    // 过滤掉无法识别的 op（例如已删除的 Crop），避免后续 switch/放置流程拿到 None
+                    if (info.Commands != null)
+                    {
+                        var list = new List<PlaceCommand>(info.Commands.Count);
+                        for (int i = 0; i < info.Commands.Count; i++)
+                        {
+                            if (info.Commands[i].Op != PlaceOperator.None)
+                                list.Add(info.Commands[i]);
+                        }
+                        info.Commands = list;
+                    }
                 }
                 else
                 {
@@ -129,8 +189,8 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 => throw new NotImplementedException();   // CanWrite=false，不会被调用
         }
 
-        // The required items are worked out once and cached. How many the player carries is counted again
-        // when the tooltip asks, at most every RecountSeconds, so the list follows the inventory.
+        // 需要的物品只算一次并缓存；"背包里有多少"在 BuildingPlaceClient.InventoryVersion 变化后重算
+        // （背包或附近箱子一变就重算，不再按固定间隔轮询）。
         public List<MaterialInfo> GetMaterails(out List<int> variations)
         {
             var player = Manager.main.player;
@@ -155,11 +215,11 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                         case PlaceOperator.Tile:
                             var tile = command.ReadAs<TileCommand>();
                             var tileObj = ins.TileToObject(tile.TileCD);
-                            //bool zero = ins.AlwaysDropZero(tileObj.objectID, tileObj.variation);
+                            zero = ins.AlwaysDropZero(tileObj.objectID, tileObj.variation);
                             obj = new()
                             {
                                 objectID = tileObj.objectID,
-                                variation = tileObj.variation,
+                                variation = zero ? 0 : tileObj.variation,
                             };
                             requires.TryGetValue(obj, out int value);
                             requires[obj] = ++value;
@@ -196,43 +256,87 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 materials = list;
                 this.variations = variations;
             }
-            // The tooltip asks every frame, so recount at most a few times a second
-            float now = UnityEngine.Time.unscaledTime;
-            if (now - lastCountTime >= RecountSeconds)
+            // 背包或附近箱子一变就重算（BuildingPlaceClient 每 tick 维护 InventoryVersion）
+            var client = BuildingPlaceClient.Ins;
+            if (client != null && client.InventoryVersion != countedVersion)
             {
-                lastCountTime = now;
-                var client = BuildingPlaceClient.Ins;
+                countedVersion = client.InventoryVersion;
+                var chests = client.GetNearbyChests();
                 for (int i = 0; i < materials.Count; i++)
                 {
                     var material = materials[i];
-                    /* int available = material.objectID == ObjectID.WoodHoe
-                         ? (client.HasAnyHoe(player.entity) ? 1 : 0)
-                         : client.GetExistObjectAmount(player.entity, material.objectID, this.variations[i]);*/
-                    int available = client.GetExistObjectAmount(player.entity, material.objectID, this.variations[i]);
-                    materials[i].amountAvailable = available;
+                    int variation = this.variations[i];
+                    int available = client.GetExistObjectAmount(player.entity, material.objectID, variation);
+                    Entity chest = Entity.Null;
+                    if (chests != null)
+                    {
+                        for (int c = 0; c < chests.Count; c++)
+                        {
+                            int inChest = client.GetAmountIn(chests[c], material.objectID, variation);
+                            if (inChest <= 0)
+                                continue;
+                            available += inChest;
+                            // 和原版一样：只标记第一只装着它的箱子
+                            if (chest == Entity.Null)
+                                chest = chests[c];
+                        }
+                    }
+                    material.amountAvailable = available;
+                    material.nearbyChestWithMaterial = chest;
+                    material.nearbyChestIcon = ChestIcon(chest);
                 }
             }
             variations = this.variations;
             return materials;
         }
 
-        private readonly List<MaterialInfo> shown = new();
-        private readonly List<int> shownVariations = new();
-        private readonly List<int> order = new();
-        private Comparison<int> missingFirst;
-        private float sortedAt = float.NaN;
-        private int sortedRows;
+        private static Sprite ChestIcon(Entity chest)
+        {
+            if (chest == Entity.Null)
+                return null;
+            var world = Manager.ecs != null ? Manager.ecs.ClientWorld : null;
+            if (world == null || !EntityUtility.TryGetComponentData<ObjectDataCD>(chest, world, out var data))
+                return null;
+            var info = PugDatabase.GetObjectInfo(data.objectID, data.variation);
+            return info != null ? info.smallIcon : null;
+        }
+
+        // 材料是否够放完整份蓝图。recount=true 时强制重数一遍背包（点击放置时用），
+        // 否则只在 BuildingPlaceClient.InventoryVersion 变化后才重算。
+        public bool HasEnoughMaterials(bool recount = false)
+        {
+            var player = Manager.main.player;
+            if (player == null)
+                return true;
+            if (recount)
+                countedVersion = uint.MaxValue;
+            var list = GetMaterails(out _);
+            if (list == null)
+                return true;
+            var client = BuildingPlaceClient.Ins;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var material = list[i];
+                // 水桶/None 只是提示（服务端按这一格有没有地面决定要不要材料），不能拿它卡放置
+                if (material.objectID is ObjectID.None or ObjectID.Bucket)
+                    continue;
+                // 服务端对木锄头的规则是"背包里有任意锄头即可，且不消耗"，这里要跟它一致
+                if (material.objectID == ObjectID.WoodHoe)
+                {
+                    if (!client.HasAnyHoe(player.entity))
+                        return false;
+                    continue;
+                }
+                if (material.amountAvailable < material.amountNeeded)
+                    return false;
+            }
+            return true;
+        }
 
         private static int TooltipRows()
         {
             var tooltip = Manager.ui != null && Manager.ui.mouse != null ? Manager.ui.mouse.slotHoverTooltip : null;
             return tooltip != null && tooltip.hoverMaterials != null ? tooltip.hoverMaterials.Count : int.MaxValue;
-        }
-
-        // How many kinds of items GetTooltipMaterials leaves out, for a "+N" line in the description
-        public int GetHiddenTooltipCount()
-        {
-            return materials == null ? 0 : Math.Max(0, materials.Count - TooltipRows());
         }
 
         private int MissingFirst(int a, int b)
@@ -242,36 +346,108 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             return missingA == missingB ? a.CompareTo(b) : (missingA ? -1 : 1);
         }
 
-        // The game's tooltip has a fixed number of item rows (SlotHoverTooltip.hoverMaterials) and logs an
-        // error every frame when it gets more. Show the items the player is missing first; drop the rest.
-        public List<MaterialInfo> GetTooltipMaterials(out List<int> variations)
+        // 翻页（只有预览窗口用）；返回是否真的换了页。
+        public bool ScrollTooltipPage(int delta)
+        {
+            var all = GetMaterails(out _);
+            if (all == null)
+                return false;
+            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+            if (tooltipPages <= 1)
+                return false;
+            int page = math.clamp(tooltipPage + delta, 0, tooltipPages - 1);
+            if (page == tooltipPage)
+                return false;
+            tooltipPage = page;
+            return true;
+        }
+
+        // 预览窗口的分页提示：分页进度 + 因"已够"被隐藏的种类数，例如 2/3 +5。
+        // 只有一页且没有隐藏时返回 null。
+        public string TooltipPageLabel()
+        {
+            var all = GetMaterails(out _);
+            if (all == null)
+                return null;
+            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+            int hidden = filteredOut;
+            if (tooltipPages <= 1 && hidden <= 0)
+                return null;
+            string page = tooltipPages > 1 ? $"{tooltipPage + 1}/{tooltipPages}" : null;
+            if (hidden <= 0)
+                return page;
+            return page == null ? $"+{hidden}" : $"{page} +{hidden}";
+        }
+
+        // 一屏/一页能放几行（tooltip 行数上限）。
+        private static int PerPage(int rows, int count)
+            => rows == int.MaxValue ? math.max(1, count) : math.max(1, rows);
+
+        // 按 (库存版本, 行数, 是否隐藏已够) 缓存过滤+排序结果，只有输入变了才重排。
+        private void RefreshFilter(List<MaterialInfo> all, int perPage, bool hide)
+        {
+            int version = (int)countedVersion;
+            if (filteredVersion == version && filteredRows == perPage && filteredHide == hide)
+                return;
+            filteredVersion = version;
+            filteredRows = perPage;
+            filteredHide = hide;
+            filtered.Clear();
+            for (int i = 0; i < all.Count; i++)
+            {
+                if (hide && all[i].amountAvailable >= all[i].amountNeeded)
+                    continue;
+                filtered.Add(i);
+            }
+            filteredOut = all.Count - filtered.Count;
+            missingFirst ??= MissingFirst;
+            filtered.Sort(missingFirst);
+            tooltipPages = math.max(1, (filtered.Count + perPage - 1) / perPage);
+            tooltipPage = math.clamp(tooltipPage, 0, tooltipPages - 1);
+        }
+
+        // 原版 tooltip 的行数固定（SlotHoverTooltip.hoverMaterials），超了会每帧报错并丢行。
+        // 先按"缺的在前"排序；HideMaterialWhenEnough=true 时数量够的材料整条不显示。
+        // paging = true ：返回当前页（预览窗口，滚轮翻页）
+        // paging = false：只返回前 perPage 条（列表里用），被截断的数量见 HiddenTooltipCount
+        public List<MaterialInfo> GetTooltipMaterials(out List<int> variations, bool paging)
         {
             var all = GetMaterails(out variations);
-            int rows = TooltipRows();
-            if (all == null || all.Count <= rows)
+            if (all == null)
                 return all;
-            // The amounts change only when GetMaterails recounts, so sort again only then
-            if (sortedAt == lastCountTime && sortedRows == rows)
+            int rows = TooltipRows();
+            bool hide = BuildingBlueprint.HideMaterialWhenEnough.Value;
+            int perPage = PerPage(rows, all.Count);
+            // 全部放得下：原样返回，不排序不分页
+            if (!hide && all.Count <= perPage)
             {
-                variations = shownVariations;
-                return shown;
+                tooltipPages = 1;
+                tooltipPage = 0;
+                return all;
             }
-            sortedAt = lastCountTime;
-            sortedRows = rows;
-            order.Clear();
-            for (int i = 0; i < all.Count; i++)
-                order.Add(i);
-            missingFirst ??= MissingFirst;
-            order.Sort(missingFirst);
-            shown.Clear();
-            shownVariations.Clear();
-            for (int k = 0; k < rows; k++)
+            RefreshFilter(all, perPage, hide);
+            int start;
+            if (paging)
             {
-                shown.Add(all[order[k]]);
-                shownVariations.Add(variations[order[k]]);
+                tooltipPage = math.clamp(tooltipPage, 0, tooltipPages - 1);
+                start = tooltipPage * perPage;
             }
-            variations = shownVariations;
-            return shown;
+            else
+            {
+                tooltipPages = math.max(1, (filtered.Count + perPage - 1) / perPage);
+                tooltipPage = 0;
+                start = 0;
+            }
+            pageItems.Clear();
+            pageVariations.Clear();
+            for (int k = start; k < filtered.Count && k < start + perPage; k++)
+            {
+                int index = filtered[k];
+                pageItems.Add(all[index]);
+                pageVariations.Add(this.variations[index]);
+            }
+            variations = pageVariations;
+            return pageItems;
         }
     }
 }

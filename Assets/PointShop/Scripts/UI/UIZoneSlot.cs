@@ -1,5 +1,4 @@
 ﻿using Assets.PointShop.Scripts.Core;
-using Assets.PointShop.Scripts.UI;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -31,7 +30,7 @@ namespace Assets.PointShop.Scripts.UI
         }
         public override List<TextAndFormatFields> GetHoverStats(bool previewReinforced)
         {
-            if (Zone.name != "None")
+            /*if (Zone.name != "None")
             {
                 return new List<TextAndFormatFields>()
                 {
@@ -46,7 +45,7 @@ namespace Assets.PointShop.Scripts.UI
                         color = Color.cyan,
                     }
                 };
-            }
+            }*/
             return null;
         }
         public void WarnNotDefeat()

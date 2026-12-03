@@ -33,8 +33,19 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             }
             base.OnUpdate();
         }
+        protected override void OnDestroy()
+        {
+            if (queue.IsCreated)
+                queue.Dispose();
+            if (ins == this)
+                ins = null;
+            base.OnDestroy();
+        }
         public static void SwitchState(BlueprintUIAction action, int value)
         {
+            // world 重建后 UI 是常驻的，可能还会调用到这里；旧实例的 queue 已释放
+            if (ins == null || !ins.queue.IsCreated)
+                return;
             if (Manager.main.player)
                 ins.queue.Enqueue(new()
                 {
@@ -49,28 +60,33 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
     public partial class BlueprintStateChangeServer : PugSimulationSystemBase
     {
         private BufferLookup<TileTargetStateBuffer> tileTargetLookup;
+        private BufferLookup<EntityTargetStateBuffer> entityTargetLookup;
         private ComponentLookup<SelectionOptionCD> optionLookup;
-        private BufferLookup<SelectedEntityBuffer> entityLookup;
-        private BufferLookup<SelectedTileBuffer> tileLookup;
+        private ComponentLookup<PlayerGhost> playerLookup;
         protected override void OnCreate()
         {
             tileTargetLookup = SystemAPI.GetBufferLookup<TileTargetStateBuffer>();
+            entityTargetLookup = SystemAPI.GetBufferLookup<EntityTargetStateBuffer>();
             optionLookup = SystemAPI.GetComponentLookup<SelectionOptionCD>();
-            entityLookup = SystemAPI.GetBufferLookup<SelectedEntityBuffer>();
-            tileLookup = SystemAPI.GetBufferLookup<SelectedTileBuffer>();
+            playerLookup = SystemAPI.GetComponentLookup<PlayerGhost>(true);
             base.OnCreate();
         }
         protected override void OnUpdate()
         {
             var ecb = CreateCommandBuffer();
             var tileTargetLookup = this.tileTargetLookup;
+            var entityTargetLookup = this.entityTargetLookup;
             var optionLookup = this.optionLookup;
-            var entityLookup = this.entityLookup;
-            var tileLookup = this.tileLookup;
-            Entities.ForEach((Entity e, in BlueprintStateChangeRpc rpc) =>
+            var playerLookup = this.playerLookup;
+            Entities.ForEach((Entity e, in BlueprintStateChangeRpc rpc, in ReceiveRpcCommandRequest req) =>
             {
                 ecb.DestroyEntity(e);
                 var player = rpc.Player;
+                // 只接受玩家本人（按连接校验）发来的状态修改，且确认真的挂了选择组件
+                if (!playerLookup.TryGetComponent(player, out var ghost) || ghost.connection != req.SourceConnection)
+                    return;
+                if (!optionLookup.HasComponent(player))
+                    return;
                 ref var option = ref optionLookup.GetRefRW(player).ValueRW;
                 int value = rpc.Value;
                 switch (rpc.Action)
@@ -81,16 +97,36 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                     case BlueprintUIAction.Layer:
                         option.Layer = (SelectionLayer)value;
                         break;
-                    case BlueprintUIAction.Mode:
-                        var newMode = (SelectionMode)value;
-                        if (option.Mode != newMode)
+                    case BlueprintUIAction.EntityEnabled:
+                        option.EntityEnabled = value != 0;
+                        option.Layer = option.EntityEnabled && !option.TileEnabled
+                            ? SelectionLayer.Entity : SelectionLayer.Tile;
+                        break;
+                    case BlueprintUIAction.TileEnabled:
+                        option.TileEnabled = value != 0;
+                        option.Layer = option.EntityEnabled && !option.TileEnabled
+                            ? SelectionLayer.Entity : SelectionLayer.Tile;
+                        break;
+                    case BlueprintUIAction.EntityTarget:
+                        if (entityTargetLookup.TryGetBuffer(player, out var entityTargets))
                         {
-                            option.Mode = newMode;
-                            option.Operator = 0;
+                            if (value >= 0 && value < entityTargets.Length)
+                                entityTargets[value] = new() { State = !entityTargets[value].State };
+                            else
+                            {
+                                bool? state = value switch
+                                {
+                                    -1 => true,
+                                    -2 => false,
+                                    _ => null
+                                };
+                                for (int i = 0; i < entityTargets.Length; i++)
+                                    entityTargets[i] = new() { State = state ?? !entityTargets[i].State };
+                            }
                         }
                         break;
                     case BlueprintUIAction.Operator:
-                        option.Operator = value;
+                        option.Operator = Mathf.Clamp(value, 0, (int)SelectionOperator.BoxExclude);
                         break;
                     case BlueprintUIAction.TileTarget:
                         if (tileTargetLookup.TryGetBuffer(player, out var targets))
@@ -114,9 +150,6 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                         break;
                     case BlueprintUIAction.Place:
                         option.Place = value != 0;
-                        break;
-                    case BlueprintUIAction.Release:
-                        option.InteractHeld = value != 0;
                         break;
                 }
             })

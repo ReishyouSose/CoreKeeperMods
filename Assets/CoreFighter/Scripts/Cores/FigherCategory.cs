@@ -12,7 +12,7 @@
         _Immune,
         Explosion,//拦截爆炸伤害 done
         PushBack,
-        _Multiple,//未实现！
+        _Multiple,
         Drops,
         EnemyHealth,
         _Misc,

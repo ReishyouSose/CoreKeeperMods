@@ -1,3 +1,4 @@
+using PugMod;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
@@ -10,7 +11,7 @@ public struct PingPingRPC : IRpcCommand
 }
 
 [WorldSystemFilter(WorldSystemFilterFlags.ClientSimulation)]
-[UpdateInGroup(typeof(RunSimulationSystemGroup))]
+[UpdateInGroup(typeof(RunSystemGroup))]
 public partial class PongSystem : PugSimulationSystemBase
 {
     protected override void OnUpdate()

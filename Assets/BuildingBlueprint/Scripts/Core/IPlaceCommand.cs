@@ -22,7 +22,8 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 PlaceOperator.Paint => default(PaintCommand).GetNames(),
                 PlaceOperator.ObjFilter => default(ObjFilterCommand).GetNames(),
                 PlaceOperator.Container => default(ContainerCommand).GetNames(),
-                _ => throw new System.Exception("undefined command operator")
+                // 未知/已删除的 op（旧存档）：字段名留空，由 BuildingInfo 读取时过滤
+                _ => (null, null, null, null)
             };
         }
         public static T ReadCommand<T>(PlaceCommand rpc) where T : IPlaceCommand

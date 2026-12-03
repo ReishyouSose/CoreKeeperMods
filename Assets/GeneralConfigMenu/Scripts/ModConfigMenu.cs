@@ -36,6 +36,11 @@ namespace Assets.GeneralConfigMenu.Scripts
         private LinearLayoutUIComponent layout;
         private UIScrollWindow scroll;
         private Coroutine currentCoroutine;
+        // 保存反馈：协程负责动画，Update 里的截止时间负责兜底收尾。
+        private SaveFeedback feedback;
+        // 反馈动画的兜底截止时间（unscaledTime）；Pending 时为 0。
+        private float feedbackUntil;
+        private const float FeedbackDuration = 2f;
         private bool connected;
         private int permission;
         private int waitForChangeCount;
@@ -242,16 +247,24 @@ namespace Assets.GeneralConfigMenu.Scripts
         private void Update()
         {
             FullBar.SetActive(!scroll.scrollBar.gameObject.activeInHierarchy);
+            var sync = GeneralConfigMenuMod.Sync;
             while (Receive.Count > 0)
             {
                 foreach (var (id, value) in Receive)
                 {
-                    var entry = GeneralConfigMenuMod.Sync.GetEntryByID(id);
+                    var entry = sync.GetEntryByID(id);
                     if (entry == null)
                         continue;
                     Debug.Log($"Received change,id:{id} {entry.GetFullName()}, {value}");
                     if (Mapper.TryGetValue(entry, out var item))
                     {
+                        // 没建出 UI 的条目（例如页面在 Awake 之后才注册）会让 ue 为 null，
+                        // 直接跳过，不能让异常打断整个 Receive 队列
+                        if (!item.ue)
+                        {
+                            Debug.LogWarning($"[ConfigSync] entry {entry.GetFullName()} has no UI, value skipped");
+                            continue;
+                        }
                         // 通知服务器值输入框接收同步
                         item.ue.OnReceivedSync(value);
                         if (entry == GeneralConfigMenuMod.config.AdminOnly)
@@ -270,7 +283,7 @@ namespace Assets.GeneralConfigMenu.Scripts
                 connected = nowConnected;
                 if (nowConnected)
                 {
-                    GeneralConfigMenuMod.Sync.RequestSyncAll();
+                    sync.RequestSyncAll();
                 }
                 else
                 {
@@ -299,6 +312,10 @@ namespace Assets.GeneralConfigMenu.Scripts
                 float t = Mathf.Min(lerp, 0.8f) / 0.8f;
                 SaveTip.color = Color.Lerp(Color.clear, Color.yellow, t);
             }
+            // 兜底：协程可能被暂停（timeScale = 0）或被外部打断，到点强制收尾，
+            // 避免绿/红图标停在原地不消失
+            if (feedbackUntil > 0f && Time.unscaledTime >= feedbackUntil)
+                ResetSaveIcon();
         }
 
         private void SetCurrent(UIConfigPage page)
@@ -428,12 +445,39 @@ namespace Assets.GeneralConfigMenu.Scripts
             }
             return false;
         }
-        public void SetWaitState(bool? wait)
+        public void SetWaitState(bool? wait, bool force = false)
         {
-            if (currentCoroutine != null)
+            // 菜单没开：直接跳过这次反馈。
+            // （在 inactive 的 GameObject 上 StartCoroutine 会失败并打日志，还会把图标留在中间色）
+            if (!isActiveAndEnabled)
             {
-                StopCoroutine(currentCoroutine);
+                ResetSaveIcon();
+                return;
             }
+            if (wait == false)
+            {
+                // force：服务器全量同步快照（刚进服/重连）也要播一次，告诉玩家已收到
+                if (force)
+                {
+                    // 正在等保存回执时以保存结果为准，别被全量同步打断
+                    if (feedback == SaveFeedback.Pending)
+                        return;
+                }
+                // 普通回执只在自己确实等过保存结果时才放动画：
+                // 重复的 ack / 别的玩家的广播都不会再误触发绿→透明循环
+                else if (feedback != SaveFeedback.Pending)
+                    return;
+            }
+            if (currentCoroutine != null)
+                StopCoroutine(currentCoroutine);
+            feedback = wait switch
+            {
+                true => SaveFeedback.Pending,
+                false => SaveFeedback.Ok,
+                _ => SaveFeedback.Fail,
+            };
+            // 兜底截止时间：协程被暂停/被打断时由 Update 收尾
+            feedbackUntil = feedback == SaveFeedback.Pending ? 0f : Time.unscaledTime + FeedbackDuration;
             currentCoroutine = StartCoroutine(wait switch
             {
                 true => StartWait(),
@@ -446,6 +490,37 @@ namespace Assets.GeneralConfigMenu.Scripts
         {
             waitForChangeCount = count;
         }
+
+        // 停掉正在播放的保存反馈并复位图标（关菜单时调用）。
+        private void ResetSaveIcon()
+        {
+            if (currentCoroutine != null)
+            {
+                StopCoroutine(currentCoroutine);
+                currentCoroutine = null;
+            }
+            feedback = SaveFeedback.None;
+            feedbackUntil = 0f;
+            // 关闭/销毁途中 SaveIcon 可能已经没了
+            if (!SaveIcon)
+                return;
+            SaveIcon.color = Color.clear;
+            SaveIcon.gameObject.SetActive(false);
+        }
+        protected override void OnDisable()
+        {
+            // 动画半路关菜单：把协程停掉并复位，避免下次打开还卡在中间色
+            ResetSaveIcon();
+            base.OnDisable();
+        }
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            // 每次打开菜单都从"没有反馈"开始：即使上一次的协程被外部打断，
+            // 重新打开时也不会看到一个卡住的绿/红图标
+            ResetSaveIcon();
+        }
+
         private IEnumerator StartWait()
         {
             SaveIcon.gameObject.SetActive(true);
@@ -461,7 +536,7 @@ namespace Assets.GeneralConfigMenu.Scripts
             // 等待一帧确保立即生效（可选）
             yield return null;
 
-            // 从绿色过渡到白色
+            // 从绿色过渡到透明
             Color startColor = Color.green;
             Color targetColor = Color.clear;
             float duration = 2f;
@@ -469,7 +544,7 @@ namespace Assets.GeneralConfigMenu.Scripts
 
             while (elapsed < duration)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 float t = elapsed / duration;
                 SaveIcon.color = Color.Lerp(startColor, targetColor, t);
                 yield return null;
@@ -477,6 +552,7 @@ namespace Assets.GeneralConfigMenu.Scripts
 
             SaveIcon.color = targetColor;
             SaveIcon.gameObject.SetActive(false);
+            feedbackUntil = 0f;
             yield return null;
         }
         private IEnumerator EndWait()
@@ -487,7 +563,7 @@ namespace Assets.GeneralConfigMenu.Scripts
             // 等待一帧确保立即生效（可选）
             yield return null;
 
-            // 从绿色过渡到白色
+            // 从红色过渡到透明
             Color startColor = Color.red;
             Color targetColor = Color.clear;
             float duration = 2f;
@@ -495,7 +571,7 @@ namespace Assets.GeneralConfigMenu.Scripts
 
             while (elapsed < duration)
             {
-                elapsed += Time.deltaTime;
+                elapsed += Time.unscaledDeltaTime;
                 float t = elapsed / duration;
                 SaveIcon.color = Color.Lerp(startColor, targetColor, t);
                 yield return null;
@@ -503,7 +579,15 @@ namespace Assets.GeneralConfigMenu.Scripts
 
             SaveIcon.color = targetColor;
             SaveIcon.gameObject.SetActive(false);
+            feedbackUntil = 0f;
             yield return null;
+        }
+        private enum SaveFeedback
+        {
+            None,
+            Pending,
+            Ok,
+            Fail,
         }
     }
 }

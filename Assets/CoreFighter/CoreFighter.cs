@@ -12,12 +12,15 @@ namespace Assets.CoreFighter
         {
             new FighterConfig().Register();
             API.Authoring.OnObjectTypeAdded += Authoring_OnObjectTypeAdded;
+            // 掉落倍率只能在"初始实体转换之前"改掉落表，转换时就打成 blob 了
+            ECSManager.BeforeInitialEntityConversion += PreConversionScaling.BeforeConversion;
         }
 
         private void Authoring_OnObjectTypeAdded(Entity entity, GameObject authoringData, EntityManager entityManager)
         {
             NoRecoilSystem.RecordOriginMoveSpeed(entity, authoringData, entityManager);
             AttackSpeedModifierSystem.RecordOriginATKSpeed(entity, authoringData, entityManager);
+            PreConversionScaling.ApplyEnemyHealth(entity, authoringData, entityManager);
         }
 
         public void Init()

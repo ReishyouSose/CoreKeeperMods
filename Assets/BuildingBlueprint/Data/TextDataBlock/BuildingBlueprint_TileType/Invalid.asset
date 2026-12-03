@@ -17,8 +17,8 @@ MonoBehaviour:
       m_low: 0
       m_high: 0
   m_address:
-    m_low: 8882380098130340610
-    m_high: -6879047043059817222
+    m_low: 4870799432669132606
+    m_high: -216652517804017009
   m_dynamicCollections:
     m_list: []
   m_localizedTexts:
@@ -54,7 +54,7 @@ MonoBehaviour:
         m_address:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
-      title: "\u4E0D\u53D7\u652F\u6301\u7684\u7269\u5757\u7C7B\u578B"
+      title: "\u8FD9\u662F\u4E0D\u53D7\u652F\u6301\u7684\u7C7B\u578B"
       description: 
     - m_language:
         m_address:
@@ -66,7 +66,7 @@ MonoBehaviour:
         m_address:
           m_low: 681352171529052915
           m_high: 2314507893210082619
-      title: Unsupported Tile Type
+      title: "This tile type is not supported"
       description: 
     - m_language:
         m_address:
@@ -134,7 +134,7 @@ MonoBehaviour:
       m_address:
         m_low: 0
         m_high: 0
-    title: Unsupported Tile Type
+    title: "This tile type is not supported"
     description: 
   m_shouldBeLocalized: 1
   m_header: BuildingBlueprint_TileType

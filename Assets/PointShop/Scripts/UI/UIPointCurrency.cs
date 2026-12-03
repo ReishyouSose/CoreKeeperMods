@@ -1,4 +1,6 @@
 ﻿using Assets.PointShop.Scripts.Core;
+using Assets.PointShop.Scripts.Systems;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Assets.PointShop.Scripts.UI
@@ -19,8 +21,67 @@ namespace Assets.PointShop.Scripts.UI
             return new()
             {
                 text = $"Items/PointShop_{Way}Point",
-                color = Color.white,
+                color = Color.yellow,
             };
+        }
+        public override List<TextAndFormatFields> GetHoverDescription()
+        {
+            PointShopServer.GetExchangePrice(Way, out int require, out int count);
+            if (require <= 0 || count <= 0)
+                return null;
+            return new()
+            {
+                new()
+                {
+                    text = $"Items/PointShop_{Way}PointDesc",
+                    color = Color.white
+                },
+                new TextAndFormatFields()
+                {
+                    text = $"PointShop/ExchangeCoinDesc",
+                    formatFields = new string[] { require.ToString(), count.ToString() },
+                    dontLocalizeFormatFields = true,
+                    color = Color.cyan
+                },
+            };
+        }
+        public void ExchangeCoin()
+        {
+            PointShopServer.GetExchangePrice(Way, out int require, out int count);
+            if (require <= 0 || count <= 0)
+                return;
+
+            var player = Manager.main.player;
+            var shop = PointShopUI.Ins;
+            if (player == null || shop == null)
+                return;
+
+            var zone = shop.CurrentZoneName;
+            if (string.IsNullOrEmpty(zone))
+                return;
+
+            // 客户端先确认当前区域有足够积分，避免点了没反应
+            var buffer = player.world.EntityManager.GetBuffer<PointCurrencyBuffer>(player.entity);
+            foreach (var currency in buffer)
+            {
+                if (currency.Zone != zone)
+                    continue;
+                uint have = Way switch
+                {
+                    ObtainWay.Explore => currency.Explore,
+                    ObtainWay.Chest => currency.Chest,
+                    ObtainWay.Enemy => currency.Enemy,
+                    ObtainWay.Boss => currency.Boss,
+                    _ => 0
+                };
+                if (have < require)
+                    return;
+                break;
+            }
+
+            // 复用购买 RPC：服务端扣 require 点，生成 count 个积分币
+            PointShopClient.TryBuyItem(player.entity, new ObjectData { objectID = PointShop.Coin, amount = count },
+                ObjectID.None, Way, require, false, zone);
         }
     }
 }

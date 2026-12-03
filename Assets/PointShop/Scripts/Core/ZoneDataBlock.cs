@@ -8,7 +8,7 @@ namespace Assets.PointShop.Scripts.Core
         public ObjectID Boss;
         public ObjectID EnvironmentChest;
         public ObjectID BossChest;
-        public Sprite Icon;
+        public ObjectID IconID; 
 
         [NonSerialized]
         public int ZoneID;

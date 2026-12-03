@@ -1,8 +1,11 @@
-﻿using Assets.CoreEnhance.Scripts.Systems.Misc;
+﻿using Assets.CoreEnhance.Scripts.Systems.Infinity;
+using Assets.CoreEnhance.Scripts.Systems.Misc;
 using Assets.GeneralConfigMenu.Scripts;
+using Assets.GeneralConfigMenu.Scripts.ConfigTags;
 using CoreLib.Data.Configuration;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Assets.CoreEnhance.Scripts.Cores
 {
@@ -29,6 +32,7 @@ namespace Assets.CoreEnhance.Scripts.Cores
                 }
                 ConfigDefinition def = new(section, function);
                 ConfigScope scope = null;
+                ConfigDescription desc = null;
                 bool _default = true;
                 switch (index)
                 {
@@ -56,13 +60,14 @@ namespace Assets.CoreEnhance.Scripts.Cores
                         break;
                     case EnhanceCategory.ExtraInventory:
                         _default = false;
+                        desc = new(string.Empty, null, new object[] { new DescColor() { Color = Color.red } });
                         scope = new(ConfigAccessLevel.Admin, true);
                         break;
                     case EnhanceCategory.ProjectileTimerMultiple:
                         scope = new(ConfigAccessLevel.Admin, true);
                         break;
                 }
-                var entry = file.Bind(def, _default, scope: scope ?? new());
+                var entry = file.Bind(def, _default, desc, scope ?? new());
                 Add(entry, out _);
                 configs.Add(index, entry);
             }
@@ -71,6 +76,8 @@ namespace Assets.CoreEnhance.Scripts.Cores
 
         private void AddValue()
         {
+            TryAddValue(EnhanceCategory.Durability, InfinityDurabilityState.Refill, null, "State");
+            TryAddValue(EnhanceCategory.Durability, 3f, new AcceptableValueRange<float>(0.1f, 60f), "Interval");
             TryAddValue(EnhanceCategory.Arena, 1000, new AcceptableValueRange<int>(100, 9999));
             TryAddValue(EnhanceCategory.BossScan, true);
             TryAddValue(EnhanceCategory.Merchant, 0, new AcceptableValueRange<int>(0, 3500));

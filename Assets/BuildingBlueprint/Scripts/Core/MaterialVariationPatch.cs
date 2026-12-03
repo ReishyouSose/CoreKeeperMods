@@ -1,83 +1,91 @@
 ﻿using HarmonyLib;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Reflection.Emit;
+using UnityEngine;
 
 namespace Assets.BuildingBlueprint.Scripts.Core
 {
+    // 不碰 IL：原版 UpdateHoverText 会按 variation 0 渲染材料列表，
+    // 这里在它渲染完之后，把需要覆盖的变体材料名字和图标改过来。
     [HarmonyPatch(typeof(UIMouse))]
     public static class MaterialVariationPatch
     {
-        [HarmonyPatch("UpdateHoverText"), HarmonyTranspiler]
-        private static List<CodeInstruction> MaterailVariationOverride(IEnumerable<CodeInstruction> codes)
+        private static bool loggedError;
+
+        [HarmonyPatch("UpdateHoverText"), HarmonyPostfix]
+        private static void MaterialVariationOverride(SlotHoverTooltip hoverContainer, UIelement inventorySlot)
         {
-            var list = codes.ToList();
-            for (int i = 0; i < list.Count; i++)
+            if (hoverContainer == null || inventorySlot == null)
+                return;
+            if (inventorySlot is not IOverrideHoverMaterialVariation vari)
+                return;
+
+            try
             {
-                var code = list[i];
-                if (code.opcode != OpCodes.Call)
-                    continue;
-                if (!code.operand.ToString().Contains("HasObject"))
-                    continue;
-                i -= 3;
-                list.RemoveRange(i, 4);
-                list.Insert(i, new(OpCodes.Call, AccessTools.Method(typeof(MaterialVariationPatch), nameof(HasObject))));
-                for (int j = i; j < list.Count; j++)
+                ApplyVariations(hoverContainer, inventorySlot, vari);
+            }
+            catch (Exception ex)
+            {
+                if (!loggedError)
                 {
-                    code = list[j];
-                    if (code.opcode != OpCodes.Ldstr)
-                        continue;
-                    if (!code.operand.ToString().Contains("Items/"))
-                        continue;
-                    j += 3;
-                    list.InsertRange(j, new List<CodeInstruction>()
-                    {
-                        new (OpCodes.Ldloc_S, 35),
-                        new (OpCodes.Ldloc_S, 112),
-                        new (OpCodes.Call, AccessTools.Method(typeof(MaterialVariationPatch), nameof(GetNameKey))),
-                    });
-                    for (int k = j; k < list.Count; k++)
-                    {
-                        code = list[k];
-                        if (code.opcode != OpCodes.Call)
-                            continue;
-                        if (!code.operand.ToString().Contains("GetObjectInfo"))
-                            continue;
-                        k -= 3;
-                        list.RemoveRange(k, 4);
-                        list.Insert(k, new(OpCodes.Call, AccessTools.Method(typeof(MaterialVariationPatch), nameof(GetSmallIcon))));
-                        break;
-                    }
-                    break;
+                    loggedError = true;
+                    Debug.LogError($"变体材料 tooltip 覆盖失败: {ex}");
                 }
-                break;
             }
-            return list;
         }
-        private static bool HasObject(List<PugDatabase.MaterialInfo> list, int index)
+
+        private static void ApplyVariations(SlotHoverTooltip hoverContainer, UIelement inventorySlot, IOverrideHoverMaterialVariation vari)
         {
-            int variation = Manager.ui.currentSelectedUIElement is IOverrideHoverMaterialVariation vari ? vari.GetOverrideVariation(index) : 0;
-            return PugDatabase.HasObject(list[index].objectID, variation);
-        }
-        private static string GetNameKey(string origin, List<PugDatabase.MaterialInfo> list, int index)
-        {
-            if (Manager.ui.currentSelectedUIElement is IOverrideHoverMaterialVariation vari)
+            var mouse = Manager.ui.mouse;
+            bool canRepair = inventorySlot.CanBeRepaired(mouse.mouseMode == UIMouse.MouseMode.Reinforce);
+            bool repairing = mouse.mouseMode == UIMouse.MouseMode.Repair && canRepair;
+            bool reinforcing = mouse.mouseMode == UIMouse.MouseMode.Reinforce && canRepair;
+
+            List<PugDatabase.MaterialInfo> materials = inventorySlot.GetRequiredMaterials(repairing, reinforcing);
+            if (materials == null)
+                return;
+
+            var rows = hoverContainer.hoverMaterials;
+            if (rows == null)
+                return;
+
+            int count = Mathf.Min(rows.Count, materials.Count);
+            for (int i = 0; i < count; i++)
             {
-                return PlayerController.GetObjectName(new()
+                var row = rows[i];
+                if (row == null || row.container == null || !row.container.activeSelf)
+                    continue;
+
+                int variation = vari.GetOverrideVariation(i);
+                if (variation == 0)
+                    continue;
+
+                var material = materials[i];
+                if (!PugDatabase.HasObject(material.objectID, variation))
+                    continue;
+
+                var data = new ObjectDataCD
                 {
-                    objectData = new()
-                    {
-                        objectID = list[index].objectID,
-                        variation = vari.GetOverrideVariation(index)
-                    }
-                }, false).text;
+                    objectID = material.objectID,
+                    variation = variation
+                };
+
+                var name = PlayerController.GetObjectName(new ContainedObjectsBuffer { objectData = data }, false);
+                if (name != null && !string.IsNullOrEmpty(name.text))
+                {
+                    row.text.localize = !name.dontLocalize;
+                    row.text.formatFields = name.formatFields;
+                    row.text.Render(name.text, false, false, true);
+                }
+
+                Sprite icon = null;
+                if (Manager.ui.itemOverridesTable != null)
+                    icon = Manager.ui.itemOverridesTable.GetIconOverride(data, true);
+                if (icon == null)
+                    icon = PugDatabase.GetObjectInfo(material.objectID, variation).smallIcon;
+                row.SR.sprite = icon;
+                row.SR.color = Color.white;
             }
-            return origin;
-        }
-        private static ObjectInfo GetSmallIcon(List<PugDatabase.MaterialInfo> list, int index)
-        {
-            int variation = Manager.ui.currentSelectedUIElement is IOverrideHoverMaterialVariation vari ? vari.GetOverrideVariation(index) : 0;
-            return PugDatabase.GetObjectInfo(list[index].objectID, variation);
         }
     }
 }
