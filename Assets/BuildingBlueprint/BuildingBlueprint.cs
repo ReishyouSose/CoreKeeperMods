@@ -26,6 +26,7 @@ namespace Assets.BuildingBlueprint
         internal static ConfigEntry<bool> HideMaterialWhenEnough;
         internal static ConfigEntry<bool> BlockIfNotEnough;
         internal static ConfigEntry<bool> IconPreview;
+        internal static ConfigEntry<bool> BlockHotbarScroll;
         internal static ConfigEntry<float> GhostOpacity;
         public void EarlyInit()
         {
@@ -47,6 +48,8 @@ namespace Assets.BuildingBlueprint
             ExitPlaceMode = file.Bind("OnUIOpen", nameof(ExitPlaceMode), true, scope: new(ConfigAccessLevel.Client));
             HideMaterialWhenEnough = file.Bind("General", nameof(HideMaterialWhenEnough), false, scope: new(ConfigAccessLevel.Client));
             BlockIfNotEnough = file.Bind("General", nameof(BlockIfNotEnough), false, scope: new(ConfigAccessLevel.Client));
+            // 存档界面 / 放置模式 / 筛选器打开时，滚轮不要切换快捷栏
+            BlockHotbarScroll = file.Bind("General", nameof(BlockHotbarScroll), true, scope: new(ConfigAccessLevel.Client));
             // 放置预览里的“物件虚影”（实体图标）；蓝框（占格）始终显示
             IconPreview = file.Bind("General", nameof(IconPreview), true, scope: new(ConfigAccessLevel.Client));
             GhostOpacity = file.Bind("General", nameof(GhostOpacity), 0.5f, new(string.Empty, new AcceptableValueRange<float>(0f, 0.9f)), new(ConfigAccessLevel.Client));

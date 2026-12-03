@@ -160,6 +160,8 @@ MonoBehaviour:
       guid: 8fc7b7a5bb4b20b45a92b4bd139ba939
     - path: Scripts/Scripts/Core/Int2JsonConverter.cs
       guid: 43c9c4d413e804446935c0db264f01fb
+    - path: Scripts/Scripts/Core/HotbarScrollBlockPatch.cs
+      guid: 6cf4eac8b1f9b0c4f90e5af538d6e2c7
     - path: Scripts/Scripts/Core/EntityFilter.cs
       guid: 166ddced999ad934ebae62c270ff1f7c
     - path: Scripts/Scripts/Core/BuildingInfo.cs
@@ -228,13 +230,13 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/GhostComponentSerializerCollection.cs
       guid: 
-    - path: Bundles/BuildingBlueprint_Linux.assetbundle
-      guid: 
-    - path: Bundles/BuildingBlueprint_Linux.assetbundle.manifest
-      guid: 
     - path: Bundles/BuildingBlueprint_Windows.assetbundle
       guid: 
     - path: Bundles/BuildingBlueprint_Windows.assetbundle.manifest
+      guid: 
+    - path: Bundles/BuildingBlueprint_Linux.assetbundle
+      guid: 
+    - path: Bundles/BuildingBlueprint_Linux.assetbundle.manifest
       guid: 
     dependencies:
     - modName: CoreLib
@@ -246,7 +248,7 @@ MonoBehaviour:
   buildLinux: 1
   assets:
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab
-    hash: AFC1ABEAD71380677B1574A6A4BB965D521F4B6CD8BD10FA451B8307DBE051C2:89af736916a5ce35407f7dce07d8249c
+    hash: 752729A8795B618B4A1D5AD0F9DDB59679AF8D5E48F63D536E81ACAB72CB3C96:9a4501d3a774c620963507695bf5954f
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab.bak
     hash: 04FA23F2B597262818848E0D119F3CC0E1DF5DDC867FE3504D857A35797E7B29:d88ae6816fed2de003ec11d2012cc17f
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab.preopbak
@@ -307,6 +309,8 @@ MonoBehaviour:
     hash: C196A2F171F618E3C59CE3A6FB0D8EE47400D98D64F03DE89BEB98E0353A251A:8d576b5165951052f71c5120620711eb
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config/OnUIOpen.asset
     hash: EF79DB8A4D8BA11D988E665949E84B290D61877B015AE1F767B351A12188E2B7:72e5cfa241c1b1a6b72c04a5cb1e33d0
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/BlockHotBarScroll.asset
+    hash: 64A6FA4F83AB70EA2DFC748F7CC393F77D6621566BC0A21053E55012FC268D79:3499559f1a3faca216a0ef596855cbaf
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/BlockIfNotEnough.asset
     hash: 3694AFE37285B70DA634A825C7D0FFAF56F5E989AA817679AA102DF19AE72859:2d6dcd40288e0e4cd601393a2ca579b1
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_Config_General/DestoryPrivileges.asset

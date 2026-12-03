@@ -2833,7 +2833,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 507279058657549491}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 713140ae1f3da6c41b1fc31b7a98c5f7, type: 3}
   m_Name: 
@@ -12191,7 +12191,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2870107437132191332
 Transform:
   m_ObjectHideFlags: 0
@@ -23527,15 +23527,15 @@ SpriteRenderer:
   m_SortingLayerID: 1241602095
   m_SortingLayer: 5
   m_SortingOrder: 120
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 21300000, guid: bcc479ed0ac22e14eb04a571694087c8, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 0.75, y: 0.75}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_MaskInteraction: 1
   m_SpriteSortPoint: 0
 --- !u!114 &1359775129599402618
@@ -28732,7 +28732,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &13192512945426657
 Transform:
   m_ObjectHideFlags: 0
@@ -41756,13 +41756,13 @@ SpriteMask:
   m_SortingOrder: 0
   m_Sprite: {fileID: 1622050017, guid: 044db52ec11dc2f4e83be9430fdda857, type: 3}
   m_MaskAlphaCutoff: 0
-  m_FrontSortingLayerID: -1297170305
-  m_BackSortingLayerID: -1297170305
-  m_FrontSortingLayer: 3
-  m_BackSortingLayer: 3
-  m_FrontSortingOrder: 0
-  m_BackSortingOrder: -1
-  m_IsCustomRangeActive: 0
+  m_FrontSortingLayerID: 1241602095
+  m_BackSortingLayerID: 1241602095
+  m_FrontSortingLayer: 5
+  m_BackSortingLayer: 5
+  m_FrontSortingOrder: 120
+  m_BackSortingOrder: 119
+  m_IsCustomRangeActive: 1
   m_SpriteSortPoint: 0
   m_MaskSource: 0
 --- !u!1 &8839988119974890975

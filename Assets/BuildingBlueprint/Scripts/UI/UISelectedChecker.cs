@@ -1,4 +1,5 @@
 ﻿using Assets.BuildingBlueprint.Scripts.Core;
+using Assets.BuildingBlueprint.Scripts.Enums;
 using PugTilemap;
 using System.Collections.Generic;
 using UnityEngine;
@@ -31,6 +32,29 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public bool IsEntity { get; private set; }
         public SelectedEntity Entity { get; private set; }
 
+        private int iconBaseOrder;
+        private bool iconBaseCached;
+
+        // 模板自身的 icon order 是基础值；向上叠加序号，mask 只覆盖当前这一个 icon
+        private void ApplyIconOrder(int index)
+        {
+            if (Slot == null || Slot.icon == null)
+                return;
+            if (!iconBaseCached)
+            {
+                // 不要读运行时可能尚未 Apply 的 SR order，直接按图标所在的语义层计算。
+                // 当前 icon 模板是 WidgetIcon(90)，BaseOrder(30) + 90 = 120。
+                var layer = Slot.icon.GetComponent<InGameUILayer>();
+                iconBaseOrder = InGameUILayer.BaseOrder + (int)UILayerOrder.WidgetIcon;
+                iconBaseCached = true;
+            }
+
+            int order = iconBaseOrder + index;
+            Slot.icon.sortingOrder = order;
+            Mask.frontSortingOrder = order;
+            Mask.backSortingOrder = order - 1;
+        }
+
         // 服务端增量（撤销/重做/清空）回来后同步开关；except 的物块保持 Invalid 显示，不碰
         public void RefreshState(bool value)
         {
@@ -44,9 +68,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             IsEntity = true;
             Entity = entity;
             TileCD = default;
-            Slot.icon.sortingOrder = index;
-            Mask.frontSortingOrder = index;
-            Mask.backSortingOrder = index - 1;
+            ApplyIconOrder(index);
             State = include;
             showHoverDesc = false;
             canBeClicked = true;
@@ -105,9 +127,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             IsEntity = false;
             TileCD = tile;
             TileType type = tile.tileType;
-            Slot.icon.sortingOrder = index;
-            Mask.frontSortingOrder = index;
-            Mask.backSortingOrder = index - 1;
+            ApplyIconOrder(index);
             State = state;
             if (except)
             {

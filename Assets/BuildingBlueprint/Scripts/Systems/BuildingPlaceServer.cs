@@ -11,7 +11,6 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.NetCode;
-using UnityEngine;
 
 namespace Assets.BuildingBlueprint.Scripts.Systems
 {
@@ -568,8 +567,11 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                 break;
                         }
                         var obj = MiscHelper.TileToObject(tile, tileSetMap);
-                        obj.amount = 1;
-                        EntityUtility.DropNewEntity(ecb, new() { objectData = obj }, pos.ToFloat3(), database, playerE, true);
+                        if (PugDatabase.GetEntityObjectInfo(obj.objectID, database, obj.variation).isStackable)
+                        {
+                            obj.amount = 1;
+                            EntityUtility.DropNewEntity(ecb, new() { objectData = obj }, pos.ToFloat3(), database, playerE, true);
+                        }
                         //Debug.Log($"[BB] DestroyTile dropped {obj.objectID} @ {pos}");
                         break;
                 }
