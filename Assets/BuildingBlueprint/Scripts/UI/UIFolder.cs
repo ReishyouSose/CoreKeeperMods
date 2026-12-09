@@ -13,10 +13,12 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         private BoxCollider inputCollider;
         private BoxCollider rowCollider;
         private bool renaming;
+        private SaveHandler handler;
 
         protected override void Awake()
         {
             base.Awake();
+            handler = GetComponentInParent<SaveHandler>();
             rowCollider = GetComponent<BoxCollider>();
             if (rowCollider == null)
             {
@@ -59,13 +61,24 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             }
         }
 
+        public override void OnLeftClicked(bool mod1, bool mod2)
+        {
+            if (handler != null && canBeClicked)
+            {
+                var (ctrl, shift) = SaveHandler.GetSelectionModifiers();
+                handler.SelectFolder(this, ctrl, shift);
+            }
+            // 保留点击音效/通用事件；FolderTemplate 上的旧 SelectFolder 绑定已移除
+            base.OnLeftClicked(mod1, mod2);
+        }
+
         public void Bind(string header, int size)
         {
             Header = header;
             if (!renaming && inputCollider != null)
                 inputCollider.enabled = false;
             int slash = header != null ? header.LastIndexOf('/') : -1;
-            var name = slash >= 0 ? header.Substring(slash + 1) : header;
+            var name = slash >= 0 ? header[(slash + 1)..] : header;
             Input.SetInputText(name ?? string.Empty);
             // 克隆行如果引用丢了/串到模板上，兜底找本行自己的 Size 文本
             if (Size == null || !Size.transform.IsChildOf(transform))

@@ -38,6 +38,10 @@ MonoBehaviour:
     m_address:
       m_low: 6693546149735025569
       m_high: 8604970799889500666
+  ExplorePrice: 0
+  ChestPrice: 0
+  EnemyPrice: 0
+  BossPrice: 0
   references:
     version: 2
     RefIds: []

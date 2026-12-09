@@ -54,6 +54,8 @@ MonoBehaviour:
       guid: 477ddc08132907d458fddbc1ccca3571
     - path: Scripts/Scripts/Systems/PointCurrencySaveSystem.cs
       guid: 8b37d9fbf6694f079f1a983be7008a7a
+    - path: Scripts/Scripts/Systems/PointCurrencyPlayerRestoreSystem.cs
+      guid: 8b162a2215ea45bab9e85f77f7693fa1
     - path: Scripts/Scripts/Systems/PlayerPlacedWallSystem.cs
       guid: 57175178faad86246b8ad53853bef896
     - path: Scripts/Scripts/Systems/GainPointSystem.cs
@@ -114,6 +116,8 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/PlayerPlacedWallSystem__System_18992928100.g.cs
       guid: 
+    - path: Scripts/Generated/PointCurrencyPlayerRestoreSystem__System_5794420760.g.cs
+      guid: 
     - path: Scripts/Generated/PointGainReportSystem__System_6540641390.g.cs
       guid: 
     - path: Scripts/Generated/PointShopSystem__System_11569199260.g.cs
@@ -132,13 +136,13 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/GhostComponentSerializerCollection.cs
       guid: 
-    - path: Bundles/PointShop_Linux.assetbundle
-      guid: 
-    - path: Bundles/PointShop_Linux.assetbundle.manifest
-      guid: 
     - path: Bundles/PointShop_Windows.assetbundle
       guid: 
     - path: Bundles/PointShop_Windows.assetbundle.manifest
+      guid: 
+    - path: Bundles/PointShop_Linux.assetbundle
+      guid: 
+    - path: Bundles/PointShop_Linux.assetbundle.manifest
       guid: 
     dependencies:
     - modName: CoreLib
@@ -184,7 +188,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemCategoryDataBlock/Valuable.asset
     hash: 813189C1B4421FD5732CA82A0F65FC54E01CEFEAD8B61267A1D0ACE8265F3DF4:c77beaaca77766170a92dfc432c9158b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienChest.asset
-    hash: D6F3B4849F21322B0C34F8CF21A381633AB74FDD7C9D6367602059A5BAFD53DD:6a1cf907f963990a0c5f7c8e4126bbb1
+    hash: BE679FC1E6C0EA261CA5F33D0BE49CE6875D485930C210315B622758243024D5:e8461c7db9d3df2b5612a4cef5cb80bc
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienFloorVent.asset
     hash: FF2260CBDF0251C084EF0C6E2BC545283AAC6D8130E622F09F8530F241B59B63:c48f079ae790154be859fffb89c1c749
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienObeliskSmall.asset
@@ -196,7 +200,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienTechCrystalLight.asset
     hash: BC16FA8F8C8C52C89D2DB76951917FF0D346FCCE1A38F7DEE3DB78A43C92AEB3:7b2d4c22a0f30c7157be5994fa39a73a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienTechDestructible.asset
-    hash: 058C510D4FA7D505FCAA9B3C0A55B8EA6D48DEAA56D00BDEFFABD18603643DA0:2340a1887078f66b42280f8b6edb12d0
+    hash: 39E100AC480357AB2D046AB7FA7C762AF91DA825772D17993E9E695377196D0A:35730a0bb121ef93b77b8b7ef6cfeec1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienTechHelm.asset
     hash: 17D6659AF6260FE92CE64BD9023BD13EA962AEE095D13CD42AB6A2AA867E92F4:4f0340615347013fa398b96deb98a87b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/AlienTechPantsArmor.asset
@@ -208,13 +212,13 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CoreCommanderBreastArmor.asset
     hash: D2222012AD3B6CCF78FBF48E469F22F89C4404549F53C2F9874184628B4CDA9D:dfd5f1564da15686f5ec3e618ecc1595
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CoreCommanderChest.asset
-    hash: EAE56A80BB7215D95D0E5A0BB934ECAA4F32BCE4BD69C8A2D26B819C494927B3:8c24680e082b1a2df472ca5154ae9057
+    hash: 76296D40C0887D36861D41C2461EDBF1B1EEC3B05A7388C478620F8B09F7510A:7b4eaad1facc6bacceb3e317838a4515
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CoreCommanderHelm.asset
     hash: 19A6B65D31DC56489D5EB6FA0034604CB062EDB3D6EA45AD974D82C90D50029E:c62fae6dbcb506ceee282bf48ff75191
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CoreCommanderPantsArmor.asset
     hash: 7374C8A21A7F95C903AFF95F7D6D30FCFE9A1BC35C6F3F6A3A836639BFB67374:29f2c176bc28e24e6e645cd18b992c5c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CoreEnhance_BoulderDemolish.asset
-    hash: AAA666264850467590645CCBB83E7FED94F28B1FF7EB1CA68F382190818A2E61:1a4afa8e473136c9e1ca4b7339207e3c
+    hash: C88842F489DD68FFDB783C9955CB0F75DEBEDF4E4AFBEAD88BFB6A8C91ED902F:252b7ae8bd5251887e9663eab8667241
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CrystalNecklace.asset
     hash: 523D40B3018CBD4A3DB4603D5A742D28D7C8699C26902FAA404268AF31DA302B:96e80607991e6279e524f9d57e7ddb7e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/CrystalRing.asset
@@ -241,6 +245,8 @@ MonoBehaviour:
     hash: 615EDD34B85D125889CC1EB8E0AB5E3CCC9B3F21116B77CC0B49E4CEF4873588:68040d84788941b7db88c7e919bccc01
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/VoidOrbGun.asset
     hash: 13964B5DD74CAA79358D4B6F7723328D49FDF9406B374616FACFA0B4C02B4241:77b2d82269826a80a177c94a649a7c48
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/WallAlienBlock.asset
+    hash: 62AB937BE6858BC32D6C812C61B05F76842E6A8E50DFBCD6980C6EBD1528BF97:7cddfcece858ada9510af8c435f3e0d0
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/WarpedNecklace.asset
     hash: 135E4C4D8D44849A0D7AE19D671D90C55FA33624F5031CE21EA93B64D20A71D4:c6db7636a6ec3da7a75ab713738bf139
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/WarpedRing.asset
@@ -276,7 +282,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/CityCavelingMoss.asset
     hash: 84484E937689C12A29C324AE04CE646987AA575FB57EEF59B9CBDC5275695BC2:59f89cbdb8f6570093fb4253572958f8
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/CityDestructible.asset
-    hash: 1C380775B0DF250F13EFDD399832AB866A19DC8BCB8CD193B116AFAC556F7AFE:b344b9c90526a2961a61f69d3f9a6605
+    hash: 069EEE4D13E020BC9FFF553CEFEA46C41AB115896E2DA75525C045DBFE780D17:8c31d8a887bb0e39ee0db0e130429897
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/ContributorItem0.asset
     hash: F1D80C845E455D4F931F54992C930157782B82CB1DE3A5A6F1498ADAA28F58B9:3e2c69cc56db3e5b4324b995dd5ddfe8
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/ContributorItem1.asset
@@ -314,7 +320,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/MorphaBag.asset
     hash: B7A1C5AD873DC362A8C3BD4129FC06EF070A9DC80FD170785FA533E97CE875CE:dfd11bdf73be48a85c4da41155b4e714
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/MorphaChest.asset
-    hash: 3C25FF317A1F290DF805E55D0A1D32BD177DA09A7EE92F12C3677770E4C989EF:45aadc23d92bd3072f0513e29f8355b6
+    hash: E2483D180EC3167C6871BBFA1CB8552D8A3CB9315D81401C3059FDCD59DB5AB8:14e257fa66c208296dba805c636f4323
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/MorphaRing.asset
     hash: 0059172FA29F5A127B3B550CC51E25465788AC801D8B6253C0AD5B8F650D2F17:7d30eaafa925b3ee9053a2e8c9224e06
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/PlanterBox.asset
@@ -388,7 +394,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/DiverNecklace.asset
     hash: 6FA8B5A1653ABF5A3EF1120AEA1F368D637848AC72689DA099AF0BF3AF32A03A:ee0fbc20c22b016629045dead3a1cb46
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/GhormChest.asset
-    hash: 2FCF1A0EF52DEA9BD9D929D7CA8C0A6620E0DC085C3D0EE1C3B46437C6CD6BD6:744379189f97e746967ce9a054394c80
+    hash: 0BBCD0C2B6C951823FC6C262C5EA8093A560F24FADA7D5277F6E34502C6F357F:e62917f5cf256bb30e4fd4aca2649542
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/HuntingSpear.asset
     hash: AE8F84F6D19D4BF19EB8E49DA8115EE539B862B40EF387723A3BE8DB3E2B6A18:bb99fb9cdd48db9c80036c5b0b9373a4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/Kiln1.asset
@@ -432,7 +438,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/TamerNecklace.asset
     hash: 2B14290467EE6046EAC244897D24FDC64037C87F95329E9598859A68D0064E8D:888f1dceb5213f8eb16f5c68f2d13f02
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/TinOreBoulder.asset
-    hash: A29799D5688361B6C8E9C5C9CA3E60297F3F680DD8CA46FA0E7766BA446CFBBF:ae3d5d49923f310a210c7015f8c7e8fa
+    hash: 25568E58674F855E58A73B8FAB4A41F7CB3459FE0E5C67FE959EE8E56C6E3E1B:a926758b5cb6f24094e7c5ed7b1afc77
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/TinSledge.asset
     hash: 4E438DB43EB2A10EF5BDAF15704F7BD5DFB4F65E766C7A78CBDBB4113A87CBA1:72ad7e896f13c54129167aa57cd84c78
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AgarthaReport.asset
@@ -456,7 +462,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/ArcaneMonkPantsArmor.asset
     hash: FB0859F9D1F9C0A89396859CF82E2C5F0F207E06F92EE93E4CEEA5F27B03BF8D:47dabc0c3bef6be73cd9f9d29a9a5f39
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AtlantianWormChest.asset
-    hash: 83311F5734B969F11B2BBA9C8274096F0C6E8631C8A817524A6AAA0D93260C76:20757769c27c8cb5d2fb6b9353257058
+    hash: 998DD291A911F215B6ED299154C0437F8CC84C42C3452CC24C1481B51AD91A03:db9835faa4068fed122c92343118dc10
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AtlantianWormHelm.asset
     hash: 15DAD10BCD5099E9377D40688290F105D095101224D77D22120C7055B8E36ADC:d7ea9e87907e768019b2c754cace2be9
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AtlantianWormNecklace.asset
@@ -474,7 +480,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/CrystalCrust.asset
     hash: 454F1B3491370E038FF6A80CABEF6315A6FB76148BD79D28AD6BDC9FCF5FDC11:1b0eecec3b207f0167474c93cab8e67d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/CrystalDestructible.asset
-    hash: DD26210BA45C502120B2AD80C328D45ACEB2B88FF2C2CB1458773A43EE1E4289:a320727572bf4cb03c5159cd9d349d3c
+    hash: 9C4E7B780DE9AA5A9C784808E5F68DE43CA4C4EAFB338E81A467F8030BB4E1A2:432b3ed5d188abd0aa05d882874efe05
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/CrystalScepter.asset
     hash: 5EEBC3970D9AD77B6037A48119130BA340DFDBC82341C31E409A963F271137B7:bef535fd47e2f4b62a288aaa358ecff3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/CrystalTent.asset
@@ -494,11 +500,11 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraBoneTooth.asset
     hash: F735E1736CE18AEFD182816C823C67C557F2E22C020505D13EEFC606478096E6:b6fc13dcd0c8ac4dcf3312a8ce44c3b6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraBossDesertChest.asset
-    hash: 43A4BE9BB1F6F1491DE403C62AE256190A2BBF86A33364F227A180A865E497F0:382cf487488d1f34edd785405623f768
+    hash: 1038CD6AEE799CE37B00D2594CDC7D0AD1B45461E282EE6560EA2A5D32E754A1:a257d40faeb4fa9cec8fb340f2921afc
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraBossNatureChest.asset
-    hash: 2BF117A1A18CD7CF8F7D7004A08A4146635F4F91ED51E87E3ACA6EEC3C38C971:de4ab71939f4ac36768669e7cbe1a9d7
+    hash: 7ECFB0378226285CF252BD229837AADFAE6E1D08D0011C74B8FD0700D1865141:e3f7d29d11bc8a44f9b704367b21b3df
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraBossSeaChest.asset
-    hash: 3AE62CAFCA3F519EAE5C83C709AD6D17CEEC4634376465FFDADBD61F738B58B2:1a937b72ed638ccdd6be90366f8244b4
+    hash: A72364F3F628949905790528FF86A05EF551EB8E501A84E3FB3740A69CC6F45D:682d5e7a6d6a7c961c2a30a3f0bfe863
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraJewelryDesertNecklace.asset
     hash: 7F43323257BB5D21A3E30B6545179E5417968ED1284EE1CFC9935189616EA47A:fee35fe879ea87a5a057ff48ede9ee52
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/HydraJewelryNatureRing.asset
@@ -510,7 +516,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/LaserDrillTool.asset
     hash: 5C4C7E4DED40F39C808B8B91D0EB6CBB062348B935E69BCA36864451D45A93D9:77aafc68deedf64a939b89ed7832a415
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/LockedSolariteChest.asset
-    hash: EBE802F1BE1E94012FBECE152FEFEEF59FCEF99CA41617474CCFF4C7E7AB8BBD:fb0b0cb63df3311ddd495ab1ab34fd1c
+    hash: 0A43EE44A7DBB9A24D5FA0158B25E2A392542A76732662245F124C2F50D23476:f2fac5b8967c7a8d823410cabd8d30f5
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/LucentOakTree.asset
     hash: 98E0F4849CC28F62A480D9A281BCB3AF0736F2BD6EFDC2FCE3AA60391A4B73A7:26c1b5097255ed583b3a0d6af16777de
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/NeedleNecklace.asset
@@ -538,7 +544,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/SmallCrystalGrass.asset
     hash: 66C5A93CFF9B680994173A3ADA88908164C4B9FAF4DD323329363AA760B60D59:469af6a6cb06c85c77dcbad175719fce
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/SolariteOreBoulder.asset
-    hash: 59C9847D03BFD370CC005B7E1D533B6154D173AB619E6E52C35611F086DFAD33:b615edf49bf20e620c83f4aef13e9195
+    hash: 1FCE98514E1D5993DE43EAE7ECFBA1724542A55E53F84672734710FADBA860D7:4c9ea802d0f23bacf896f8e1cba829b0
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/SoulNecklace.asset
     hash: EED88F26343A1BB5CA2022845936982B339E21930CDEDA2C94A5FBA231C4D5E2:211a7b2b8de312d24d7af8ef9c9157e7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/Stalagmite.asset
@@ -598,7 +604,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertCavelingMoss.asset
     hash: 577B4CAA93910B1DB9206B02DF3BD4D3822626416A0054CBE74665A6A52E536C:c487f40c112c2a024f598bf54f9b2c0e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertDestructible.asset
-    hash: C503A4320CC71D84203DB42A66598ABB25347416FE19BE218763DD49F658E3AB:9e5b89bc20515002a7d51536054b88c9
+    hash: 5244B1AD9E15F85999622C84E94A9E501E00BD2B063440A0ED31EFA24A9C3D9B:af426b0c07c7c56f6d0b7ddd26d56665
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertHelm.asset
     hash: 3C51FCD545DBB7F9FBC29B86024EB3940CE97864622B5CCA46C186AFE8B9E463:29674277d4505d07f877332e11a04678
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertPantsArmor.asset
@@ -616,7 +622,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertRockSmall.asset
     hash: 5E4AF2E820E2825FF0589C5095F7A2906F59239FD5B886E9438BB8EA70145C74:91eace5c9818a0f42c63da348219354a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DesertTempleDestructible.asset
-    hash: 485D60088DF2A063C9746A75D9023F8CC2D9DA78139AD2ED7E909D2EF7DC7A50:48dcf262cdae2129dacfe457d57ebaec
+    hash: 4ECA9FFC3796858A3E7FFB59642EC4BCE7009A3EBDADF22C84E5DEB446E3A71D:18750e4b7c6e98a553408b66f83bf05f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/DoubleRing.asset
     hash: 063FB44708BF8AB8C370EEA0969F90022111DF4CE74EDA78A9DC12F422ADB73D:596e71a288537cc3edde8fb2b0018dcb
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/EmptyGrave.asset
@@ -626,7 +632,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/FrozenFlame.asset
     hash: A36068F1A1B1062973261E11E91C4CDC442D9BF13ED8C641CF2A7EDC8CC1F19C:bfedbc33d18175a8909c8e9dd8b84b03
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/GalaxiteOreBoulder.asset
-    hash: EFDE3C3A8496797B73A166B32779DBB9320D7FAD0895AC723897F2D3CABDFDDD:c0761c1769cf809da1fe23903b3d0082
+    hash: 9FDFFF4EDAE770BC5CB49BC56A348AF9AC8130A07D6A7969D0E8F6AA203E9765:509050b71c624e9451fdd7c89da7e0ae
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/GalaxiteSledge.asset
     hash: AC02140215A0E0A119F647A629619711E8F40E4A8301F05B728757288D5658AB:b011cbf4a1b08dbcf2f45dca886859df
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/GodsentBreastArmor.asset
@@ -636,17 +642,17 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/GodsentPantsArmor.asset
     hash: 947AD27F01A23AE5D45190430834754BE47500A25A01073C0FD3BA21153A5312:847e94a85921f23e4f31a95879e1fa80
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/GreenDesertDestructible.asset
-    hash: 63DB553310ED4C4D6E284C451247543D44601969167A9A64E53646945B9A2A8F:c338c7396a7f27450931caadeaf0d07d
+    hash: 6A65C35C494E2631AB9D6074AC5F00274C74790EB58BC1C80E73C5AFED071217:fd3c0a878130d816cdc874685b4fe23a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/HuntingSceneRock.asset
     hash: 8826E17ABEFCF040DF353E289FEEC43C204C7F381C89B84168BD665E2F1D3C9E:da5ea6bba0bb53005724075d08adc332
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/IntactGrave.asset
     hash: 3DB6377B0CC47E1E2BB6BAAEC28B3CC9EDDE6417F2638E4BA8829591174C893C:79e239f70df8bc9d0f9cab0f53b613bb
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/InventoryDesertBiomeChest.asset
-    hash: E8947FDB7AE83BAC4D1633C223BA99045AE80A18C80D83B5AC1DF782BE7F42A6:bb3ff360b7b03f5564f69efb0e49a706
+    hash: E90874C24DFF7FAD8572301CE5F8ED68D2B783EE39EB5767B3ACADF4C0D0DEAA:bde9ae2fbb8c4025d3ea4e5f29b0c619
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/LargeTempleRug.asset
     hash: 73E180D871423603C65C7230018D2EDEB28D351B6776EE5F0F8387FFEB1F80F6:249ccf339b44a5d6d53eb88e0eafc163
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/LockedGalaxiteChest.asset
-    hash: B35A4BBD901ED2ED83AAF83EC987142EE5D2A7EA8E1EEB9B3956388F519AB25D:ce2ab52d66854e9896ea6cdd975e5041
+    hash: 14E9A5AC6BD7B5ADCDF92C3DF53B1C773514FD4C8554A9122392D6DCCC4A5861:28ba88b6dba2a108c7d7dc0f4fc785c3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/MammothFossil.asset
     hash: 6FD45E3922C1B195623A0015DE655809AC1F380A217D8DFBBBF24EACC358D2B4:4ebbf87dfa8bf3b4117af2a85e6471ef
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/MeteorRock.asset
@@ -672,7 +678,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/SacredRing.asset
     hash: A3A4F574ED713B51250384FEC3FCDF59A30F748C8F29A53703F0E7E09AACF3E1:2a47fa93207ee0688ce3841347b08b67
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ScarabBossChest.asset
-    hash: DE75219260036AD3329F9765B1E28630982F5CC2E899DBAE1E9F67A1F0F2F88D:75ca2a797d7be0d88ce55c35b7fb23e1
+    hash: 06147EFF2600DFD480D45162FBEE766754F44F04AB914A27317ECC9F42DC830D:8e90f557f23139c2a4dcae8910945410
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ScarabBreastArmor.asset
     hash: 736EE95042DCD1649AF705D6401239233167F4E7C988509A0806543263737787:7c69e3d9c25bccca7d8f87a847feedec
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ScarabHelm.asset
@@ -721,14 +727,14 @@ MonoBehaviour:
     hash: FD43A668E3F6F9268D0673C11B6AAE519C3783B0A1CB89EE661587D4B5FCB705:2fcf9b5ddfe323834a93c4e7f0626009
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ThrowingDaggers.asset
     hash: 42AFD8A6C09FFD1E80FD69006A4EB30412EFF542D2202CE39A15D0EE0B3AB38F:5b66919b035b010c30f43b75590f2d3e
-  - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/Thumper.asset
-    hash: 9134D2775E620AED33ADE434DAE8332F08A583349A022804FED61FAFD676CFD4:62cb529c0a1dd8da15aa5237ce5382f3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/UnlockedKingChest.asset
-    hash: 8504854577E1256A6AA973D1CC3B94A0CB22FF30E51E319473506DCC0F964E44:0cf0a1aeb4870510be362411cc408d3f
+    hash: 5D44188C352A6DD0BFA3E70E35A403B880524CC9FC05A87DD1E83CF1FDB1DCCA:ecba901f98a71b7bfddb2f6382f69128
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/UnlockedPrinceChest.asset
-    hash: 6A536A9AEC2716327FC93E9E3CC3646646E5A49FC20E3927327FE64E7CBC082A:9e1084ba0b2cce89e6667d542f8d66a7
+    hash: D5FA467ED1634B76955BE36B5D07CE48C5D8451FF2E9BBFA78985BB201FEF990:f7fd6934dd92bc87e5191fef1140f6d2
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/UnlockedQueenChest.asset
-    hash: 26153FBEDBD21F0ED22E17AA2D8B19E6E66465662F5F428E9B1A0922B0F2D150:472068505a6642ade0757632afb9349a
+    hash: 46B28D81C7561ED4018246F72428B9E591C5B90BD178EB5B59A18795FABA3D51:5086dac35518c5e2fed222aadbfe20a6
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WallDesertTempleBlock.asset
+    hash: 9D0D0B292E4B5301862DCAF7C0447910B1620E4BD5CAD0F27D4F2066A3136AE9:c0ad950bbc18c37e37f179b886ba9f7f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WhiteWhistle.asset
     hash: 6D0FDD8A680874D003995A94F7D41BF672288E23D7D5023C13D94D607AAF0906:06f1e955978d001fdb2d89a748752731
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ZealotSword.asset
@@ -752,7 +758,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/CaveGuppyNecklace.asset
     hash: 6E303E704FFEDD8769C836437ACB81969DFB3B837F040B1F821D6109A39C4405:197b81e4f1e28895025df996d3918326
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/CopperOreBoulder.asset
-    hash: 14FF867AF9B81C00256C9D4F8007B1AA0CEACBD5A48BBE12AC08A4A1DE20FD9F:239d57318d7edbfb65d662165abcde16
+    hash: 80CE09719D39A8EBAD8BA5E7E07CC10D26EE0986412C64DECC2F27513C586EB5:08cb65c14b9577810057dd70c10311dd
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/CopperSledge.asset
     hash: AF114C71A616E610A6FEE2A3B76B57C4EB1AA4CD48C25E13694A9F4352999826:0b7d56f69e78abe81eea863b09e3e3c7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/CrescentRing.asset
@@ -770,13 +776,13 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/GiantMushroom2.asset
     hash: D6DDDB64AD331C54FE94F50CFECD256803BD1F6E5E8DC6714B95CFB1A6A3D861:bf048a2aec3a151557a3877a78fe8f42
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/GlurchChest.asset
-    hash: F1E57B9485DCD1D5C6D32CE6AA870E5E63004A82BE63365965D980CFF6DCFC6C:fa5f7c9e8608d7c31a953087381c0864
+    hash: E88FAB8EF7FFEEE225C95286E21CFBCA726F0EB712CFB99405C9B56472BB61CB:41a32dd2ac575aefaf1a65e2a7935cd1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/HeartBerryNecklace.asset
     hash: 34B170B5FD4A31539D2C466CF92BEDEF76A0AD19ABD4B876280667151AF2CE7D:8e7e4774ee11712a67ffd81d1cf1812e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/KingSlimeSummoningItem.asset
     hash: C37879A168F2431FCCEB304FD3950EA134F52FD3D4F403B11EC4F5D3560A074E:682eb14e09fff6a583dfcc23f103857e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/LockedCopperChest.asset
-    hash: 3C7129878F91070B2C9295631F169E0BB85E13569D1BC1E3C085A7E4945C7565:f40118391cdd527943ef2e1e42bdc3f0
+    hash: 58D84CEFE002B039650C539592A14FF039D772AED40440178482C2E7CDFFC823:335a0eedccf8a4a8d3a1701a5a17eaa3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/MeltingCrystalRing.asset
     hash: F470819CA004DEFAF904C1D027C2984B344CCB41B6C86CCD1FDF98640ABD91A4:549934c2a1d5f03d0bccfcb6261756a7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/MushroomHelm.asset
@@ -834,7 +840,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WoodCrossbow.asset
     hash: 1091D36CE18825C1665489B0AD058897DD00EFE38BC0F84CE2AA9E1CB12CC71C:f6c3874ad4f2883b47244a8c0da6bc2e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WoodenDestructible.asset
-    hash: BD3841D2CD43673FE20F031D50F59AAD153210075C28D5A57C66CC5C486D29A1:84be9e09833f92f6ba42799f4bf6cd61
+    hash: DC577AEBB2458B2A204D32EE89C1C86536BE9AE78C75F50D3D39FC8EC86175CD:96f80bb465d3d910bd3a0d7927feab42
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/AoA_AdvancedExtractionLog.asset
     hash: 683A2DD8000C1001C2BE8713C69313CF6B14E691EBA2AEE5530171D1C0F278DE:a28bf11d9df35ec771793193b6bee144
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/AoA_BlackMikoBreastArmor.asset
@@ -854,9 +860,9 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ExcavationBurnerRing.asset
     hash: 978E5C28C841438D1FD0093057C6AE9D5C62817409A17A0D3BB118675EAEDFBE:2eaab4a1d852b369fc81403aa42625ce
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ExcavationDestructibleReinforcedBox.asset
-    hash: E4960E89181C24657DABE3B40F1A6E7845EFD3ACA33B5D7FC4073296E5BDAFD0:8fcf91e9fa302cc29c2969d5c23ee244
+    hash: 3FF6496A9B38550EF4235B959BD2D1EB6090253A331CBF666A570BCB7587E3EC:0c9d0d3759c35aaf036c437b14df54f1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ExcavationDestructibleSteelBox.asset
-    hash: 4BDAC861BE92741C0D826AAD64013680FA37CAA8549D2D6B0978EC30191E0671:07e2a7cea3cd21b0b11e4bf856e4efe2
+    hash: 79E20CBBA2A870E2D199E8BE5D940631DFC49404A45C3BC18EBECE72285C4795:4144b12b7c9367ed1a133aff05224cf4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ExcavationPedestal.asset
     hash: 781C9FEF15944CA1155B9B998E992ECC07854148BB61C10349F81D4BFC577DAD:7d8441fa4679a8ea7caca2f6eb12cbbf
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ExcavationScrewNutRing.asset
@@ -864,13 +870,13 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/GearMonument.asset
     hash: 01CD4BC655C5B04412A7E571582D574D73F776599C74765A7675E5F89F784AC5:f011284b6c3588087c746a0c604fcbbb
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/InventorBreastArmor.asset
-    hash: 0068B4D25BA612A8C9B450161F782E69E3B0F5921CB95A6B95CB571ABA59C865:b9ec228718309754ac6abcc62838b498
+    hash: A350E27A5E86F46C9A341E9F7AAAA857E1DEEE71F1427C722635A7792E715AF6:143f22d00f8211d03b1f45a897c540b4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/InventorHelm.asset
     hash: 07D305CB6272A1C1583D9A30F386A472083AAEDDEDF3D93C7E045157926BF3E9:5a8f97e0ac307cc142ab63a645290437
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/InventorPantsArmor.asset
     hash: 105350DE6928DBAA75754FBEBACE23C472D58D82FDC59C87B3F64E7FDE133C89:05f08012d470bec24186eb9a9b98762e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/InventoryExcavationBiomeChest.asset
-    hash: F82A1423930FC3785BBD987061A5E2E9768192185C95B7F519112DFA5CA2AC7B:79a553a3989c20a8b173bd62977634cc
+    hash: 7B5624E9EE2526F4C2BEFDC646027C70870A65935FB791DB17DC4761AE37EF36:eb9508d15a79dcbb4b84d5c300f356d3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/JailorsRing.asset
     hash: 3411AF6E63E628F8CFA324DE4CE672622AA9A948AAECDF1D1EBB55F187DB4686:188bedcf7de5d96e45ba5ed40db1e835
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/LegendaryMortarPart1.asset
@@ -878,7 +884,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/LegendaryMortarPart2.asset
     hash: 8772FF3C5B553FD346A3668F246B922A7CF55BDEE14E2B73D09DE9894D655FF3:1d0d47852054af286ade2dbe0b61413c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/LockedReluciteChest.asset
-    hash: AEF50C3291156BED94147C46D41841F86AFEE06887300EF4CAB8A52C72C28C28:9795de0c6db8af4d0047410cdeaeb2fa
+    hash: 392961A64E607D1F9E28AC51ADD735FE0BF3BBF5AAA4986AF4F3BC077C29DA47:8392140bccfd5de7cd64a72a6c7b274a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/MetalBarrel.asset
     hash: 60CD06429E2030D47012555A44F4695B394A2FAB9D7643825B898C9F8E95A0CE:05a541b8f11a06396e78b482c40dc11d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/MetalBarricade.asset
@@ -892,11 +898,11 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/PlatePantsArmor.asset
     hash: 17D9DD13C146DC861E33FFC42B478B3767AE8772CCC316B2C037B0888DC69A9C:b55a819bbb613edbd02a9343d3389dcf
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/ReluciteOreBoulder.asset
-    hash: A407DF8F9F21FB0CFF99EBBF1B4D3918D15AABD12DA7889732585D3AB7017842:bfc26e00340ba03f12a0c5f8d65c21e7
+    hash: EEE7A6A23F903433DCD9FCF500D327F7DB077AC1EC79D20C37C9F6891ACF3231:9e13631aa78c2333b6f19dc8149c5c98
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/RemoteDetonatorOffHand.asset
     hash: 9569F4CE446510EF51CCF3106AF7AD05C9F9363F1FDAB10A9181A2BAB40A6A39:5cdb528d70dad8f6370cee20646ae9df
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/RobotBossChest.asset
-    hash: 7C3486FD1079259B0394FE6FD733CA2842F7FA4F37C04364E58B739DF916AAA4:d4753c12eacc1ffb7f6e047abb65b2a9
+    hash: 091EB785054A4404BC749A5A373159143A6DA87327F0D5D2C3347D8308692720:f4c624d3f143b8e86a6473dc5b16c5ea
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/SahabarMonument.asset
     hash: 7CB979DF230D55B636E7B7E36255644CC43A09101F2AEE17A30722D70ADF75C2:fc624fce211ff3d7dbf9a26431b76360
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallGauge.asset
@@ -930,13 +936,13 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/HiveBonePantsArmor.asset
     hash: 5FD3B3E7331F0B84F9AF0FDA0FB3F7919669424D049AED9CF7C4399EE16006CF:7d73d38258265cfc68b7be98df30f183
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/HiveDestructible.asset
-    hash: 6BCDC96F639B947AD2C04582E5F551957A80F4F214FE2649C4972F6E1A66926B:8dab3ca9b137d4ed27632ec2690ac8bd
+    hash: 20BC35A06FCBE82BF0BF11625BE49820A43B3C7DF03477F9A35C56065AA544EF:cca6285670b3b1e4533e7b8065e976a1
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/HivemotherChest.asset
-    hash: 23CF4F6109F8CA204662E20AC64447B172324BF97E0A89ACE0F7C2EE329A1C22:053df555a837e5a18f677aba359c7530
+    hash: 7E2CE1D70D5596AD451EED2F3045739F0EDCDB3EA8B0B3940B3C2BC11D20AAC0:ebcc99bf8a717bb4fc5626b0ac5d62b1
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/HiveSpikeTrap.asset
     hash: BB92E9741F1AE1EDC247AD910A7AFAF0D9E17776A29D7969385055087656A75D:dc3ef8b077028c40eced8f211430a108
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/InventoryLarvaHiveChest.asset
-    hash: 540ACA977E7325B89CE63905716CF46E38FDE509DDB79387D3F44111341F1365:ac27281bd398aece411a08f0c9962d42
+    hash: DC4EA3FC63988FEFFD9DC5EBEE0213BE171EAB91C40116BF3EE512996B855AB4:b588ac47b9a2ec2bef8c964f76d0a818
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/Lantern.asset
     hash: C00A95E8FB6F37429BD9E95DA7B90582BCFD408C867EE1ACD2B45EAA346DE651:3bb1e036c6c41d44df0e33009de49f55
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/LarvaBreastArmor.asset
@@ -986,7 +992,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/GrimPantsArmor.asset
     hash: FCD3753DF20542EB20D95D9E66777B829F897251036DC0960CD1A3DD5CF523DB:7d699dfbfabba15ac558015a17fe90c7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/InventoryLavaChest.asset
-    hash: 789677D24370295838C1AF25F38BC2CAB216C7CA9995CF0E08D851A2DEEE8555:4edaba45fae77a440dac55d5cf6c197c
+    hash: 02C7350D2E2AE18646A727FB51BBFFB8F3D1C8300CE1FAD1552FD54D443A0FC4:109c4dccc3f2d086872333582e261825
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LargeOreAndBlockPouch.asset
     hash: ECC8AE67565B4DA87E8FBD9E8DB521D50D7D74A009B407C75D1CA71AED7A5B30:865f3428b75b38402a5d9e11010ae675
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LavaAxe.asset
@@ -1008,11 +1014,11 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LavaShield.asset
     hash: DA4C1109025EE6F9B0EF40FC5D87A17A6646AE63D2DF0E253EBF4E94767C0E01:33165e79d98aa4d2ff6c6c2b36489c21
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LavaSlimeBossChest.asset
-    hash: DA5A7EF159028BBCEFEA9E2100A81436BCB0A9844F708E8B66EB3534C5D75EA0:3b1cecf15ded0eee8e9d565c1190c74b
+    hash: 1F9A773C428CAC25330E61ADDCD13C00C03CF76AC307C90E00EA021F6C5AA09A:278b255b6d7f77813377e949f4ad202d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LavaSpikeRing.asset
     hash: 2A59787C490F781D496B0FB996FC75D593E96D4A26CA4F2D6F5E24FB0D59BA01:e1fd4661949d9f26044aa2529ced7d5c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LavaWoodenDestructible.asset
-    hash: 8077FBFBD1BEBF944638A4596715D3F06EED142F32354394F9F785A1B673BDB2:71417d33646effb744a4c7fd0f15cd23
+    hash: D73A237BC575A8F423F54169BA6198204ECFB21C549D422BC73DCEEEE6715A77:7455e7f886e6a31003bd92b49bd4e23c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LegendaryMiningPickParchment.asset
     hash: 3F7370405192039E472A926F184B91D947D372ABFACB567A04A3AA44E2719845:ac5a6300f8e8c36a4bf57a39a6a5d0b9
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/LiquidMetal.asset
@@ -1079,6 +1085,8 @@ MonoBehaviour:
     hash: A899E5E8F268B9224219D1A825CDBCE3ABD8AEE4858CA2A4393D1FE50FB4784C:25070e9bb71f169419a57eaabbee82ff
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/Turtle.asset
     hash: 4C30EFB061D255BA612B64BDCB5D2C16E4A2638BE9232A5254594AD5D360773F:e74a500bd7c80d0b01415a40ca854c07
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/WallMeadowBlock.asset
+    hash: 8CCFEDED4AC8FC08BCF85AD9957C87A15A10BD5BBBAED4ECD7A9A1060A918AAC:ffa85d375a316292d39402391b2dbc22
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/Wool.asset
     hash: AED7C2A9589E12257E332E52F702724116B3C25B39947EA9BDB5E682F56CEA0A:54ea9af6545f6e7f67c302d05a80cecb
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/AoA_MaidBreastArmor.asset
@@ -1102,11 +1110,11 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/InfestedRing.asset
     hash: F3B9406AC35C89DA35E6C351C7C63CA79DA96F8ED1C3B79EA425E0BB904DB9FD:aa4961f101a6e47615c6b0bd55f507af
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/InventoryMoldDungeonChest.asset
-    hash: B3A758B13E26B705EB21110D4F43EB2A402B1944B92F74F3285E0684BE5CFD39:4ae1430da4dd3dfd8ef3e46b66f724e8
+    hash: A34935DC1414C62247FA94FD645D220093F37717F984F377FD3560E3180E07DF:76622b46c52151a948c7dd22bf500c85
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/IvyBreastArmor.asset
     hash: D30D49A6B74A53C798A8A23156460054E61B872114E2D14C8AC3C2AB2FA5C91B:d42e256268b2b459eccbf011cc7d51bc
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/IvyChest.asset
-    hash: C543B116839FE0351153E9535D42CDFCD350F9F6A23DB20A0AE3584BD8E3F774:76646a217425deb872f36d079ddc5e53
+    hash: 870F20A47E0BD59759D7D1004FF419379045858315CCB50ECC347052984C820C:50b12a7a8dc610afc6f574c6751cf5d0
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/IvyPantsArmor.asset
     hash: 6403DAFAB9F1F22DA285494EAB9E3995426045680B7924EC3D9DF97C6B87CC9A:b67d784c1635378d97997a3afe2f4db7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/IvyRing.asset
@@ -1118,7 +1126,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/MoldCicadaWithoutSickle.asset
     hash: 039D9785AAD38BD7764A09CB0C46AF652F2057E5FA9EF45DB397B1B1DC46CAAE:99cd80c2a7e664efb6c35d637299f3d4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/MoldDestructible.asset
-    hash: 030F539B6910F9E728417F8B99C532D4A7D9CEB44FA11CD84AFF6889B483D05D:cdb1057203c18d9e0c640a1b2fb1b79d
+    hash: 7BFC8DC0425C0641EB472B2B0EEDB39A53D06C47B06159AD47A3A829C4A78A26:629df9a808e85cad2f5d4b5bfd6abf7c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/MoldPillar.asset
     hash: 959EE8A08EC81BE720B12FA3AC19558F992A5A79F166489D4D03CEE9B85B8907:30caa1f37381ffe6bf177c801865b97f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/MoldRing.asset
@@ -1150,7 +1158,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/MossBreastArmor.asset
     hash: 2FED2AE3EA0656FC8473B13A2931A72DE10753F9FF964385EFD1AB7C55B5D04F:c9cb641152573fe9c6e0111302977a74
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/MossDestructible.asset
-    hash: 58C3476A164240317DD7A0CE35202257AF424849AC76DE7C2B532CD5BE104952:5446e89bffaee99c727c49f539087b04
+    hash: 9E6625377A02DC6FDF99E460736A54F41C15EDB8B6BC4810D14DD9FC58BA0C3D:71b9b7ba6e2837327bc66e63330ab872
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/MossGrowth.asset
     hash: F29D3CE6DE5559BBE67570B8F0361D0E6CA8283D12A0A865F793DF900FB88610:f04a498059dcf46be826d66056e74b16
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/MossHelm.asset
@@ -1163,6 +1171,8 @@ MonoBehaviour:
     hash: F13F298E2CE12B045626306831B97A0CD92E0767C324C91F2BB60D24BF93D89C:8113e3eacbf9ea797d4f67050d71d0d6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/PineTreeBig.asset
     hash: 9DA3C5A0F553EF6724A9AA06B8C69DF1C9D7109C3765DF38B9BDA0E06C449BED:bcefaf452f897b4e3c75fac00c96eac0
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/WallMossBlock.asset
+    hash: B78E4A21838183ADF43C3EBA3D59F6C0CD7DB7444AE3DF7087B2F4CB374CF271:c1ac17422ecdc01f80cbe89d0e56764d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/AbandonedCampMatress.asset
     hash: 75BE30E18765865733F2AF52AA14E32104CE846D8415E3613628FA3E3EE92A7F:8488a7be5aa4c6061f9ce28e664d2c99
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/AbandonedCampTent.asset
@@ -1190,7 +1200,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/BigJungleTree.asset
     hash: 2A841D7CD6EFDA41594A4B7979E12C02652FDEE86981E7E0CCA5C1743F2CD9DC:e0484994814749dd55c6e064064e031c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/BirdBossChest.asset
-    hash: 02D1D3C3ED711F7F945A1E3EA7521C017F24CDF487E9B146D59AC6758DE87F4A:dbf2d936cd09f7a8a4e2944557174831
+    hash: B473C3DCD63E0C98BF5E83E72A0F9C89E7218BEBD9699CE698DBDCBE776289AE:468f4f4ede1c0637298b387440a6ea14
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/Bush.asset
     hash: 81512B651AC33C14C1F468C12817748D04FFB67702E7664FC34D2B3F34A16ED0:6cbb7b8831f0e025465df09f45dfcc20
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/Campfire.asset
@@ -1208,7 +1218,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/DrillToolScarlet.asset
     hash: BC5ACC30C59CA993640E029482BD5D905AD06F94548F20108579A49E881E87F2:0b2d8ab8c264f71b06280c1cabae8a2f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/EasterTitanChest.asset
-    hash: 854D000498300BEE1438DF2F70947065742371C8323F4568C077D6E6349A45AA:7209c1eef8ae2c606a0606d33a298437
+    hash: FF4E5EE276A1DD51907D84C47FFF6A13EC3F28B273349BA789469FA4E6A232DF:f75a1d33abb5d787284afe307b014934
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/FarmerHelm.asset
     hash: DD20659E08E509A176CE1E1A6683212C153A678143CC89167265DCD87597394E:277df8376d37299b85edd27082492613
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/FruitBasket.asset
@@ -1221,8 +1231,6 @@ MonoBehaviour:
     hash: C8F6684223ACC0289571ED24ACCB79CE13F96FED9E2E89389421C9F741D5E929:6ea3021c350ad605c6e5c011f93d5eda
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LargeSeedAndCropsPouch.asset
     hash: 075F9143A5BEFE87365D3D2C42090C79E6D17841DCDA0FEE38FAFC14DA5F32E6:07606d184fbc07f6c4f579875514d505
-  - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LargeShinyGlimmeringObject.asset
-    hash: 9813A739C6D94551413B8DD1C4E9E71B9DA85A3BC52AD051BD1470244489EF8E:b0c61d8fe691213640b0f6ee0a8916b5
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LargeValuablePouch.asset
     hash: B45AE208F95C4F9D82B8422FD7831D35157EE1A9C15CFE84B1D75C5C6FCF1157:c976322462bb52abc1b7b3d24edb2346
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LegendarySwordBlade.asset
@@ -1230,7 +1238,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LegendarySwordGemstone.asset
     hash: 8EACED3FEAE161C33A8B15852756E1CDC0F4F38A5F805A9AB8CC338869C7E0EF:8374a66f09558293f38ff56394bb496f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/LockedScarletChest.asset
-    hash: A05DD36DB27B81178E21064E5C47F051A57384E602D71DB7D0E0F3D21D4B00DE:7977ec9bd853c388e6ae99a7444e7a31
+    hash: B8116E46C4400FD5F769D6F4E60AEB291D0F64F6D6CBB466C08073B2902639AD:1b509c5ef9bc669d5183031e9ef31733
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/MinionDetonator.asset
     hash: 2CFF4B358CB3B22EFD646B965AC18A10A494172679F742A761EE94E25416779F:c6d09250e1f3450a296fae7637010499
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/MoonbellNecklace.asset
@@ -1240,13 +1248,13 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/NatureCavelingMoss.asset
     hash: 6835DBEFFF32FDF2880B03960A5CFE50273552C21FCEA90890FC7B09C791B7BC:03080f5102dd311bb5660a17c895c870
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/NatureCicadaSummoningItem.asset
-    hash: 95B4FF832AB474FE19760607B7BEF71B2AA5084157EEA2395D25790536BA558D:acb0969c48fb2e8fb5fe688548e3310a
+    hash: E3E4D858957C20B1FDC029C0F152017A3E407A3C2A9D948FB90722E8414968B2:4489647d025a3d43845e8ce7a8130f17
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/NatureDestructible.asset
-    hash: 7D820A72573E16AFD99AA97C090697DDD6095C13E9C814C7A82BA8E0E130E0C9:245b985854cf710c6df9110f9bde7221
+    hash: 02A1C8B4D568816AEA8EE8EB6C18E66883ED5DFA8219A18C50080A2858CCAE1C:b3689c34928a06d96f7fd2250a33197d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/NatureScepter.asset
     hash: 9A0896B8D3E477404DD498A4EEE06A8585AE11E87146DFF216769C1CAA0B3238:b52983b26a8e8174c5533cf72831feaa
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/NatureWoodenDestructible.asset
-    hash: FF8D3E60AF81346915A12CC3627AF263277DB7EC8C3511277ACBF7D4CEF4078A:dd885936a57801a6debf8883444e264b
+    hash: 2FFC8A9AF8548D640C639FBCFB42F5DB82EF728F8D9DB383A551BDE65A8F9F00:c3b2c14281cbb7fc18a7c9ef86bba946
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/PetalRing.asset
     hash: F31B27E0E6100E001A5B4AD59940FAD33E2105CFBA5243F1C969129A74592260:487a28acc3823e72fa553aee3111401f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/PottedCherryTree.asset
@@ -1264,7 +1272,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/RemedaisyNecklace.asset
     hash: 202DCFC93A385E2314979D535658FB0D07EAD3D3198F2A988076E67AE949E996:760dced6e087793ce3820264e51f5a86
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/ScarletOreBoulder.asset
-    hash: CBAE89578AAE58510C49BB49FA945CB085F044EE4524BB1AFFC76458A66E7351:45fa53b7bb178afc5de6d15ba4e99d7b
+    hash: FDD14A30042F7896CB47F6E06C1FF9522D9A59A8B199AE73B6FAA22A7A317AE4:3384abbb77619004d3d8d8eb28b2dc4f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/ScarletSledge.asset
     hash: 132DDD1E1DDC7E3190F17705F04A95F7E6E82D197E2EAA293184B09DBEAC60B0:21ad9702a95fd2e5da2f0c820633c166
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/SkyRing.asset
@@ -1344,7 +1352,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/Geyser.asset
     hash: EA4F88F579E6E4E20D02E5593E40651A2678E8F530A04D9332F16C5D5BDDA14D:e6cb782294c5a899f13624b142511eac
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/GiantCicadaChest.asset
-    hash: D63C6DB2E82B593C87AB74DAB046C47AA71DE0AD88C9D4B052A51B8AD8A54C9F:b61e363b00c8e15d579c7103fe431bec
+    hash: E1EFF02CBBC8724C63288126616C0C4D9493F537539E81BBB444B2A2B9171C86:f24283582728cdcfd79f552fba97de79
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/GoldenBombScarabTrophy.asset
     hash: F51F22868B0944176FF213887A1A2C3A0FC0C4BE2B76246FA32D5DB8DFC55AF6:39de6f2b9d3ad814059234ac853f1b85
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/GrimyStoneBookshelf.asset
@@ -1364,7 +1372,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/OasisSucculentLarge.asset
     hash: 80C6B62F197C969A8CA53923EAF507BFAF9BE0C5A006A16367F4B37F86F0DE4F:ef06f6ba4e6adf1df18e6d94bb7879f6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/PassageChest.asset
-    hash: A84EF0170FDFB2EFB35636842B2A7BC6EE86BE0286A1D2D93A1E3A7EC244CC96:dd5ef7bd3eddad94d5a07a0c55768447
+    hash: 744544CC932655EF489F5653297946209FF84AB9E0F304ADDB12CDE446A75CF6:3c7888f21bd1fce520d70570bd00a2f7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/StoneLantern.asset
     hash: AAD8BE4A4C574C2834B16AF408EB11E1DCE76D89F3877B575E28211E0F206AAC:aa8fbe4abdb8681b469d853fbc3b9468
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/WaterReed.asset
@@ -1378,11 +1386,11 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/LegendaryScepter.asset
     hash: 59785AF9E280EE7A0E08DCAE9FD7F29DE3B9DC20F89E586D1CE11F2222028066:aee1674e2cd8b7f4eacbc7aa3a157db5
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/PandoriumOreBoulder.asset
-    hash: DEE3AFA755987A676C5B5545EA6D4EE4498C01B71E3048B8989902F53D0C2973:bb94588fbf9f71cbfdfddf70741e7dcb
+    hash: 29F6692DC53E4EBC799F20479CFBD28A44004EF382ECF1B82D49E36B6EB02B1E:d07416ea5a52a913d68d598f289ea497
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/PassageCraftingStatue.asset
     hash: 667A66C349D380D393C6F1827D1CF2CD6876A6C53B05E4686A795B45A0CBFBDC:372765fdcfa16c58db1bea590f83a287
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/PassageDestructible.asset
-    hash: DAF22E4ECA9FA799FA560A03CE1794A7C2E831BC968BB590B470EC432D974443:d9f3e0551598d2d0f4409a71503a8f96
+    hash: 7EFE8DBA1BF9D1EE29718DEFB942BDA30848878E80567F12BD33B25082128322:7452d26dd116b69d88d4937b6e34c588
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/SmallBarnacleGrass.asset
     hash: 029DA58FAC9F6E0ECB8AA0C72C479AE22A6D36040AA8A65557C01212F38E08F0:441d4553ba6c31319f21947ecf212783
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/SmallFeatherTree.asset
@@ -1405,8 +1413,6 @@ MonoBehaviour:
     hash: 83F1FB4E3C9805C34BD19DDDFE6319332A84CFAFCAD298954B2CC5A5D5791BB0:eb5ca9759fc6f70e80f1e9531cbd962e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/AoA_SeaVinyl.asset
     hash: 247B07CA361F6A8699760AA1F058E2CC1C47CA8DB1A4D0FAD4A91698E9ED9817:17e57e1de1d831a6388ca6bce3c9dd09
-  - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/BaitOctopusBoss.asset
-    hash: 80CC6A27C132E9B0A54CD8F8BD34B7DF6BD5C3B12995935CC09BC36177C5BD0A:d5eabf93d5383a0c7f1aed723d1e252f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/BikiniBreastArmorBlue.asset
     hash: C76A8FA79E726413486B8DA798B9B4BE4D5683D62B0722897E827FD35E5D17C9:0ff281379fd9a5f99dc3ca5ba20ef040
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/BikiniBreastArmorGreen.asset
@@ -1446,17 +1452,17 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/GoldenJellyfish.asset
     hash: 333BE059434227B74F8E29DCDCF13FCA917892F90C89F12E41F556A976B2A503:9247a295250b77f715ffe48c1f254a39
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/InventorySeaBiomeChest.asset
-    hash: F4C7C77F9945FE75EA2014E5B6611C29932FFA618F132A1BB89BBD6365750867:7007a5b85a9ae421092f3c4bc2c6defa
+    hash: 4D5341EAC90D09C05F4864825AFA5A877D08DFFDDD143F489770B048EF4C2458:7ffa95207902cafb8f13d3fa7561a632
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/JellyFish.asset
     hash: 484C5A45214B3E311F88263E8C6D065F16D8C7A63E287CA45F92AB877135A41E:253db2c18e1704828c4219191cac1b95
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/JellyfishDestructable.asset
-    hash: D6F91EC4E59E709A0CC454B791BCE852B6C0C7E9702A03BA0D208BD99B0171AD:9530e9403cbfadeac0e2569cac5a8caa
+    hash: 257604A8146E3A6FC5AFE6374B22E1C814A063A9B3151D90608E0E7EF142ECEE:9bfa41ee8efa8286d1991a2447b14ac6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/LandKelp.asset
     hash: 6709A93562E112123BC4942CDD1C50B67F8DE624C0054C597D945148C3A77660:ecebad05ce472c241edc99512897c85e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/LargeFishPouch.asset
     hash: D11AE01F059EC44069C1ABD7C1EBA8628A8C5BD2546D1C9A96C6E9E999D13EE2:b655389d6cab12fc92aa7f7b27cf114a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/LockedOctarineChest.asset
-    hash: 7993AF22FCB1C639877E4B6AF0002E720B7D9F1D7060B4F6E96901FEE1DD6CB0:775b76565a6cb4203e2adffab95c9330
+    hash: E5B239DE2CD9F5E0430DB9866F8846EE911B6C43C8E667CC5A6681A6A6D0719C:440fe268b80b9fa60bb06c654c2fb60d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/MoonstoneOffhand.asset
     hash: 8C765527D1CF1B6D5F2321E9A8A889C625E82E63FFE132DB84B900416947943B:65c5bc6b2e0492d42634d52abd37c239
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OceanHeartNecklace.asset
@@ -1464,7 +1470,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OceanKingFossil.asset
     hash: B4D93EBC3E5E8BBEB97F241D3C6B2B8B9F0E44634E9AD53BB40D49033BADCCF5:0b72c0f301d5421a865a8f366702bfd7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OctarineOreBoulder.asset
-    hash: D4F3FD990D658980FEE2D12A8F413FAC09F8ED86E8BF8D9028CE426CA0BBC324:fc9999f5285de63eb74480e6e5a5733c
+    hash: 0B6F0E21A5EEF3AA433389EC3B7E6221BDBF346B699E3B9D8E8E290B1A6945AE:5c2b12b87bc3aef5b2f2831ef224a091
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OctarineSledge.asset
     hash: 85FCE99F6550D1DC5D7DAA2CB45BE43D75B885DD8E8B18F340679FA2F1D4527F:c7263913d6262f700032ec89ec0f1ae0
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OctopusBreastArmor.asset
@@ -1476,7 +1482,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OmorothBeak.asset
     hash: 008C882292FFFFCA77F84EDE9AED1C5C935ADF25C8FA645E56ABF2B41A7E1C80:1eb9ed4639d3b00865f677934f0ddfc3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OmorothBossChest.asset
-    hash: 0036E7BEDE8BC8EB1371A8307A48F31A0E9E6AC31CBEA14AB90EFA235B8770AF:ae061787f6b6e4d0b29840e99ca022e7
+    hash: 4CAC96E335E2D0379FCAFFBFBDCC91D5409EBB5BDD26B33D0D156B5C7546151E:66069c2cf877d243a9bec9681ed55332
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OmorothNecklace.asset
     hash: 987B6FCB66C5134D0585A91E5FF583B924256D8A037BB0C22BC841350AF477A1:8e17819aaf382348cafffca57ed331d6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/OmorothRing.asset
@@ -1494,7 +1500,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/SeaScepter.asset
     hash: CFDA90511CD7459F3723E9C93B7A81BF6FDE56C71F3290544A58868078020564:09fe95d1cd8b4fe5ba4e3e1453d0f575
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/SeaWoodenDestructible.asset
-    hash: 4A0C6D77A49C819B73FE0EFBAF07C8B87DBBCE96063E670F6FB765973F0DEC54:f72fb23b6adeedf0c17dd195524c1432
+    hash: B89D00941B7495480FD6A42714F518A88FEE0683C5EDF8C7C17AC79AC580F5C8:021b2b2d57d70310d1091aa7e17d9933
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/SmokePearlNecklace.asset
     hash: 84E35380ADABB82F5A4A7589F1A2CB45277F4653E41EB6E8BA3DA8DE7CCE45AE:3d918a2614303c75d31d470d17d9d9a1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/SorcererBreastArmor.asset
@@ -1572,9 +1578,9 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/AFWhiteBoard.asset
     hash: 3F19C18A812F5795B6DAA53A30A54768ED5BB58258D0973129A8DB134636DA0E:5fdba081097eb437ee05c9ef6d65a698
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/AFWoodenDestructible.asset
-    hash: B0FAF8B49EF6E30490AE5F489A8275512635F321F4B81648B4539BC22C903D36:57e52e2117ee260824f84e3f3815edc8
+    hash: F6576EE5F019C00244A66A8C8BA0ED3C9C9B8401862FB989A0B1A1AFF421648F:1ae78d81dd35112cb68dbcd52785707c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/AncientDestructible.asset
-    hash: 506B00CC198B0A32EBC2E7D3135F2E013F74F6C5F78BEF1CE3C92BECF3F4F012:fd500914fe4784aca1d4e56bd942029a
+    hash: BA0D3A819A0205CC18DAF225DB4162783026C32A510814BAF44129A7236D7969:e3dcdee9c1b700294bf6f847929b112b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/AoA_JuggernautBreastArmor.asset
     hash: B3148BA70C00CB53C023E189DBD15B8E498A345204A198F35718CC93B690F2DC:d2c86ec7049dfbb6e8195d988c717e36
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/AoA_JuggernautHelm.asset
@@ -1630,7 +1636,7 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/FireballStaff.asset
     hash: 4AF5EFBE58F1E5E3148AC97179032DF0C38093D39D5B8F09438F165B46136D24:0c56516754b39bab9df99f90910aa86f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/GoldOreBoulder.asset
-    hash: 65ECB214B05681EF2B74AF84314BA9ECC27BE7B43D24BE60D21241A1706929EB:8cc86998d56bb9f2b2385161503d3e53
+    hash: 2420655034B5F32871B0DCDDA3E269794D4C7900F322778DFD5AA0E8E696FB89:4ecb15fb9c2aa93e8bccd70736493fa3
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/GolemBreastArmor.asset
     hash: A8AEBB63FC106EBEEA4E1227CF65D59DA86A0BB12E758A870601C5CE073FDC1D:2d82fede137b8414b270e5705e76bbf4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/GolemPantsArmor.asset
@@ -1642,15 +1648,15 @@ MonoBehaviour:
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/HourglassRing.asset
     hash: 414D1055E7A5B29EF50E65E8B555049B9025A51C6562897465C522F4B9EA2054:654175817389a160eca92cb39d816856
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/InventoryAncientChest.asset
-    hash: 1BCC98630C6B06CB91C743E6AFBDEA34951660A9B6ACD5044EB9AC271054385F:ec7bd506aedc86919f4471cbe83d16f5
+    hash: 45C77E8D52E23589BBB0E230BF7D1246B4D816F8CA64F46DA2BE1E1A2EC7EE1C:a7dfd8749023f1f88dbffd4505dc668f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/IronOreBoulder.asset
-    hash: AA8BAABA35F649B05FBA3B49510D3E57675DF541DAB1A4307955BA20141AF9E6:83a9599ca4574bd933f86e98bfa527c4
+    hash: 621BFE98B4CF264C3B727C3C03F3DC08FC804BD268B226C5699CF236389A6D26:dfd30ceeddd00926331f607e55817d04
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/IronSledge.asset
     hash: 18967FBEB60B705461FB9FBAFAB90188D9875339D6FB8FDC587E0F939AF92EAE:f994875a1ce77fffeb995f9071ca6e70
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/LockedIronChest.asset
-    hash: 9187C52A76E168C9A0E5B2EED867C4B44F4233ED028C128BE7143A87E39BEAFE:e26ac0745a6965151def91371e6daa6d
+    hash: FBA71C42CF38A958DDBF207A916687CC2B474A24292D7F6AF4E2B77DA3EB5BF9:358f98b22778fdda74c8e01a16533134
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/MalugazChest.asset
-    hash: D4B8397E682EE23045E21B0117D080E73917EC824A85BFA09574279E2BA67ED5:4426b8073021e7f8d96a59bc01f0d30f
+    hash: 209FC7C717852127669841E84F3B0DD3171AD2F9118CCA5C879BE4986ACF6FFC:059a87aaed1fa9a1005b8aefcac6c224
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/MinionDetonatorMinor.asset
     hash: 51206FC114F24A5BBC99B52102F08DFD8A48DA64AB2A89B5B688BC7C39AF44F8:5764cf5452485f6e100004c266c43db1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/PottedLushTree.asset
@@ -1804,7 +1810,7 @@ MonoBehaviour:
   - path: Assets/PointShop/PointIcon.png
     hash: 2C601BD0952A3D6BD5D09D2F78C3A552A3718B52082862096DB4B7F287EEB6D7:8da81439fc21325257c8ccf8ad3e58c8
   - path: Assets/PointShop/PointShopUI.prefab
-    hash: 44BB7970B0E7165B871514E4636FF9A953782F94B45B4727A13539CA0A3543E0:b34ac667f9046eab17bd73e68e2a60a7
+    hash: 44BB7970B0E7165B871514E4636FF9A953782F94B45B4727A13539CA0A3543E0:804b6443ed7710d6878d4896f9930f45
   - path: Assets/PointShop/ShopCoin.png
     hash: 0FE4C4F244035EBCD393B517FC32497099665A8C80AD2209D2FA0B4E78134E00:8e5652155a1e43527fb883c758eecd4c
   - path: Assets/PointShop/ShopCoin_Small.png

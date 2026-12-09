@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 2108018792, guid: e853a5af7d19630282ad0af7b5dabadc, type: 3}
-  m_Name: Material
+  m_Name: Building
   m_EditorClassIdentifier: 
   m_overload:
     m_address:
       m_low: 0
       m_high: 0
   m_address:
-    m_low: -1984871434332393774
-    m_high: -4165348024426331909
+    m_low: -7776338206808751092
+    m_high: 1257486547754393931
   m_dynamicCollections:
     m_list: []
   m_localizedTexts:
@@ -54,8 +54,8 @@ MonoBehaviour:
         m_address:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
-      title: "\u67E5\u770B\u6750\u6599"
-      description: "\u9009\u4E2D\u4E00\u4E2A\u6761\u76EE\u540E\u5C06\u9F20\u6807\u60AC\u6D6E\u5728\u8BE5\u6309\u94AE\u4E0A\u67E5\u770B\u8BE6\u7EC6\u6750\u6599\n\u4F7F\u7528\u6EDA\u8F6E\u6765\u5207\u6362\u6750\u6599\u9875\u7801"
+      title: "\u5305\u542B\u84DD\u56FE\u6761\u76EE"
+      description: "\u641C\u7D22\u4F1A\u5339\u914D\u84DD\u56FE\u6761\u76EE\u7684\u540D\u79F0"
     - m_language:
         m_address:
           m_low: -2957573344710624914
@@ -66,12 +66,8 @@ MonoBehaviour:
         m_address:
           m_low: 681352171529052915
           m_high: 2314507893210082619
-      title: View Materials
-      description: 'Select an blueprint save, then hover your mouse over this button
-        to view detailed materials.
-
-        Use scroll wheel to switch  material
-        page number.'
+      title: Contains Building Entries
+      description: The search will match the names of blueprint entries.
     - m_language:
         m_address:
           m_low: 6040640903323332866
@@ -138,14 +134,10 @@ MonoBehaviour:
       m_address:
         m_low: 0
         m_high: 0
-    title: View Materials
-    description: 'Select an blueprint save, then hover your mouse over this button
-      to view detailed materials.
-
-      Use scroll wheel to switch  material page
-      number.'
+    title: Contains Building Entries
+    description: The search will match the names of blueprint entries.
   m_shouldBeLocalized: 1
-  m_header: BuildingBlueprint_UI
+  m_header: BuildingBlueprint_Search
   references:
     version: 2
     RefIds: []

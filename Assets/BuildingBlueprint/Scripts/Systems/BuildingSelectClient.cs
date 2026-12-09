@@ -1,4 +1,4 @@
-using Assets.BuildingBlueprint.Scripts.Components;
+﻿using Assets.BuildingBlueprint.Scripts.Components;
 using Assets.BuildingBlueprint.Scripts.Core;
 using Assets.BuildingBlueprint.Scripts.Enums;
 using Assets.BuildingBlueprint.Scripts.UI;
@@ -93,7 +93,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             query = EntityManager.CreateEntityQuery(typeof(PlaceableCD));
             requests = new(Allocator.Persistent);
             actionArchetype = EntityManager.CreateArchetype(typeof(SelectOperateRPC), typeof(SendRpcCommandRequest));
-            paintLookup = SystemAPI.GetComponentLookup<PaintableObjectCD>();
+            paintLookup = SystemAPI.GetComponentLookup<PaintableObjectCD>(true);
             filterLookup = SystemAPI.GetComponentLookup<ObjectFilteringCD>(true);
             decorLookup = SystemAPI.GetComponentLookup<InventoryAutoTransferEnabledCD>(true);
             ghostLookup = SystemAPI.GetComponentLookup<GhostInstance>(true);
@@ -292,19 +292,13 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                 case SelectionOperator.ClickRemove:
                     {
                         var mouse = input.mouseOrJoystickWorldPoint.RoundToInt2();
-                        bool hover = false;
                         ClickOperator op = selectOp.ToClick();
                         SelectedTiles tileInfo = default;
                         bool hasTileInfo = false;
+                        bool entityHover = false;
 
                         if (entities)
-                        {
-                            // 鼠标没换格、世界里实体数量没变就复用上次扫描结果
-                            bool entityHover = RefreshEntityHover(mouse, entityFlags);
-                            hover |= entityHover;
-                            if (entityHover)
-                                ui.ClickOperate(true, hoverMerged, op);
-                        }
+                            entityHover = RefreshEntityHover(mouse, entityFlags);
 
                         if (tiles)
                         {
@@ -316,10 +310,17 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                 tileInfo.Tiles.Add(tile, targets.Contains((int)tile.tileType));
                                 hasTileInfo = true;
                             }
-                            if (hasTileInfo)
-                                ui.ClickOperate(true, tileInfo, false, op);
-                            hover |= hasTileInfo;
                         }
+
+                        // 先清空 hover，再只显示当前鼠标下的实体/瓦片；
+                        // 否则从实体移到瓦片或空地后，旧实体的 hover 会残留到下一次命中。
+                        ui.Marks.HideHover();
+                        if (entityHover)
+                            ui.ClickOperate(true, hoverMerged, op);
+                        if (hasTileInfo)
+                            ui.ClickOperate(true, tileInfo, false, op);
+
+                        bool hover = entityHover || hasTileInfo;
 
                         if (click && hover)
                         {
@@ -593,8 +594,13 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                 Direction = direction.direction.RoundToInt2(),
                 Include = true,
             };
-            if (capturePaint && paintLookup.TryGetComponent(entity, out var paint))
-                cd.Color = paint.color;
+            if (capturePaint)
+            {
+                if (paintLookup.TryGetComponent(entity, out var paint))
+                    cd.Color = paint.color;
+                else if (EntityManager.HasComponent<PaintableObjectCD>(entity))
+                    cd.Color = EntityManager.GetComponentData<PaintableObjectCD>(entity).color;
+            }
             if (ghostLookup.TryGetComponent(entity, out var ghost) && ghost.spawnTick.IsValid)
             {
                 cd.GhostID = ghost.ghostId;

@@ -10,34 +10,38 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e26f87d0ed301554fbef331ee17af09c, type: 3}
-  m_Name: LargeShinyGlimmeringObject
+  m_Name: WallMossBlock
   m_EditorClassIdentifier: 
   m_overload:
     m_address:
       m_low: 0
       m_high: 0
   m_address:
-    m_low: -620335991068950813
-    m_high: 4327839359835968680
+    m_low: 708399837474105441
+    m_high: -2624564037429816584
   m_dynamicCollections:
     m_list: []
   Zone:
     m_address:
-      m_low: -561601472827148385
-      m_high: -6054899218626861943
+      m_low: -8380005720136969384
+      m_high: 9094026835398752506
   Variation: 0
-  Amount: 1
+  Amount: 10
   Currency: 0
-  Price: 8
+  Price: 1
   OverrideCurrency: 0
   Category:
     m_address:
-      m_low: 5707265226827824767
-      m_high: 2554608179575431482
+      m_low: -867955728696121483
+      m_high: 8760480297087961866
   Level:
     m_address:
       m_low: 6693546149735025569
       m_high: 8604970799889500666
+  ExplorePrice: 0
+  ChestPrice: 0
+  EnemyPrice: 0
+  BossPrice: 0
   references:
     version: 2
     RefIds: []

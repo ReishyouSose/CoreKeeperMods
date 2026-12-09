@@ -27,8 +27,8 @@ MonoBehaviour:
       m_high: 5441582940380080441
   Variation: 0
   Amount: 1
-  Currency: 0
-  Price: 20
+  Currency: 2
+  Price: 2
   OverrideCurrency: 0
   Category:
     m_address:

@@ -44,36 +44,52 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public SpriteRenderer ImportTip;
         public TextInputField Desc;
         private BoxCollider descCollider;
-        public GameObject CutMark;
-        public GameObject CopyMark;
         public GameObject DetailMark;
-        public GameObject DeleteMark;
         public UIFolder FolderTemplate;
         public UIBuildingInfo InfoTemplate;
         public UIBuildingMiniMap Preview;
-        public PugText PathText;
+        public UIPath UIPath;
+        [SerializeField] private UICanEnableButton resetPreviewButton;
+        private readonly List<FileButtonState> fileButtons = new();
         #endregion
 
         #region ========== 数据 ==========
         public BuildingInfo Current { get; private set; }
+        // 材料按钮只在“恰好选中一个蓝图条目”时展示材料；
+        // 多选（或多个条目 + 文件夹）时只显示按钮提示，不显示某个条目的材料。
+        public bool IsSingleEntrySelection => HasSingleEntrySelection;
         public bool IsFavoritesView => isFavoritesView;
         private readonly Dictionary<string, List<BuildingInfo>> saves = new();
         // IMod.Init 里预读的蓝图，SaveHandler.Awake 直接接管，避免打开存档页时卡顿
         private static Dictionary<string, List<BuildingInfo>> preloadedSaves;
         private readonly List<UIFolder> folders = new();
         private readonly List<UIBuildingInfo> infos = new();
-        private BuildingInfo cut;
-        private BuildingInfo copied;
-        private string cutFolder;
-        private string copiedFolder;
+        private sealed class FileSelection
+        {
+            public readonly List<BuildingInfo> Infos = new();
+            public readonly List<string> Folders = new();
+            public bool IsEmpty => Infos.Count == 0 && Folders.Count == 0;
+            public void Clear()
+            {
+                Infos.Clear();
+                Folders.Clear();
+            }
+        }
+
+        private readonly FileSelection cutSelection = new();
+        private readonly FileSelection copySelection = new();
         private string searchKey = string.Empty;
         private bool isSearching;
-        private bool isDeleting;
         private bool isFavoritesView;
         private string currentFolder = string.Empty;
-        // 路径文本自身配置的最大宽度；实际渲染时临时设为 0，避免换行
-        private float pathMaxWidth;
         private string selectedFolder;
+        // 多选：Info 和文件夹各自维护一组，Current/selectedFolder 只表示“主选中项”
+        private readonly HashSet<BuildingInfo> selectedInfos = new();
+        private readonly HashSet<string> selectedFolders = new(StringComparer.OrdinalIgnoreCase);
+        private BuildingInfo selectionAnchorInfo;
+        private string selectionAnchorFolder;
+        private bool selectionAnchorIsFolder;
+        private readonly List<GameObject> selectionMarkClones = new();
         private UIFolder renamingFolder;
         private UIBuildingInfo renamingInfo;
         private UIBuildingProperty[] sortProperties;
@@ -113,7 +129,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             if (string.IsNullOrEmpty(path))
                 return string.Empty;
             int slash = path.LastIndexOf('/');
-            return slash > 0 ? path.Substring(0, slash) : string.Empty;
+            return slash > 0 ? path[..slash] : string.Empty;
         }
 
         private static bool IsValidFileName(string name)
@@ -135,7 +151,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             if (string.IsNullOrEmpty(folder))
                 return string.Empty;
             int slash = folder.LastIndexOf('/');
-            return slash > 0 ? folder.Substring(0, slash) : string.Empty;
+            return slash > 0 ? folder[..slash] : string.Empty;
         }
 
         private static string GetFolderName(string folder)
@@ -143,7 +159,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             if (string.IsNullOrEmpty(folder))
                 return string.Empty;
             int slash = folder.LastIndexOf('/');
-            return slash >= 0 ? folder.Substring(slash + 1) : folder;
+            return slash >= 0 ? folder[(slash + 1)..] : folder;
         }
 
         private byte[] Serialize<T>(T obj) => UTF8NoBom.GetBytes(JsonConvert.SerializeObject(obj, Formatting.Indented, jsonSettings));
@@ -208,9 +224,6 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         #region ========== Unity 生命周期 ==========
         public override void Awake()
         {
-            CutMark.SetActive(false);
-            if (CopyMark != null)
-                CopyMark.SetActive(false);
             // 描述面板常驻；没有选中条目时小地图也保留，只清掉图标并回到 0,0
             Detail.SetActive(true);
             if (Preview != null)
@@ -226,12 +239,6 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 DetailMark.SetActive(false);
             FolderTemplate.gameObject.SetActive(false);
             InfoTemplate.gameObject.SetActive(false);
-            // 路径只显示一行：长路径用省略号，不换行压到下面
-            if (PathText != null)
-            {
-                pathMaxWidth = PathText.maxWidth;
-                PathText.maxWidth = 0f;
-            }
 
             sortProperties = GetComponentsInChildren<UIBuildingProperty>(true);
             for (int i = 0; i < sortProperties.Length; i++)
@@ -243,26 +250,34 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 sortStates[sortProperties[i].Key] = state;
             }
 
+            // 文件按钮分散在目录行和条目行，统一从 SaveHandler 下收集；
+            // 具体启用条件由每个按钮上的 FileButtonState.AllowCondition 决定。
+            CacheFileButtons();
+
             LoadAllData();
 
             base.Awake();
             RenderSaves();
             UpdatePath();
+            RefreshFileButtons();
         }
 
-        private void OnDisable()
+        private void CacheFileButtons()
         {
-            // 面板关闭时退出收藏视图，重新打开回到普通列表
+            fileButtons.Clear();
+            fileButtons.AddRange(transform.GetComponentsInChildren<FileButtonState>(true));
+        }
+        protected override void OnDisable()
+        {
+            base.OnDisable();
             isFavoritesView = false;
+            RefreshFileButtons();
         }
 
         private void Update()
         {
-            if (CutMark != null)
-                CutMark.SetActive(cut != null || !string.IsNullOrEmpty(cutFolder));
-            if (CopyMark != null)
-                CopyMark.SetActive(copied != null || !string.IsNullOrEmpty(copiedFolder));
             PollScroll();
+            RefreshPreviewResetButton();
             // 文件夹重命名被取消（Esc/点到别处）时，Deactivate(false) 不会触发 onInputFieldDone，
             // 这里兜底退出编辑态并恢复显示，避免输入框的碰撞体一直开着。
             if (renamingFolder != null)
@@ -328,7 +343,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 if (!normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                var relative = normalized.Substring(prefix.Length);
+                var relative = normalized[prefix.Length..];
                 if (relative.Equals("Config.cfg", StringComparison.OrdinalIgnoreCase))
                     continue;
                 if (relative.Equals("BuildingSaves", StringComparison.OrdinalIgnoreCase)
@@ -352,7 +367,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                     continue;
                 }
 
-                var top = relative.Substring(0, slash);
+                var top = relative[..slash];
                 if (top.StartsWith(".", StringComparison.Ordinal))
                     continue;
 
@@ -463,12 +478,12 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 if (!normalized.StartsWith(newPrefix, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                var relative = normalized.Substring(newPrefix.Length);
+                var relative = normalized[newPrefix.Length..];
                 int slash = relative.IndexOf('/');
                 if (slash <= 0)
                     continue;
 
-                var top = relative.Substring(0, slash);
+                var top = relative[..slash];
                 // 每个顶层文件夹只处理一次；已经迁移过的在上面删过了
                 if (!known.Add(top))
                     continue;
@@ -549,11 +564,11 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 if (normalized.EndsWith("/" + FOLDER_KEYS_FILE, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                var relative = normalized.Substring(rootPrefix.Length);
+                var relative = normalized[rootPrefix.Length..];
                 if (IsHiddenRelativePath(relative))
                     continue;
                 int slash = relative.LastIndexOf('/');
-                var folder = slash >= 0 ? relative.Substring(0, slash) : string.Empty;
+                var folder = slash >= 0 ? relative[..slash] : string.Empty;
                 if (!result.TryGetValue(folder, out var list))
                     result[folder] = list = new List<BuildingInfo>();
 
@@ -599,9 +614,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         {
             var normalized = file.Replace('\\', '/');
             int slash = normalized.LastIndexOf('/');
-            var name = slash >= 0 ? normalized.Substring(slash + 1) : normalized;
+            var name = slash >= 0 ? normalized[(slash + 1)..] : normalized;
             if (name.EndsWith(SAVE_EXTENSION, StringComparison.OrdinalIgnoreCase))
-                name = name.Substring(0, name.Length - SAVE_EXTENSION.Length);
+                name = name[..^SAVE_EXTENSION.Length];
 
             return DateTime.TryParseExact(name, "yy-MM-dd HH_mm_ss",
                 CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
@@ -622,7 +637,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 int slash = normalized.LastIndexOf('/');
                 if (slash <= SAVE_HEADER.Length)
                     continue;
-                var folder = normalized.Substring(rootPrefix.Length, slash - rootPrefix.Length);
+                var folder = normalized[rootPrefix.Length..slash];
                 if (IsHiddenRelativePath(folder))
                     continue;
                 if (!string.IsNullOrEmpty(folder))
@@ -655,7 +670,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             if (folder.Length == 0)
                 return;
             int slash = folder.LastIndexOf('/');
-            EnsureFolder(slash > 0 ? folder.Substring(0, slash) : string.Empty);
+            EnsureFolder(slash > 0 ? folder[..slash] : string.Empty);
         }
 
         #endregion
@@ -671,6 +686,8 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         // 让当前详情/选中的文件夹进入重命名输入
         public void RenameCurrent()
         {
+            if (!HasSingleEntrySelection && !HasSingleFolderSelection)
+                return;
             CancelRename();
             if (Current == null)
             {
@@ -732,8 +749,15 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             SaveBuildingInfo(info);
             // 在根目录保存时默认落到 Default，保存后直接进入该层，方便看到新蓝图
             currentFolder = target;
+            ClearSelectedSets();
+            Current = null;
             selectedFolder = null;
-            RenderSaves();
+            CloseDetail();
+            selectedInfos.Add(info);
+            SetAnchorEntry(info);
+            RenderSaves(true);
+            // 新保存的条目作为选中项，并滚动到它在当前排序下的位置
+            SelectAndNavigateToFirstSelected();
         }
 
         public void NewFolder()
@@ -761,26 +785,35 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             RenderSaves();
         }
 
-        public void DeleteFolder(UIFolder go)
-        {
-            if (!isDeleting)
-                return;
-            RemoveFolder(go.Header);
-        }
-
-        // 左键直接删除当前选中的条目/文件夹，不受删除模式限制
+        // 左键删除当前多选中的所有条目/文件夹
         public void DeleteSelected()
         {
-            if (Current != null)
-            {
-                RemoveBuilding(Current);
+            if (!HasSelection)
                 return;
+
+            var folders = selectedFolders.ToList();
+            var infos = selectedInfos.ToList();
+            // 父文件夹被选中时，子文件夹/子条目会随父目录一起删除，避免重复处理
+            var topFolders = folders
+                .Where(f => !folders.Any(p =>
+                    !string.Equals(p, f, StringComparison.OrdinalIgnoreCase) && IsDescendantFolder(f, p)))
+                .ToList();
+
+            foreach (var folder in topFolders)
+                RemoveFolder(folder, false);
+            foreach (var info in infos)
+            {
+                if (topFolders.Any(f => info.Header == f || IsDescendantFolder(info.Header, f)))
+                    continue;
+                RemoveBuilding(info, false);
             }
-            if (selectedFolder != null)
-                RemoveFolder(selectedFolder);
+
+            ClearSelectedSets();
+            RenderSaves();
+            UpdatePath();
         }
 
-        private void RemoveFolder(string folder)
+        private void RemoveFolder(string folder, bool render = true)
         {
             if (string.IsNullOrEmpty(folder) || folder == DEFAULT)
                 return;
@@ -793,30 +826,22 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 saves.Remove(key);
             }
 
-            if (cut != null && (cut.Header == folder || cut.Header.StartsWith(prefix)))
-                cut = null;
-            if (!string.IsNullOrEmpty(cutFolder) && (cutFolder == folder || cutFolder.StartsWith(prefix)))
-                cutFolder = null;
-            if (!string.IsNullOrEmpty(copiedFolder) && (copiedFolder == folder || copiedFolder.StartsWith(prefix)))
-                copiedFolder = null;
+            PruneSelectionFolder(cutSelection, folder, prefix);
+            PruneSelectionFolder(copySelection, folder, prefix);
 
             API.ConfigFilesystem.DeleteDirectory(GetFolderPath(folder));
             if (currentFolder == folder || currentFolder.StartsWith(prefix))
                 currentFolder = GetParentPath(folder);
             if (selectedFolder != null && (selectedFolder == folder || selectedFolder.StartsWith(prefix)))
                 selectedFolder = null;
-            RenderSaves();
-            UpdatePath();
+            if (render)
+            {
+                RenderSaves();
+                UpdatePath();
+            }
         }
 
-        public void DeleteBuilding(UIBuildingInfo go)
-        {
-            if (!isDeleting)
-                return;
-            RemoveBuilding(go.Info);
-        }
-
-        private void RemoveBuilding(BuildingInfo info)
+        private void RemoveBuilding(BuildingInfo info, bool render = true)
         {
             if (info == null)
                 return;
@@ -827,70 +852,101 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             BuildingPlaceClient.Forget(info);
             DeleteBuildingFile(info);
 
-            // 如果删除的是 cut，清空 cut
-            if (cut == info)
-                cut = null;
-            RenderSaves();
+            // 删除的条目若还在剪贴板里，一并移除
+            cutSelection.Infos.Remove(info);
+            copySelection.Infos.Remove(info);
+            if (render)
+                RenderSaves();
         }
 
-        // 左键：只记录当前条目的引用，粘贴时再深拷贝一份
+        // 左键：只记录当前多选的引用，粘贴时再深拷贝
         public void Copy()
         {
-            if (Current != null)
-            {
-                cut = null;
-                cutFolder = null;
-                copiedFolder = null;
-                copied = Current;
+            if (!HasSelection)
                 return;
-            }
-            if (selectedFolder != null)
-            {
-                cut = null;
-                cutFolder = null;
-                copied = null;
-                copiedFolder = selectedFolder;
-            }
+            copySelection.Clear();
+            FillSelection(copySelection, false);
+            cutSelection.Clear();
+            RefreshFileButtons();
         }
 
         // 右键：把当前条目序列化到系统剪切板，便于分享/导入
         public void CopyToClipboard()
         {
-            if (Current == null)
+            if (Current == null || !HasSingleEntrySelection)
                 return;
             GUIUtility.systemCopyBuffer = JsonConvert.SerializeObject(Current, Formatting.Indented, jsonSettings);
         }
 
         public void Cut()
         {
-            if (Current != null)
-            {
-                if (cut == Current)
-                {
-                    cut = null;
-                    return;
-                }
-
-                cutFolder = null;
-                copied = null;
-                copiedFolder = null;
-                cut = Current;
+            // 收藏视图只是收藏项的聚合列表，不允许在这里剪切原文件
+            if (isFavoritesView || !HasSelection)
                 return;
-            }
+            cutSelection.Clear();
+            FillSelection(cutSelection, false);
+            copySelection.Clear();
+            RefreshFileButtons();
+        }
 
-            if (selectedFolder != null)
+        // 把当前多选整理成顶层的文件夹 + 不在这些文件夹里的条目，避免父目录和子项重复
+        private void FillSelection(FileSelection target, bool includeNested)
+        {
+            var folders = new List<string>();
+            if (includeNested)
             {
-                if (cutFolder == selectedFolder)
-                {
-                    cutFolder = null;
-                    return;
-                }
-
-                cut = null;
-                copied = null;
-                copiedFolder = null;
-                cutFolder = selectedFolder;
+                folders.AddRange(selectedFolders);
             }
+            else
+            {
+                foreach (var folder in selectedFolders)
+                {
+                    bool nested = selectedFolders.Any(parent =>
+                        !string.Equals(parent, folder, StringComparison.OrdinalIgnoreCase) &&
+                        IsDescendantFolder(folder, parent));
+                    if (!nested)
+                        folders.Add(folder);
+                }
+            }
+
+            foreach (var folder in folders)
+            {
+                if (!target.Folders.Contains(folder))
+                    target.Folders.Add(folder);
+            }
+
+            foreach (var info in selectedInfos)
+            {
+                if (!includeNested &&
+                    folders.Any(folder => info.Header == folder || IsDescendantFolder(info.Header, folder)))
+                    continue;
+                if (!target.Infos.Contains(info))
+                    target.Infos.Add(info);
+            }
+        }
+
+        private static void PruneSelectionFolder(FileSelection selection, string folder, string prefix)
+        {
+            selection.Infos.RemoveAll(info =>
+                info == null || info.Header == folder || info.Header?.StartsWith(prefix) == true);
+            selection.Folders.RemoveAll(f => f == folder || f.StartsWith(prefix));
+        }
+
+        private static string RenameFolderPath(string path, string oldPath, string newPath, string oldPrefix)
+        {
+            if (string.Equals(path, oldPath, StringComparison.OrdinalIgnoreCase))
+                return newPath;
+            if (path != null && path.StartsWith(oldPrefix, StringComparison.OrdinalIgnoreCase))
+                return newPath + path[oldPath.Length..];
+            return path;
+        }
+
+        private static void RenameSelectionFolder(FileSelection selection, string oldPath, string newPath, string oldPrefix)
+        {
+            for (int i = 0; i < selection.Folders.Count; i++)
+                selection.Folders[i] = RenameFolderPath(selection.Folders[i], oldPath, newPath, oldPrefix);
+            foreach (var info in selection.Infos)
+                info.Header = RenameFolderPath(info.Header, oldPath, newPath, oldPrefix);
         }
 
         private BuildingInfo CloneInfo(BuildingInfo info)
@@ -927,26 +983,39 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             RenderSaves();
         }
 
-        public void SwitchDelete()
+        public void RefreshSearch()
         {
-            isDeleting = !isDeleting;
-            DeleteMark.SetActive(isDeleting);
+            if (Searcher == null)
+                return;
+            if (!string.IsNullOrEmpty(searchKey))
+                RenderSaves();
         }
 
-        // 左键：收藏/取消收藏当前蓝图（文件夹无效）
+
+        // 兼容旧版 BlueprintUI.prefab 的 Delete 右键事件；重新导出资源包后该事件已移除，可删掉此空实现。
+        public void SwitchDeleteMode() { }
+
+        // 左键：批量收藏/取消收藏选中的蓝图（文件夹无效）
         public void ToggleFavorite()
         {
-            if (Current == null)
+            if (selectedInfos.Count == 0)
                 return;
 
-            Current.Favorite = !Current.Favorite;
-            SaveBuildingInfo(Current);
+            // 全部已收藏 -> 取消；否则全部收藏
+            bool favorite = !selectedInfos.All(info => info.Favorite);
+            foreach (var info in selectedInfos)
+            {
+                info.Favorite = favorite;
+                SaveBuildingInfo(info);
+            }
 
             for (int i = 0; i < infos.Count; i++)
             {
                 var widget = infos[i];
-                if (widget != null && widget.gameObject.activeSelf && ReferenceEquals(widget.Info, Current))
-                    widget.SetFavorite(Current.Favorite);
+                if (widget == null || !widget.gameObject.activeSelf || widget.Info == null)
+                    continue;
+                if (selectedInfos.Contains(widget.Info))
+                    widget.SetFavorite(favorite);
             }
 
             if (isFavoritesView)
@@ -959,8 +1028,11 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public void OpenFavorites()
         {
             if (isFavoritesView)
+            {
+                ExitFavoritesToRoot();
                 return;
-
+            }
+            ClearSelectedSets();
             isFavoritesView = true;
             selectedFolder = null;
             Current = null;
@@ -981,6 +1053,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 
         private void ExitFavoritesToRoot()
         {
+            ClearSelectedSets();
             isFavoritesView = false;
             currentFolder = string.Empty;
             selectedFolder = null;
@@ -1094,7 +1167,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 var affected = saves.Keys.Where(x => x == oldPath || x.StartsWith(oldPrefix)).ToList();
                 foreach (var key in affected)
                 {
-                    var suffix = key.Length == oldPath.Length ? string.Empty : key.Substring(oldPath.Length);
+                    var suffix = key.Length == oldPath.Length ? string.Empty : key[oldPath.Length..];
                     var target = newPath + suffix;
                     saves[target] = saves[key];
                     if (key != oldPath)
@@ -1110,9 +1183,20 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 sys.DeleteDirectory(GetFolderPath(oldPath));
 
                 if (currentFolder == oldPath || currentFolder.StartsWith(oldPrefix))
-                    currentFolder = newPath + currentFolder.Substring(oldPath.Length);
+                    currentFolder = newPath + currentFolder[oldPath.Length..];
                 if (selectedFolder != null && (selectedFolder == oldPath || selectedFolder.StartsWith(oldPrefix)))
-                    selectedFolder = newPath + selectedFolder.Substring(oldPath.Length);
+                    selectedFolder = newPath + selectedFolder[oldPath.Length..];
+                if (selectedFolders.Count > 0)
+                {
+                    var renamed = selectedFolders
+                        .Select(f => RenameFolderPath(f, oldPath, newPath, oldPrefix))
+                        .ToList();
+                    selectedFolders.Clear();
+                    foreach (var folder in renamed)
+                        selectedFolders.Add(folder);
+                }
+                RenameSelectionFolder(cutSelection, oldPath, newPath, oldPrefix);
+                RenameSelectionFolder(copySelection, oldPath, newPath, oldPrefix);
 
                 go.Header = newPath;
                 go.EndRename();
@@ -1129,61 +1213,89 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         #endregion
 
         #region ========== 剪切/粘贴 ==========
-        // 粘贴：统一粘贴到当前所在文件夹
+        // 粘贴：把剪切/复制的所有条目和文件夹粘贴到当前所在文件夹
         public void Paste()
         {
             if (isFavoritesView)
                 return;
+            if (cutSelection.IsEmpty && copySelection.IsEmpty)
+                return;
 
-            if (cut != null)
+            var pastedFolders = new List<string>();
+            var pastedInfos = new List<(string Header, string Name)>();
+            foreach (var folder in cutSelection.Folders.ToList())
             {
-                PasteCut();
-                return;
+                var newFolder = PasteFolderCore(folder, true);
+                if (newFolder != null)
+                    pastedFolders.Add(newFolder);
             }
-            if (!string.IsNullOrEmpty(cutFolder))
+            foreach (var info in cutSelection.Infos.ToList())
             {
-                PasteFolder(cutFolder, true);
-                return;
+                if (PasteCutCore(info, out var moved))
+                    pastedInfos.Add((moved.Header, moved.Name));
             }
-            if (copied != null)
+            foreach (var folder in copySelection.Folders.ToList())
             {
-                PasteCopied();
-                return;
+                var newFolder = PasteFolderCore(folder, false);
+                if (newFolder != null)
+                    pastedFolders.Add(newFolder);
             }
-            if (!string.IsNullOrEmpty(copiedFolder))
-                PasteFolder(copiedFolder, false);
+            foreach (var info in copySelection.Infos.ToList())
+            {
+                var created = PasteCopiedCore(info);
+                if (created != null)
+                    pastedInfos.Add((created.Header, created.Name));
+            }
+
+            bool changed = pastedFolders.Count > 0 || pastedInfos.Count > 0;
+            if (changed)
+            {
+                LoadAllData();
+                // 剪切内容成功粘贴后清空；复制内容保留，方便连续粘贴
+                cutSelection.Clear();
+                ApplyPastedSelection(pastedFolders, pastedInfos);
+            }
+            RefreshFileButtons();
         }
 
-        private void PasteCut()
+        private bool PasteCutCore(BuildingInfo info, out BuildingInfo moved)
         {
-            var targetFolder = currentFolder;
-            var oldFolder = cut.Header;
+            moved = info;
+            if (info == null)
+                return false;
 
+            var targetFolder = currentFolder;
+            var oldFolder = info.Header;
             if (oldFolder != targetFolder)
             {
                 if (saves.TryGetValue(oldFolder, out var oldList))
-                    oldList.Remove(cut);
-                DeleteBuildingFile(cut);
-                cut.Header = targetFolder;
-                saves[targetFolder].Add(cut);
+                    oldList.Remove(info);
+                DeleteBuildingFile(info);
+                info.Header = targetFolder;
+                if (!saves.TryGetValue(targetFolder, out var targetList))
+                {
+                    targetList = new List<BuildingInfo>();
+                    saves[targetFolder] = targetList;
+                    EnsureFolderMarker(targetFolder);
+                }
+                targetList.Add(info);
             }
 
-            SaveBuildingInfo(cut);
-            cut = null;
-            RenderSaves();
+            SaveBuildingInfo(info);
+            return true;
         }
 
         // 复制/剪切文件夹：只复制可见文件（备份不跟着复制），移动时复制完再删源目录
-        private void PasteFolder(string source, bool move)
+        private string PasteFolderCore(string source, bool move)
         {
             if (string.IsNullOrEmpty(source))
-                return;
+                return null;
 
             var parent = currentFolder;
             if (parent == source || parent.StartsWith(source + "/", StringComparison.Ordinal))
-                return;
+                return null;
             if (!saves.ContainsKey(source) && !API.ConfigFilesystem.DirectoryExists(GetFolderPath(source)))
-                return;
+                return null;
 
             var newPath = MakeUniqueFolderPath(parent, GetFolderName(source));
             try
@@ -1195,14 +1307,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             catch (Exception ex)
             {
                 Debug.LogError($"粘贴文件夹失败: {ex}");
-                return;
+                return null;
             }
-
-            if (move)
-                cutFolder = null;
-            LoadAllData();
-            RenderSaves();
-            UpdatePath();
+            return newPath;
         }
 
         private void CopyFolderFiles(string source, string destination)
@@ -1218,7 +1325,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 if (!normalized.StartsWith(sourcePrefix, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                var relative = normalized.Substring(sourcePrefix.Length);
+                var relative = normalized[sourcePrefix.Length..];
                 var target = destinationPath + "/" + relative;
                 var dir = GetDirectoryPart(target);
                 if (!string.IsNullOrEmpty(dir))
@@ -1240,21 +1347,31 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         }
 
         // 把内部复制的条目粘贴成当前文件夹里的一份新蓝图
-        private void PasteCopied()
+        private BuildingInfo PasteCopiedCore(BuildingInfo source)
         {
             var targetFolder = currentFolder;
             if (!saves.TryGetValue(targetFolder, out var list))
-                return;
+            {
+                list = new List<BuildingInfo>();
+                saves[targetFolder] = list;
+                EnsureFolderMarker(targetFolder);
+            }
 
-            var info = CloneInfo(copied);
+            var info = CloneInfo(source);
             if (info == null)
-                return;
+                return null;
 
-            var baseName = DateTime.Now.ToString("yy-MM-dd HH_mm_ss");
+            // 复制保留原名字；重名时按文件系统习惯追加 (1)、(2)…
+            var baseName = string.IsNullOrEmpty(source?.Name)
+                ? DateTime.Now.ToString("yy-MM-dd HH_mm_ss")
+                : source.Name;
             var name = baseName;
             int i = 0;
-            while (list.Any(x => x.Name == name))
+            while (list.Any(x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase)) ||
+                   API.ConfigFilesystem.FileExists(GetFilePath(targetFolder, name)))
+            {
                 name = $"{baseName}({++i})";
+            }
 
             info.Name = name;
             info.Header = targetFolder;
@@ -1262,69 +1379,239 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 
             list.Add(info);
             SaveBuildingInfo(info);
-            RenderSaves();
+            return info;
         }
 
         public void ClearCut()
         {
-            cut = null;
-            copied = null;
-            cutFolder = null;
-            copiedFolder = null;
+            cutSelection.Clear();
+            copySelection.Clear();
+            RefreshFileButtons();
         }
         #endregion
 
         #region ========== UI 交互 ==========
-        public void SelectEntry(UIBuildingInfo go)
+        // 多选只认物理 Ctrl / Shift，避免 PICK_UP_10 / PICK_UP_HALF 被换绑后误触
+        internal static (bool Ctrl, bool Shift) GetSelectionModifiers()
         {
-            if (go == null || go.Info == null)
+            bool ctrl = Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            return (ctrl, shift);
+        }
+
+        private bool HasSelection => selectedInfos.Count > 0 || selectedFolders.Count > 0;
+        private int SelectionCount => selectedInfos.Count + selectedFolders.Count;
+        private bool HasSingleEntrySelection => selectedInfos.Count == 1 && selectedFolders.Count == 0;
+        private bool HasSingleFolderSelection => selectedFolders.Count == 1 && selectedInfos.Count == 0;
+
+        private void ClearSelectedSets(bool clearAnchor = true)
+        {
+            selectedInfos.Clear();
+            selectedFolders.Clear();
+            if (!clearAnchor)
                 return;
-            if (isDeleting)
-            {
-                DeleteBuilding(go);
-                return;
-            }
+            selectionAnchorInfo = null;
+            selectionAnchorFolder = null;
+            selectionAnchorIsFolder = false;
+        }
+
+        private void ClearSelection()
+        {
+            ClearSelectedSets();
+            Current = null;
             selectedFolder = null;
-            Current = go.Info;
+        }
+
+        private void SetAnchorEntry(BuildingInfo info)
+        {
+            selectionAnchorIsFolder = false;
+            selectionAnchorInfo = info;
+            selectionAnchorFolder = null;
+        }
+
+        private void SetAnchorFolder(string folder)
+        {
+            selectionAnchorIsFolder = true;
+            selectionAnchorInfo = null;
+            selectionAnchorFolder = folder;
+        }
+
+        private int FindAnchorRowIndex()
+        {
+            if (selectionAnchorIsFolder)
+                return rows.FindIndex(r => r.Folder &&
+                    string.Equals(r.FolderName, selectionAnchorFolder, StringComparison.OrdinalIgnoreCase));
+            if (selectionAnchorInfo != null)
+                return rows.FindIndex(r => !r.Folder && ReferenceEquals(r.Info, selectionAnchorInfo));
+            return -1;
+        }
+
+        private void SelectRangeTo(int index, bool additive)
+        {
+            if (index < 0)
+                return;
+            int anchor = FindAnchorRowIndex();
+            if (anchor < 0)
+                anchor = index;
+            if (!additive)
+                ClearSelectedSets(false);
+            int start = Math.Min(anchor, index);
+            int end = Math.Max(anchor, index);
+            for (int i = start; i <= end; i++)
+            {
+                var row = rows[i];
+                if (row.Folder)
+                    selectedFolders.Add(row.FolderName);
+                else if (row.Info != null)
+                    selectedInfos.Add(row.Info);
+            }
+        }
+
+        private bool ToggleEntrySelection(BuildingInfo info)
+        {
+            if (selectedInfos.Remove(info))
+                return false;
+            selectedInfos.Add(info);
+            return true;
+        }
+
+        private bool ToggleFolderSelection(string folder)
+        {
+            if (selectedFolders.Remove(folder))
+                return false;
+            selectedFolders.Add(folder);
+            return true;
+        }
+
+        private void SetPrimaryEntry(BuildingInfo info)
+        {
+            Current = info;
+            selectedFolder = null;
             Detail.SetActive(true);
             if (descCollider != null)
                 descCollider.enabled = true;
             if (Preview != null)
                 Preview.gameObject.SetActive(true);
-            Desc.SetInputText(Current.Description ?? string.Empty);
-            Preview?.Refresh(Current);
-            RefreshSelection();
+            Desc.SetInputText(info?.Description ?? string.Empty);
+            Preview?.Refresh(info);
         }
 
-        public void SelectFolder(UIFolder go)
+        private void SetPrimaryFolder(string folder)
+        {
+            Current = null;
+            selectedFolder = folder;
+            CloseDetail();
+            selectedFolder = folder;
+        }
+
+        private void PromotePrimary()
+        {
+            if (selectedInfos.Count > 0)
+            {
+                SetPrimaryEntry(selectedInfos.First());
+                return;
+            }
+            if (selectedFolders.Count > 0)
+            {
+                SetPrimaryFolder(selectedFolders.First());
+                return;
+            }
+            ClearSelection();
+            CloseDetail();
+        }
+
+        public void SelectEntry(UIBuildingInfo go) => SelectEntry(go, false, false);
+
+        public void SelectEntry(UIBuildingInfo go, bool mod1, bool mod2)
+        {
+            if (go == null || go.Info == null)
+                return;
+
+            if (mod1 || mod2)
+            {
+                if (mod2)
+                {
+                    int index = rows.FindIndex(r => !r.Folder && ReferenceEquals(r.Info, go.Info));
+                    SelectRangeTo(index, mod1);
+                }
+                else
+                {
+                    ToggleEntrySelection(go.Info);
+                    SetAnchorEntry(go.Info);
+                }
+
+                if (selectedInfos.Contains(go.Info))
+                    SetPrimaryEntry(go.Info);
+                else if (ReferenceEquals(Current, go.Info))
+                    PromotePrimary();
+                RefreshSelection();
+                RefreshFileButtons();
+                return;
+            }
+
+            ClearSelectedSets();
+            selectedInfos.Add(go.Info);
+            SetAnchorEntry(go.Info);
+            SetPrimaryEntry(go.Info);
+            RefreshSelection();
+            RefreshFileButtons();
+        }
+
+        public void SelectFolder(UIFolder go) => SelectFolder(go, false, false);
+
+        public void SelectFolder(UIFolder go, bool mod1, bool mod2)
         {
             if (go == null)
                 return;
-            if (isDeleting)
+
+            if (mod1 || mod2)
             {
-                DeleteFolder(go);
+                if (mod2)
+                {
+                    int index = rows.FindIndex(r => r.Folder &&
+                        string.Equals(r.FolderName, go.Header, StringComparison.OrdinalIgnoreCase));
+                    SelectRangeTo(index, mod1);
+                }
+                else
+                {
+                    ToggleFolderSelection(go.Header);
+                    SetAnchorFolder(go.Header);
+                }
+
+                if (selectedFolders.Contains(go.Header))
+                    SetPrimaryFolder(go.Header);
+                else if (selectedFolder == go.Header)
+                    PromotePrimary();
+                RefreshSelection();
+                RefreshFileButtons();
                 return;
             }
-            if (selectedFolder == go.Header)
+
+            // 已经单选这个文件夹时，再点一次进入
+            if (HasSingleFolderSelection &&
+                string.Equals(selectedFolder, go.Header, StringComparison.OrdinalIgnoreCase))
             {
                 EnterFolder(go.Header);
                 return;
             }
 
-            selectedFolder = go.Header;
-            Current = null;
-            CloseDetail();
+            ClearSelectedSets();
+            selectedFolders.Add(go.Header);
+            SetAnchorFolder(go.Header);
+            SetPrimaryFolder(go.Header);
             RefreshSelection();
+            RefreshFileButtons();
         }
 
         public void EnterFolder(string folder)
         {
+            ClearSelectedSets();
             isFavoritesView = false;
             currentFolder = folder ?? string.Empty;
             selectedFolder = null;
             Current = null;
             CloseDetail();
-            Scroll?.ResetScroll();
+            Scroll.ResetScroll();
             RenderSaves();
             UpdatePath();
         }
@@ -1344,7 +1631,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         // 关闭按钮：关闭蓝图存档页面，回到选择/信息面板
         public void ClosePanel()
         {
-            BlueprintUI.Ins?.ShowInfoContainer();
+            BlueprintUI.Ins.ShowInfoContainer();
         }
 
         private void RefreshSelection()
@@ -1373,30 +1660,36 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 
         private void UpdatePath()
         {
-            if (PathText == null)
-                return;
             if (isFavoritesView)
             {
                 var favorites = LocalizationManager.GetTranslation("BuildingBlueprint/Favorites");
                 if (string.IsNullOrEmpty(favorites))
                     favorites = "Favorites";
-                PathText.Render(FitSavePath(new[] { favorites }), false, true);
+                Searcher?.SetSearchScope(favorites);
+                UIPath?.SetPath(
+                    FitSavePath(new[] { favorites }),
+                    SAVE_ROOT_NAME + PATH_SEPARATOR + favorites);
                 return;
             }
             var folders = string.IsNullOrEmpty(currentFolder)
                 ? System.Array.Empty<string>()
                 : currentFolder.Split('/');
-            PathText.Render(FitSavePath(folders), false, true);
+            // 搜索 hint 显示当前所在目录名；根目录显示 BuildingSaves
+            Searcher?.SetSearchScope(folders.Length == 0 ? SAVE_ROOT_NAME : folders[folders.Length - 1]);
+            var full = folders.Length == 0
+                ? SAVE_ROOT_NAME
+                : SAVE_ROOT_NAME + PATH_SEPARATOR + string.Join(PATH_SEPARATOR, folders);
+            UIPath?.SetPath(FitSavePath(folders), full);
         }
 
-        // 存档路径固定从 BuildingSaves 开始；只有实际宽度超过 PathText 自身 maxWidth 才省略
+        // 存档路径固定从 BuildingSaves 开始；只有实际宽度超过路径文本自身 maxWidth 才省略
         private string FitSavePath(string[] folders)
         {
             string full = folders.Length == 0
                 ? SAVE_ROOT_NAME
                 : SAVE_ROOT_NAME + PATH_SEPARATOR + string.Join(PATH_SEPARATOR, folders);
 
-            if (pathMaxWidth <= 0f || FitsPath(full))
+            if (FitsPath(full))
                 return full;
 
             // 先保留根目录和尾部文件夹，中间用 ... 省略
@@ -1423,7 +1716,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             // 单个文件夹名也太长：按实际渲染宽度从尾部保留字符
             for (int len = full.Length - 1; len > 0; len--)
             {
-                var candidate = "..." + full.Substring(full.Length - len);
+                var candidate = "..." + full[^len..];
                 if (FitsPath(candidate))
                     return candidate;
             }
@@ -1432,8 +1725,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 
         private bool FitsPath(string path)
         {
-            PathText.Render(path, false, true);
-            return PathText.dimensions.width <= pathMaxWidth;
+            return UIPath == null || UIPath.Fits(path);
         }
         #endregion
 
@@ -1473,9 +1765,13 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         #region ========== 渲染 ==========
         public void RenderSaves(bool keepDetail = false)
         {
-            // 关闭详情，但保持 cut 状态
+            // 关闭详情和选择，但保持剪贴板状态
             if (!keepDetail)
+            {
+                ClearSelectedSets();
+                selectedFolder = null;
                 CloseDetail();
+            }
             RebuildRows();
             rowsDirty = true;
             boundScroll = float.NaN;
@@ -1487,6 +1783,231 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             BindRows(scroll, true);
             rowsDirty = false;
             UpdatePath();
+            RefreshFileButtons();
+        }
+
+        // 剪切/复制缓冲区里是否有内容
+        private bool HasClipboard => !cutSelection.IsEmpty || !copySelection.IsEmpty;
+
+        private void RefreshFileButtons()
+        {
+            var condition = CaptureFileButtonCondition();
+            for (int i = 0; i < fileButtons.Count; i++)
+                fileButtons[i].Refresh(condition);
+        }
+
+        private FileButtonCondition CaptureFileButtonCondition()
+        {
+            var condition = FileButtonCondition.None;
+
+            if (isFavoritesView || !string.IsNullOrEmpty(currentFolder))
+                condition |= FileButtonCondition.CanGoBack;
+            if (selectedInfos.Count > 0)
+                condition |= FileButtonCondition.HasSelectedBlueprint;
+            if (selectedInfos.Count > 0 || selectedFolders.Count > 0)
+                condition |= FileButtonCondition.HasSelection;
+            if (SelectionCount == 1)
+                condition |= FileButtonCondition.SingleSelection;
+            if (HasSingleEntrySelection)
+                condition |= FileButtonCondition.SingleEntry;
+            if (HasClipboard)
+                condition |= FileButtonCondition.HasClipboard;
+            if (!isFavoritesView)
+                condition |= FileButtonCondition.NotFavoritesView;
+            if (!isSearching)
+                condition |= FileButtonCondition.NotSearching;
+
+            return condition;
+        }
+
+        private static void SetFileButtonEnabled(UICanEnableButton button, bool enable)
+        {
+            if (button != null && button.Enable != enable)
+                button.SetState(enable);
+        }
+
+        // 预览没有拖动过时，复位按钮不可用
+        private void RefreshPreviewResetButton()
+        {
+            if (resetPreviewButton == null || Preview == null)
+                return;
+            SetFileButtonEnabled(resetPreviewButton, Current != null && Preview.IsPanned);
+        }
+
+        // 滚动区空白处本身也有一块 BoxCollider（挂在 SaveHandler 根节点上），
+        // UIMouse 点击空白时会选中 SaveHandler 自己，而不是“没有 UI 元素”。
+        // 因此直接在这里处理空白点击，比在 Update 里轮询 Input 更可靠。
+        public override void OnLeftClicked(bool mod1, bool mod2)
+        {
+            base.OnLeftClicked(mod1, mod2);
+            if (IsMultiSelectModifierDown())
+                return;
+            // 点到的不是列表空白（比如条目、文件夹、滚动条、右侧详情）就不处理
+            if (!IsMouseInsideScrollWindow() || IsPointerOverSelectableRow())
+                return;
+            if (!HasSelection)
+                return;
+
+            ClearSelection();
+            CloseDetail();
+            RefreshSelection();
+            RefreshFileButtons();
+        }
+
+        // 和 UIScrollWindow 的滚轮判定保持一致：鼠标点在滚动窗口矩形内
+        private bool IsMouseInsideScrollWindow()
+        {
+            if (Scroll == null || Manager.ui == null || Manager.ui.mouse == null ||
+                Manager.ui.mouse.pointer == null)
+                return false;
+
+            Vector3 position = Manager.ui.mouse.pointer.transform.position;
+            Vector2 size = new Vector2(Scroll.windowWidth, Scroll.windowHeight);
+            Vector2 half = size / 2f;
+            Vector3 center = Scroll.transform.position;
+            Rect rect = new Rect(
+                new Vector2(center.x, center.y) + Scroll.windowLocalCenter - half,
+                size);
+            return rect.Contains(position);
+        }
+
+        private static bool IsMultiSelectModifierDown()
+        {
+            var (ctrl, shift) = GetSelectionModifiers();
+            return ctrl || shift;
+        }
+
+        private bool IsPointerOverSelectableRow()
+        {
+            if (Manager.ui == null || Manager.ui.mouse == null || Manager.ui.mouse.pointer == null)
+                return false;
+
+            Vector3 position = Manager.ui.mouse.pointer.transform.position;
+            for (int i = 0; i < infos.Count; i++)
+            {
+                var widget = infos[i];
+                if (widget == null || !widget.gameObject.activeSelf)
+                    continue;
+                var collider = widget.GetComponent<BoxCollider>();
+                if (collider != null && collider.bounds.Contains(position))
+                    return true;
+            }
+            for (int i = 0; i < folders.Count; i++)
+            {
+                var widget = folders[i];
+                if (widget == null || !widget.gameObject.activeSelf)
+                    continue;
+                var collider = widget.GetComponent<BoxCollider>();
+                if (collider != null && collider.bounds.Contains(position))
+                    return true;
+            }
+            return false;
+        }
+
+        private int FindFirstSelectedRowIndex()
+        {
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var row = rows[i];
+                if (row.Folder)
+                {
+                    if (selectedFolders.Contains(row.FolderName))
+                        return i;
+                }
+                else if (row.Info != null && selectedInfos.Contains(row.Info))
+                {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        // 按当前排序找到第一个已选项，设为详情主项并滚动到它
+        private void SelectAndNavigateToFirstSelected()
+        {
+            int index = FindFirstSelectedRowIndex();
+            if (index < 0)
+                return;
+
+            var row = rows[index];
+            if (row.Folder)
+                SetPrimaryFolder(row.FolderName);
+            else if (row.Info != null)
+                SetPrimaryEntry(row.Info);
+
+            RefreshSelection();
+            RefreshFileButtons();
+            ScrollToRow(index);
+        }
+
+        private void ScrollToRow(int rowIndex)
+        {
+            if (Scroll == null || Scroll.scrollingContent == null)
+                return;
+            if (rowIndex < 0 || rowIndex >= rows.Count)
+                return;
+
+            CacheRowHeights();
+            float gap = Layout != null ? 0.0625f * Layout.gapBetweenItems : 0f;
+            float padStart = Layout != null ? 0.0625f * Layout.paddingStart : 0f;
+            float padEnd = Layout != null ? 0.0625f * Layout.paddingEnd : 0f;
+
+            float top = padStart;
+            for (int i = 0; i < rowIndex; i++)
+                top += RowHeight(rows[i]) + gap;
+
+            float total = padStart + padEnd - gap;
+            for (int i = 0; i < rows.Count; i++)
+                total += RowHeight(rows[i]) + gap;
+            float maxScroll = Math.Max(0f, total - Math.Max(0.001f, Scroll.windowHeight));
+            float scroll = Math.Min(top, maxScroll);
+
+            var local = Scroll.scrollingContent.localPosition;
+            local.y = scroll;
+            Scroll.scrollingContent.localPosition = local;
+            boundScroll = scroll;
+            BindRows(scroll, true);
+        }
+
+        // 粘贴完成后，用“文件夹路径 + 条目 Header/Name”在新数据里找回对象并选中
+        private void ApplyPastedSelection(
+            List<string> folders,
+            List<(string Header, string Name)> infos)
+        {
+            ClearSelectedSets();
+            Current = null;
+            selectedFolder = null;
+            CloseDetail();
+
+            foreach (var folder in folders)
+            {
+                if (saves.ContainsKey(folder))
+                    selectedFolders.Add(folder);
+            }
+            foreach (var (header, name) in infos)
+            {
+                if (!saves.TryGetValue(header, out var list))
+                    continue;
+                var info = list.FirstOrDefault(x => x.Name == name);
+                if (info != null)
+                    selectedInfos.Add(info);
+            }
+
+            RenderSaves(true);
+            if (SelectionCount > 1)
+            {
+                // 多选粘贴后不设置详情主项，只保留多选并滚动到第一个已选项
+                Current = null;
+                selectedFolder = null;
+                CloseDetail();
+                RefreshSelection();
+                RefreshFileButtons();
+                int first = FindFirstSelectedRowIndex();
+                if (first >= 0)
+                    ScrollToRow(first);
+                return;
+            }
+            SelectAndNavigateToFirstSelected();
         }
 
         // 把当前目录的子文件夹和蓝图条目摊平成“行”：文件夹永远在蓝图前面
@@ -1518,10 +2039,31 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             }
 
             var subfolders = GetSubFolders(currentFolder);
+            bool folderSearch = Searcher == null || Searcher.SearchFolder;
+            // 递归搜索时，子目录里的文件夹名也要参与匹配（像文件系统搜索一样）
+            if (searching && folderSearch && Searcher != null && Searcher.SearchDirectory)
+            {
+                var seen = new HashSet<string>(subfolders, StringComparer.OrdinalIgnoreCase);
+                foreach (var folder in saves.Keys)
+                {
+                    if (!IsDescendantFolder(folder, currentFolder))
+                        continue;
+                    if (!GetFolderName(folder).Contains(searchKey, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (seen.Add(folder))
+                        subfolders.Add(folder);
+                }
+                SortFolders(subfolders);
+            }
             foreach (var folder in subfolders)
             {
-                if (searching && !GetFolderName(folder).Contains(searchKey, StringComparison.OrdinalIgnoreCase))
-                    continue;
+                if (searching)
+                {
+                    if (!folderSearch)
+                        continue;
+                    if (!GetFolderName(folder).Contains(searchKey, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                }
                 rows.Add(new Row { Folder = true, FolderName = folder });
             }
 
@@ -1534,8 +2076,25 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 filtered = new List<BuildingInfo>();
                 foreach (var x in list)
                 {
-                    if (MatchesSearch(x))
-                        filtered.Add(x);
+                    if (!MatchesSearch(x))
+                        continue;
+                    x.Header = currentFolder;
+                    filtered.Add(x);
+                }
+
+                // 高级搜索：包含子目录内容
+                if (Searcher != null && Searcher.SearchDirectory)
+                {
+                    foreach (var pair in saves)
+                    {
+                        if (pair.Key == currentFolder || !IsDescendantFolder(pair.Key, currentFolder))
+                            continue;
+                        foreach (var x in pair.Value)
+                        {
+                            if (MatchesSearch(x))
+                                filtered.Add(x);
+                        }
+                    }
                 }
                 SortFiles(filtered);
             }
@@ -1546,18 +2105,34 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             }
             foreach (var info in filtered)
             {
-                info.Header = currentFolder;
+                if (!searching)
+                    info.Header = currentFolder;
                 rows.Add(new Row { Info = info });
             }
+        }
+
+        private static bool IsDescendantFolder(string folder, string parent)
+        {
+            if (string.IsNullOrEmpty(parent))
+                return !string.IsNullOrEmpty(folder);
+            return folder.StartsWith(parent + "/", StringComparison.OrdinalIgnoreCase);
         }
 
         private bool MatchesSearch(BuildingInfo info)
         {
             if (string.IsNullOrEmpty(searchKey))
                 return true;
-            return (info.Name?.Contains(searchKey, StringComparison.OrdinalIgnoreCase) ?? false)
-                || (info.Description?.Contains(searchKey, StringComparison.OrdinalIgnoreCase) ?? false)
-                || MatchesMaterial(info, searchKey);
+
+            bool building = Searcher == null || Searcher.SearchBuilding;
+            bool extra = Searcher == null || Searcher.SearchExtra;
+
+            if (building && (info.Name?.Contains(searchKey, StringComparison.OrdinalIgnoreCase) ?? false))
+                return true;
+            if (extra && (info.Description?.Contains(searchKey, StringComparison.OrdinalIgnoreCase) ?? false))
+                return true;
+            if (extra && MatchesMaterial(info, searchKey))
+                return true;
+            return false;
         }
 
         private int GetFolderEntryCount(string folder)
@@ -1589,7 +2164,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                     string.Equals(key, parent, System.StringComparison.OrdinalIgnoreCase) ||
                     !key.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
                     return;
-                var rest = key.Substring(prefix.Length);
+                var rest = key[prefix.Length..];
                 if (rest.Length == 0 || rest.Contains('/'))
                     return;
                 if (seen.Add(key))
@@ -1599,10 +2174,17 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             foreach (var key in saves.Keys)
                 Add(key);
 
+            SortFolders(result);
+            return result;
+        }
+
+        // 文件夹行和搜索结果里的文件夹共用同一套排序规则
+        private void SortFolders(List<string> folders)
+        {
             var active = GetActiveSort(out bool descending);
             if (active == BuildingSortKey.Size)
             {
-                result.Sort((a, b) =>
+                folders.Sort((a, b) =>
                 {
                     int cmp = GetFolderEntryCount(a).CompareTo(GetFolderEntryCount(b));
                     return descending ? -cmp : cmp;
@@ -1612,12 +2194,10 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             {
                 // Date 排序时文件夹忽略日期，固定按名称升序；Name 排序时跟随升降序
                 bool desc = active == BuildingSortKey.Name && descending;
-                result.Sort((a, b) => desc
+                folders.Sort((a, b) => desc
                     ? string.Compare(GetFolderName(b), GetFolderName(a), StringComparison.OrdinalIgnoreCase)
                     : string.Compare(GetFolderName(a), GetFolderName(b), StringComparison.OrdinalIgnoreCase));
             }
-
-            return result;
         }
 
         private BuildingSortKey GetActiveSort(out bool descending)
@@ -1711,7 +2291,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 }
             }
 
-            RenderSaves(true);
+            RenderSaves();
         }
 
         // 滚动位置变了就重绑可见窗口（UIScrollWindow 直接把内容 localPosition 挪走）
@@ -1975,46 +2555,72 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             return false;
         }
 
-        // 共享的选中标记：文件夹选中或蓝图详情选中时移动到对应行
+        // 多选标记：DetailMark 作为模板，按选中项数量复制并移动到对应行
         private void RepinDetailMark()
         {
             if (DetailMark == null)
                 return;
 
-            Transform target = null;
-            if (Current != null)
-            {
-                for (int i = 0; i < infos.Count; i++)
-                {
-                    var widget = infos[i];
-                    if (widget == null || !widget.gameObject.activeSelf || !ReferenceEquals(widget.Info, Current))
-                        continue;
-                    target = widget.transform;
-                    break;
-                }
-            }
-            else if (selectedFolder != null)
+            int used = 0;
+            foreach (var folder in selectedFolders)
             {
                 for (int i = 0; i < folders.Count; i++)
                 {
                     var widget = folders[i];
-                    if (widget == null || !widget.gameObject.activeSelf || widget.Header != selectedFolder)
+                    if (widget == null || !widget.gameObject.activeSelf)
                         continue;
-                    target = widget.transform;
+                    if (!string.Equals(widget.Header, folder, StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    PlaceSelectionMark(used++, widget.transform);
+                    break;
+                }
+            }
+            foreach (var info in selectedInfos)
+            {
+                for (int i = 0; i < infos.Count; i++)
+                {
+                    var widget = infos[i];
+                    if (widget == null || !widget.gameObject.activeSelf || !ReferenceEquals(widget.Info, info))
+                        continue;
+                    PlaceSelectionMark(used++, widget.transform);
                     break;
                 }
             }
 
-            if (target == null)
+            if (used == 0 && DetailMark.activeSelf)
+                DetailMark.SetActive(false);
+            // 克隆索引 0 对应第 2 个选中项，所以从 used - 1 开始回收
+            int hideFrom = used == 0 ? 0 : used - 1;
+            for (int i = hideFrom; i < selectionMarkClones.Count; i++)
             {
-                if (DetailMark.activeSelf)
-                    DetailMark.SetActive(false);
-                return;
+                if (selectionMarkClones[i].activeSelf)
+                    selectionMarkClones[i].SetActive(false);
+            }
+        }
+
+        private void PlaceSelectionMark(int index, Transform target)
+        {
+            GameObject mark;
+            if (index == 0)
+            {
+                mark = DetailMark;
+            }
+            else
+            {
+                int cloneIndex = index - 1;
+                while (selectionMarkClones.Count <= cloneIndex)
+                {
+                    var clone = Instantiate(DetailMark, DetailMark.transform.parent);
+                    clone.name = $"DetailMark_{selectionMarkClones.Count + 1}";
+                    clone.SetActive(false);
+                    selectionMarkClones.Add(clone);
+                }
+                mark = selectionMarkClones[cloneIndex];
             }
 
-            DetailMark.transform.position = target.position;
-            if (!DetailMark.activeSelf)
-                DetailMark.SetActive(true);
+            mark.transform.position = target.position;
+            if (!mark.activeSelf)
+                mark.SetActive(true);
         }
         #endregion
 
@@ -2038,11 +2644,11 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 var normalized = file.Replace('\\', '/');
                 if (!normalized.StartsWith(rootPrefix, StringComparison.OrdinalIgnoreCase))
                     continue;
-                var relative = normalized.Substring(rootPrefix.Length);
+                var relative = normalized[rootPrefix.Length..];
                 int slash = relative.IndexOf('/');
                 if (slash <= 0)
                     continue;
-                var top = relative.Substring(0, slash);
+                var top = relative[..slash];
                 if (IsHiddenRelativePath(relative))
                     continue;
                 if (!groups.TryGetValue(top, out var list))
@@ -2090,7 +2696,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             {
                 foreach (var file in files)
                 {
-                    var relative = file.Substring(topPath.Length + 1);
+                    var relative = file[(topPath.Length + 1)..];
                     var target = staging + "/" + relative;
                     var dir = GetDirectoryPart(target);
                     if (!string.IsNullOrEmpty(dir))

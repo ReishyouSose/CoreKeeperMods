@@ -339,7 +339,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                 return;
             }
             // 材料不足就直接不发送，否则服务端会按现有材料只放一部分
-            if (BuildingBlueprint.BlockIfNotEnough.Value && !info.HasEnoughMaterials(true))
+            if (BBConfig.BlockIfNotEnough.Value && !info.HasEnoughMaterials(true))
             {
                 //Debug.Log("[BB] Client Place skipped: not enough materials");
                 BuildingBlueprint.ShowTip("BuildingBlueprint/NotEnoughMaterials");
@@ -368,7 +368,8 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             //Debug.Log($"[BB] Client DestroyTile {t.tileType}(set={t.tileset}) @ {pos}");
             commands.Enqueue(PlaceCommandRPC.DestroyTile(player, t, pos));
         }
-        public ObjectDataCD TileToObject(TileCD tile) => MiscHelper.TileToObject(tile, tileSetMap);
+        public ObjectDataCD TileToObject(TileCD tile) => MiscHelper.TileToObject(tile, tileSetMap, out _);
+        public ObjectDataCD TileToObject(TileCD tile, out bool notRequire) => MiscHelper.TileToObject(tile, tileSetMap, out notRequire);
         public bool AlwaysDropZero(ObjectID id, int variation)
         {
             return dropSpecificVariationLookup.HasComponent(PugDatabase.GetPrimaryPrefabEntity(id, database, variation));

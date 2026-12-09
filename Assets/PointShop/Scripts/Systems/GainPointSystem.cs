@@ -53,7 +53,7 @@ namespace Assets.PointShop.Scripts.Systems
                             break;
                         case ObtainWay.Chest:
                             explore = 15;
-                            chest = 10;
+                            chest = 5;
                             break;
                         case ObtainWay.Enemy:
                             explore = 10;

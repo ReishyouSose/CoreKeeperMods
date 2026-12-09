@@ -28,6 +28,8 @@ namespace Assets.BuildingBlueprint.Scripts.Core
         public int2 Size;
         private List<MaterialInfo> materials;
         private List<int> variations;
+        // 与 materials 对齐：true 表示该材料只做数量提示，不要求持有/消耗
+        private readonly List<bool> hintOnly = new();
         // 上次统计材料时对应的 BuildingPlaceClient.InventoryVersion。
         private uint countedVersion = uint.MaxValue;
         // ---- tooltip 分页 ----
@@ -53,7 +55,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 if (all == null)
                     return 0;
                 int perPage = PerPage(TooltipRows(), all.Count);
-                bool hide = BuildingBlueprint.HideMaterialWhenEnough.Value;
+                bool hide = BBConfig.HideMaterialWhenEnough.Value;
                 if (!hide && all.Count <= perPage)
                     return 0;
                 RefreshFilter(all, perPage, hide);
@@ -70,7 +72,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             {
                 var all = GetMaterails(out _);
                 if (all != null)
-                    RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+                    RefreshFilter(all, PerPage(TooltipRows(), all.Count), BBConfig.HideMaterialWhenEnough.Value);
                 return tooltipPages;
             }
         }
@@ -205,6 +207,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 variations = new();
                 List<MaterialInfo> list = new();
                 Dictionary<ObjectDataCD, int> requires = new();
+                Dictionary<ObjectDataCD, int> hints = new();
                 var ins = BuildingPlaceClient.Ins;
                 bool zero;
                 ObjectDataCD obj;
@@ -214,15 +217,16 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                     {
                         case PlaceOperator.Tile:
                             var tile = command.ReadAs<TileCommand>();
-                            var tileObj = ins.TileToObject(tile.TileCD);
+                            var tileObj = ins.TileToObject(tile.TileCD, out bool notRequire);
                             zero = ins.AlwaysDropZero(tileObj.objectID, tileObj.variation);
                             obj = new()
                             {
                                 objectID = tileObj.objectID,
                                 variation = zero ? 0 : tileObj.variation,
                             };
-                            requires.TryGetValue(obj, out int value);
-                            requires[obj] = ++value;
+                            var counts = notRequire ? hints : requires;
+                            counts.TryGetValue(obj, out int value);
+                            counts[obj] = ++value;
                             break;
                         case PlaceOperator.Entity:
                             var entity = command.ReadAs<EntityCommand>();
@@ -248,10 +252,15 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                             break;
                     }
                 }
-                foreach (var (require, stack) in requires)
+                var all = new HashSet<ObjectDataCD>(requires.Keys);
+                all.UnionWith(hints.Keys);
+                hintOnly.Clear();
+                foreach (var require in all)
                 {
+                    int stack = requires.TryGetValue(require, out int need) ? need : hints[require];
                     list.Add(new(require.objectID, stack, 0, Entity.Null, null));
                     variations.Add(require.variation);
+                    hintOnly.Add(!requires.ContainsKey(require));
                 }
                 materials = list;
                 this.variations = variations;
@@ -282,6 +291,8 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                         }
                     }
                     material.amountAvailable = available;
+                    if (hintOnly[i])
+                        material.amountAvailable = material.amountNeeded;
                     material.nearbyChestWithMaterial = chest;
                     material.nearbyChestIcon = ChestIcon(chest);
                 }
@@ -313,20 +324,12 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             var list = GetMaterails(out _);
             if (list == null)
                 return true;
-            var client = BuildingPlaceClient.Ins;
             for (int i = 0; i < list.Count; i++)
             {
                 var material = list[i];
-                // 水桶/None 只是提示（服务端按这一格有没有地面决定要不要材料），不能拿它卡放置
-                if (material.objectID is ObjectID.None or ObjectID.Bucket)
+                // None 代表免费放置，没有实际物品需求
+                if (material.objectID is ObjectID.None)
                     continue;
-                // 服务端对木锄头的规则是"背包里有任意锄头即可，且不消耗"，这里要跟它一致
-                if (material.objectID == ObjectID.WoodHoe)
-                {
-                    if (!client.HasAnyHoe(player.entity))
-                        return false;
-                    continue;
-                }
                 if (material.amountAvailable < material.amountNeeded)
                     return false;
             }
@@ -352,7 +355,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             var all = GetMaterails(out _);
             if (all == null)
                 return false;
-            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BBConfig.HideMaterialWhenEnough.Value);
             if (tooltipPages <= 1)
                 return false;
             int page = math.clamp(tooltipPage + delta, 0, tooltipPages - 1);
@@ -369,7 +372,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             var all = GetMaterails(out _);
             if (all == null)
                 return null;
-            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BuildingBlueprint.HideMaterialWhenEnough.Value);
+            RefreshFilter(all, PerPage(TooltipRows(), all.Count), BBConfig.HideMaterialWhenEnough.Value);
             int hidden = filteredOut;
             if (tooltipPages <= 1 && hidden <= 0)
                 return null;
@@ -395,7 +398,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             filtered.Clear();
             for (int i = 0; i < all.Count; i++)
             {
-                if (hide && all[i].amountAvailable >= all[i].amountNeeded)
+                if (hide && !hintOnly[i] && all[i].amountAvailable >= all[i].amountNeeded)
                     continue;
                 filtered.Add(i);
             }
@@ -416,7 +419,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             if (all == null)
                 return all;
             int rows = TooltipRows();
-            bool hide = BuildingBlueprint.HideMaterialWhenEnough.Value;
+            bool hide = BBConfig.HideMaterialWhenEnough.Value;
             int perPage = PerPage(rows, all.Count);
             // 全部放得下：原样返回，不排序不分页
             if (!hide && all.Count <= perPage)

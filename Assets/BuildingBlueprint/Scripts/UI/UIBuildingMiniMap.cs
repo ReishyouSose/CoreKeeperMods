@@ -40,6 +40,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         private readonly Dictionary<int, PugText> horizonLabels = new();
         private readonly Dictionary<int, PugText> verticalLabels = new();
 
+        // 拖动过、且当前有预览内容时才需要“复位坐标”
+        public bool IsPanned => info != null && pan != Vector2.zero;
+
         public void ResetToZero()
         {
             pan = Vector2.zero;

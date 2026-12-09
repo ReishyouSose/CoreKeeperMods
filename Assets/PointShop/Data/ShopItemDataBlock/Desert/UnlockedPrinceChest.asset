@@ -28,7 +28,7 @@ MonoBehaviour:
   Variation: 0
   Amount: 1
   Currency: 0
-  Price: 20
+  Price: 30
   OverrideCurrency: 0
   Category:
     m_address:
@@ -38,6 +38,10 @@ MonoBehaviour:
     m_address:
       m_low: 2532417050986253814
       m_high: 6883994552080204618
+  ExplorePrice: 0
+  ChestPrice: 0
+  EnemyPrice: 0
+  BossPrice: 0
   references:
     version: 2
     RefIds: []

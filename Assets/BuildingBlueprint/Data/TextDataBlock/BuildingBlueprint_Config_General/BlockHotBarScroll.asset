@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 2108018792, guid: e853a5af7d19630282ad0af7b5dabadc, type: 3}
-  m_Name: BlockHotBarScroll
+  m_Name: BlockHotbarScroll
   m_EditorClassIdentifier: 
   m_overload:
     m_address:
@@ -150,8 +150,8 @@ MonoBehaviour:
 
       When the filter page is open
 
-      While in
-      blueprint placement mode'
+      While in blueprint
+      placement mode'
   m_shouldBeLocalized: 1
   m_header: BuildingBlueprint_Config_General
   references:

@@ -1,4 +1,4 @@
-using Assets.BuildingBlueprint.Scripts.Components;
+﻿using Assets.BuildingBlueprint.Scripts.Components;
 using Assets.BuildingBlueprint.Scripts.Core;
 using Assets.BuildingBlueprint.Scripts.Enums;
 using PlayerEquipment;
@@ -89,7 +89,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             displayArchetype = EntityManager.CreateArchetype(typeof(SelectionDisplayChunkRPC), typeof(SendRpcCommandRequest));
             placeReceiveArchetype = EntityManager.CreateArchetype(typeof(PlaceCommandRPC), typeof(ReceiveRpcCommandRequest));
 
-            paintLookup = SystemAPI.GetComponentLookup<PaintableObjectCD>();
+            paintLookup = SystemAPI.GetComponentLookup<PaintableObjectCD>(true);
             filterLookup = SystemAPI.GetComponentLookup<ObjectFilteringCD>(true);
             ghostLookup = SystemAPI.GetComponentLookup<GhostInstance>(true);
             decorLookup = SystemAPI.GetComponentLookup<InventoryAutoTransferEnabledCD>(true);
@@ -572,7 +572,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             // 和 BuildingPlaceServer 的拒绝条件一致：没权限就不动选区、也不发 Reset（客户端会把选区留着）
             if (!admin && WorldInfo.guestMode)
                 return;
-            if (BuildingBlueprint.DestoryPrivileges.Value && !admin)
+            if (BBConfig.DestoryPrivileges.Value && !admin)
                 return;
             var sel = GetSelection(rpc.Player);
             foreach (var group in sel.Entities.Values)
@@ -772,8 +772,13 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
         // 完整捕获（颜色/过滤/容器/ghost），提交和单击时用。
         private void CaptureDetails(Entity entity, ref SelectedEntity entityData, in EntityCaptureFlags flags)
         {
-            if (flags.Painted && paintLookup.TryGetComponent(entity, out var paint))
-                entityData.Color = paint.color;
+            if (flags.Painted)
+            {
+                if (paintLookup.TryGetComponent(entity, out var paint))
+                    entityData.Color = paint.color;
+                else if (EntityManager.HasComponent<PaintableObjectCD>(entity))
+                    entityData.Color = EntityManager.GetComponentData<PaintableObjectCD>(entity).color;
+            }
             if (flags.Filtered && filterLookup.TryGetComponent(entity, out var filter)
                 && filter.filterType == FilterType.Whitelist && filter.filterObject != ObjectID.None)
             {

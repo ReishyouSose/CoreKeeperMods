@@ -207,7 +207,7 @@ namespace Assets.TerraZenith.Scripts.System
                             //Debug.Log("no emeny");
                             continue;
                         }
-                        if (!transLookup.TryGetComponent(target, out var targetTrans))
+                        if (!transLookup.HasComponent(target))
                         {
                             //Debug.Log("no transform");
                             continue;
@@ -218,7 +218,11 @@ namespace Assets.TerraZenith.Scripts.System
                         }
                         else if (hitEntities.Add(target))
                         {
-                            hitInfos.Add(new ZenithHitInfo { Pos = targetTrans.Position });
+                            // 用“实际碰撞点”而不是目标实体的 LocalTransform 作为攻击点。
+                            // WallBoss 这类 boss 的伤害碰撞体（WallBossHead 的球体）离主实体
+                            // 有好几个单位，若用主实体坐标攻击，攻击会落在空处，
+                            // 只有玩家几乎贴到本体时才偶尔命中。
+                            hitInfos.Add(new ZenithHitInfo { Pos = hit.Position });
                             cooldown.AddCoolDown(e, target, targetTicks, currentTick);
                         }
                     }
@@ -245,7 +249,9 @@ namespace Assets.TerraZenith.Scripts.System
                         skipHitsOnEntity = Entity.Null,
                         isRanged = false,
                         attackOffset = offset,
-                        radius = 0.1f,
+                        // 碰撞点正好在碰撞体表面，稍微放大一点点，
+                        // 避免 boss 移动/回滚导致同帧攻击点擦不到表面。
+                        radius = 0.3f,
                         damage = damage,
                         playerDamage = damage,
                         canOnlyAttackType = attackType,
@@ -269,6 +275,9 @@ namespace Assets.TerraZenith.Scripts.System
                 .WithAll<Simulate>()
                 .WithNone<EntityDestroyedCD>()
                 .Schedule();
+            // cooldown map 是放在 singleton 组件里的原生容器，LocalHitCoolDownSystem
+            // 会在主线程遍历/删除它。这里强制完成 job，避免跨系统同时读写导致原生崩溃。
+            Dependency.Complete();
             base.OnUpdate();
         }
 

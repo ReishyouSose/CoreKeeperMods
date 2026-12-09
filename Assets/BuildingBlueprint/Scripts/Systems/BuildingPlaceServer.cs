@@ -23,7 +23,6 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
         private ComponentLookup<AlwaysDropSpecificVariationCD> dropSpecificVariationLookup;
         private ComponentLookup<HealthCD> healthLookup;
         private ComponentLookup<PlayerGhost> playerLookup;
-        private ComponentLookup<DurabilityCD> durabilityLookup;
         private ComponentLookup<GodModeCD> godLookup;
         private ComponentLookup<EntityDestroyedCD> destroyedLookup;
         private BufferLookup<ContainedObjectsBuffer> containedLookup;
@@ -31,6 +30,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
         private ComponentLookup<RandomCD> randomLookup;
         private BufferLookup<SummarizedConditionsBuffer> conditionsLookup;
         private ComponentLookup<ObjectPropertiesCD> propertiesLookup;
+        private ComponentLookup<CanBeDiscoveredCD> discoverableLookup;
         private TileAccessor tileAccessor;
         private NativeParallelHashMap<BuildingCache.Key, BuildingCache> caches;
         // 服务端按“连接 + 命令缓存 ID + 朝向”缓存变换后的命令（原样朝向直接用本体，不占额外内存）
@@ -72,13 +72,13 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             dropSpecificVariationLookup = SystemAPI.GetComponentLookup<AlwaysDropSpecificVariationCD>();
             healthLookup = SystemAPI.GetComponentLookup<HealthCD>();
             playerLookup = SystemAPI.GetComponentLookup<PlayerGhost>();
-            durabilityLookup = SystemAPI.GetComponentLookup<DurabilityCD>();
             godLookup = SystemAPI.GetComponentLookup<GodModeCD>();
             destroyedLookup = SystemAPI.GetComponentLookup<EntityDestroyedCD>();
             containedLookup = SystemAPI.GetBufferLookup<ContainedObjectsBuffer>();
             randomLookup = SystemAPI.GetComponentLookup<RandomCD>();
             conditionsLookup = SystemAPI.GetBufferLookup<SummarizedConditionsBuffer>(true);
             propertiesLookup = SystemAPI.GetComponentLookup<ObjectPropertiesCD>(true);
+            discoverableLookup = SystemAPI.GetComponentLookup<CanBeDiscoveredCD>(true);
             caches = new(16, Allocator.Persistent);
             transformed = new(16, Allocator.Persistent);
             placeQuery = EntityManager.CreateEntityQuery(typeof(PlaceCommandRPC), typeof(ReceiveRpcCommandRequest));
@@ -126,13 +126,13 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             var dropSpecificVariationLookup = this.dropSpecificVariationLookup;
             var healthLookup = this.healthLookup;
             var playerLookup = this.playerLookup;
-            var durabilityLookup = this.durabilityLookup;
             var godLookup = this.godLookup;
             var destroyedLookup = this.destroyedLookup;
             var containedLookup = this.containedLookup;
             var randomLookup = this.randomLookup;
             var conditionsLookup = this.conditionsLookup;
             var propertiesLookup = this.propertiesLookup;
+            var discoverableLookup = this.discoverableLookup;
             var tileAccessor = this.tileAccessor;
             var database = this.database;
             var ecb = CreateCommandBuffer();
@@ -143,7 +143,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             bool creative = worldInfo.IsWorldModeEnabled(WorldMode.Creative);
             bool guest = worldInfo.guestMode;
             var tileSetMap = SystemAPI.GetSingleton<TileWithTilesetToObjectDataMapCD>();
-            bool adminOnly = BuildingBlueprint.DestoryPrivileges.Value;
+            bool adminOnly = BBConfig.DestoryPrivileges.Value;
             var caches = this.caches;
             int commandSize = PlaceCommand.EncodedSize;
             int chunkSize = PlaceCommandChunkRPC.ChunkSize;
@@ -295,31 +295,20 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                         // 后续每条命令只做一次哈希查找，不用每次线性扫背包；
                         // 也避免同一帧内 invChange 还没生效导致重复扣同一种材料。
                         var pool = default(NativeParallelMultiHashMap<long, int>);
-                        var tools = default(NativeParallelHashSet<long>);
                         var consume = default(NativeParallelHashMap<int, int>);
-                        bool hasHoe = false;
                         if (!god && containedLookup.TryGetBuffer(playerE, out var bag))
                         {
                             int capacity = math.max(16, bag.Length * 2);
                             pool = new NativeParallelMultiHashMap<long, int>(capacity, Allocator.TempJob);
-                            tools = new NativeParallelHashSet<long>(capacity, Allocator.TempJob);
                             consume = new NativeParallelHashMap<int, int>(capacity, Allocator.TempJob);
                             for (int i = 0; i < bag.Length; i++)
                             {
                                 var slot = bag[i];
                                 if (slot.objectID == ObjectID.None || slot.amount <= 0)
                                     continue;
-                                if (PugDatabase.GetEntityObjectInfo(slot.objectID, database, slot.variation).objectType == ObjectType.Hoe)
-                                    hasHoe = true;
                                 var slotPrimary = PugDatabase.GetPrimaryPrefabEntity(slot.objectID, database);
                                 int slotVariation = dropSpecificVariationLookup.HasComponent(slotPrimary) ? 0 : slot.variation;
                                 long key = TakeKey(slot.objectID, slotVariation);
-                                // 工具类（有耐久、不可堆叠）只要求"背包里有"，不消耗耐久
-                                if (durabilityLookup.HasComponent(slotPrimary))
-                                {
-                                    tools.Add(key);
-                                    continue;
-                                }
                                 for (int n = 0; n < slot.amount; n++)
                                     pool.Add(key, i);
                             }
@@ -348,7 +337,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                     if (tileType == TileType.ground
                                         && tileAccessor.HasTypeAndTileset(pos, TileType.ground, tileset))
                                         break;
-                                    var objData = MiscHelper.TileToObject(tile, tileSetMap);
+                                    var objData = MiscHelper.TileToObject(tile, tileSetMap, out bool notRequire);
                                     objectID = objData.objectID;
                                     //Debug.Log($"[BB]  Tile {tileType}(set={tileset}) pos={pos} -> item={objectID} var={objData.variation}");
                                     if ((objectID is ObjectID.None or ObjectID.Bucket) && !tileAccessor.HasType(pos, TileType.ground))
@@ -358,8 +347,8 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                         break;
                                     }
                                     // 找不到材料就不放置；返回 true 时才执行实际放置
-                                    bool canPlaceTile = TryTakeForPlace(objectID, objData.variation, god, hasHoe, dropSpecificVariationLookup,
-                                        database, pool, tools, consume);
+                                    bool canPlaceTile = notRequire || TryTakeForPlace(objectID, objData.variation, god, dropSpecificVariationLookup,
+                                        database, pool, consume);
                                     //Debug.Log($"[BB]  Tile take({objectID}) = {canPlaceTile}");
                                     if (!canPlaceTile)
                                         break;
@@ -385,13 +374,17 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                     }
                                     //Debug.Log($"[BB]  Entity {objectID} var={variation} pos={entityCommand.Pos}");
                                     // 找不到材料就不放置；返回 true 时才执行实际放置
-                                    bool canPlaceEntity = TryTakeForPlace(objectID, entityCommand.Variation, god, hasHoe, dropSpecificVariationLookup,
-                                        database, pool, tools, consume);
+                                    bool canPlaceEntity = TryTakeForPlace(objectID, entityCommand.Variation, god, dropSpecificVariationLookup,
+                                        database, pool, consume);
                                     //Debug.Log($"[BB]  Entity take({objectID}) = {canPlaceEntity}");
                                     if (!canPlaceEntity)
                                         break;
                                     entity = EntityUtility.CreateEntity(ecb, (entityCommand.Pos + origin).ToFloat3(), objectID, 1,
                                         database, out var prefab, variation);
+                                    // 蓝图生成的可发现物体（典型是箱子）也走玩家放置校验，
+                                    // 让 PointShop 的 PlayerPlacedWallSystem 能移除 CanBeDiscoveredCD。
+                                    if (entity != Entity.Null && discoverableLookup.HasComponent(prefab))
+                                        ecb.AddComponent<DestroyEntityIfPlacementNotValidCD>(entity);
                                     //Debug.Log($"[BB]  Entity created={entity} prefab={prefab}");
                                     if (entity != Entity.Null && containedLookup.TryGetBuffer(prefab, out var prefabContainers))
                                     {
@@ -466,8 +459,8 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                     if (objectID != ObjectID.None && index >= 0 && index < containers.Length)
                                     {
                                         variation = container.Variation;
-                                        bool canPlaceContainer = TryTakeForPlace(objectID, variation, god, hasHoe, dropSpecificVariationLookup,
-                                            database, pool, tools, consume);
+                                        bool canPlaceContainer = TryTakeForPlace(objectID, variation, god, dropSpecificVariationLookup,
+                                            database, pool, consume);
                                         //Debug.Log($"[BB]  Container take({objectID}) = {canPlaceContainer}");
                                         if (!canPlaceContainer)
                                             break;
@@ -504,8 +497,6 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                         }
                         if (pool.IsCreated)
                             pool.Dispose();
-                        if (tools.IsCreated)
-                            tools.Dispose();
                         if (consume.IsCreated)
                             consume.Dispose();
                         // 注意：放置模式里可以连续点多次，复用同一个 id，所以缓存不能在用完后释放，
@@ -566,7 +557,7 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                                 });
                                 break;
                         }
-                        var obj = MiscHelper.TileToObject(tile, tileSetMap);
+                        var obj = MiscHelper.TileToObject(tile, tileSetMap, out _);
                         if (PugDatabase.GetEntityObjectInfo(obj.objectID, database, obj.variation).isStackable)
                         {
                             obj.amount = 1;
@@ -771,25 +762,19 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
         // 材料缓存 key：(objectID, variation) 打包成 long。
         public static long TakeKey(ObjectID objectID, int variation) => ((long)(int)objectID << 32) | (uint)variation;
 
-        public static bool TryTakeForPlace(ObjectID objectID, int variation, bool free, bool hasHoe,
+        public static bool TryTakeForPlace(ObjectID objectID, int variation, bool free,
             in ComponentLookup<AlwaysDropSpecificVariationCD> dropSpecificVariationLookup,
             BlobAssetReference<PugDatabase.PugDatabaseBank> database,
-            NativeParallelMultiHashMap<long, int> pool, NativeParallelHashSet<long> tools,
+            NativeParallelMultiHashMap<long, int> pool,
             NativeParallelHashMap<int, int> consume)
         {
             if (free)
-                return true;
-            // 铺土：背包里有任意锄头即可，且不消耗（hasHoe 在放置开始时算好）
-            if (objectID == ObjectID.WoodHoe && hasHoe)
                 return true;
 
             Entity primary = PugDatabase.GetPrimaryPrefabEntity(objectID, database);
             int findVariation = dropSpecificVariationLookup.HasComponent(primary) ? 0 : variation;
             long key = TakeKey(objectID, findVariation);
-            // 工具类（有耐久）只要背包里有就不消耗
-            if (tools.IsCreated && tools.Contains(key))
-                return true;
-            // pool 里每个可消耗单位一条记录，取出即删除，所以同一帧内不会重复扣同一种材料
+            // pool 按每个物品单位一条记录，取一个删一个；同一帧内不会重复消耗同一种材料
             if (!pool.IsCreated || !pool.TryGetFirstValue(key, out int slot, out var it))
             {
                 //Debug.LogWarning($"[BB]  Take({objectID}) NOT FOUND (variation={findVariation})");

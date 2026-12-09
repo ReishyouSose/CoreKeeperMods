@@ -15,7 +15,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public UILinearLayoutContainer TileFilterContainer;
         public UILinearLayoutContainer EntityFilterContainer;
         public GameObject FilterContainer;
-        public LinearLayoutUIComponent FilterLayout;
+        public LinearLayoutUIComponent TileFilterLayout;
         public LinearLayoutUIComponent EntityFilterLayout;
         public UIFilterEntry FilterTemplate;
         public UIFilterEntry EntityFilterTemplate;
@@ -24,10 +24,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public Transform SelectingMark;
         public Transform FilterButton;
 
-        public GameObject EntityStateSelecting;
-        public GameObject TileStateSelecting;
-        private SpriteRenderer selectingMarkRenderer;
-        private InGameUILayer selectingMarkLayer;
+        // 筛选面板的两个总开关，状态直接由 Option.EntityEnabled / Option.TileEnabled 驱动
+        public UICanEnableButton EntitySwitch;
+        public UICanEnableButton TileSwitch;
 
         [HideInInspector]
         public HashSet<TileType> ExceptTiles;
@@ -40,7 +39,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 
         [HideInInspector]
         public SelectionOptionCD Option;
-        public GameObject preSelectOperator;
+        public GameObject SelectingOperator;
 
         public bool IsCheck => Operator == SelectionOperator.Check;
         public bool IsClick => Operator == SelectionOperator.ClickAdd || Operator == SelectionOperator.ClickRemove;
@@ -62,18 +61,15 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 FilterContainer.SetActive(false);
             BuildTileFilters();
             BuildEntityFilters();
-            if (SelectingMark != null)
-            {
-                selectingMarkRenderer = SelectingMark.GetComponent<SpriteRenderer>();
-                selectingMarkLayer = SelectingMark.GetComponent<InGameUILayer>();
-            }
         }
+
+        public void OnFilterButtonStateChanged(UICanEnableButton button) => SetFilterContainer(button.Enable);
 
         private void Start()
         {
             // 列表是 Awake 里临时实例化的，等所有容器 Awake 完再排一次版
-            if (FilterLayout)
-                FilterLayout.RenderUIComponent(true);
+            if (TileFilterLayout)
+                TileFilterLayout.RenderUIComponent(true);
             if (EntityFilterLayout)
                 EntityFilterLayout.RenderUIComponent(true);
         }
@@ -117,31 +113,27 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Layer, (int)(Layer == SelectionLayer.Tile ? SelectionLayer.Entity : SelectionLayer.Tile));
         }
 
-        public void ToggleFilterContainer()
+        public void SetFilterContainer(bool open)
         {
             if (!FilterContainer)
                 return;
-            bool open = !FilterContainer.activeSelf;
             FilterContainer.SetActive(open);
             if (open)
             {
                 // 打开筛选器时取消正在进行的框选，后续选择输入由客户端跳过
                 BlueprintUI.Ins.Box.End();
-                FilterLayout.RenderUIComponent(true);
+                TileFilterLayout.RenderUIComponent(true);
                 EntityFilterLayout.RenderUIComponent(true);
             }
             UpdateSelectingMark();
         }
 
-        // 选中标记跟 Option.Operator 走；筛选器打开时只是特判到 Filter 按钮
+        // 选中标记跟 Option.Operator 走；筛选按钮自己的状态由 UICanEnableButton 显示
         private void UpdateSelectingMark()
         {
             if (SelectingMark == null)
                 return;
-            bool filterOpen = FilterContainer != null && FilterContainer.activeSelf;
-            var target = filterOpen
-                ? FilterButton
-                : (preSelectOperator != null ? preSelectOperator.transform : null);
+            var target = SelectingOperator != null ? SelectingOperator.transform : null;
             if (target == null)
                 return;
 
@@ -153,7 +145,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         {
             if (!button.TryGetComponent<UIOperator>(out var op))
                 return;
-            preSelectOperator = button;
+            SelectingOperator = button;
             BlueprintStateChangeClient.SwitchState(BlueprintUIAction.Operator, (int)op.Operator);
         }
 
@@ -201,17 +193,17 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             }
             UpdateSelectingMark();
 
-            if (EntityStateSelecting != null)
-                EntityStateSelecting.SetActive(Option.EntityEnabled);
-            if (TileStateSelecting != null)
-                TileStateSelecting.SetActive(Option.TileEnabled);
+            if (EntitySwitch != null && EntitySwitch.Enable != Option.EntityEnabled)
+                EntitySwitch.SetState(Option.EntityEnabled);
+            if (TileSwitch != null && TileSwitch.Enable != Option.TileEnabled)
+                TileSwitch.SetState(Option.TileEnabled);
         }
 
         public void RefreshTileTarget(DynamicBuffer<TileTargetStateBuffer> buffer)
         {
-            if (FilterLayout == null)
+            if (TileFilterLayout == null)
                 return;
-            foreach (Transform filter in FilterLayout.transform)
+            foreach (Transform filter in TileFilterLayout.transform)
             {
                 var f = filter.GetComponent<UIFilterEntry>();
                 if (f == null)

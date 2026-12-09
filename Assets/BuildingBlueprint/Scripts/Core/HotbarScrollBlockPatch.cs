@@ -1,4 +1,4 @@
-using Assets.BuildingBlueprint.Scripts.UI;
+﻿using Assets.BuildingBlueprint.Scripts.UI;
 using HarmonyLib;
 
 namespace Assets.BuildingBlueprint.Scripts.Core
@@ -9,7 +9,7 @@ namespace Assets.BuildingBlueprint.Scripts.Core
     {
         private static bool Prefix()
         {
-            var config = BuildingBlueprint.BlockHotbarScroll;
+            var config = BBConfig.BlockHotbarScroll;
             if (config == null || !config.Value)
                 return true;
 

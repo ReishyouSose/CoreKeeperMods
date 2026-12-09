@@ -174,7 +174,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 CameraRoot.localPosition = new(cam.x, cam.z, 0);
             }
 
-            var alpha = BuildingBlueprint.GhostOpacity?.Value ?? 0.5f;
+            var alpha = BBConfig.GhostOpacity?.Value ?? 0.5f;
             if (alpha != ghostAlpha)
             {
                 ghostAlpha = alpha;

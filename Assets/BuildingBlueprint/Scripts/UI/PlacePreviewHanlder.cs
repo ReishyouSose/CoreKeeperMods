@@ -203,7 +203,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             }
 
             // 物件虚影（可选）：把物品图标缩放到占格上；蓝框始终显示
-            if (!BuildingBlueprint.IconPreview.Value)
+            if (!BBConfig.IconPreview.Value)
                 return;
             var icon = PugDatabase.GetObjectInfo(e.ObjectID, e.Variation)?.icon;
             if (icon == null)

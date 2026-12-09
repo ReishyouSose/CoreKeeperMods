@@ -71,6 +71,7 @@ namespace Assets.TerraZenith.Scripts.System
             {
                 entityCoolDown.Remove(remove);
             }
+            entityRemoves.Clear();
             foreach (var cd in wallCoolDown)
             {
                 var key = cd.Key;
@@ -93,8 +94,9 @@ namespace Assets.TerraZenith.Scripts.System
             }
             foreach (var remove in wallRemoves)
             {
-                wallRemoves.Remove(remove);
+                wallCoolDown.Remove(remove);
             }
+            wallRemoves.Clear();
             base.OnUpdate();
         }
     }

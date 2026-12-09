@@ -20,10 +20,12 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         private BoxCollider rowCollider;
         private List<int> variations;
         private bool renaming;
+        private SaveHandler handler;
 
         protected override void Awake()
         {
             base.Awake();
+            handler = GetComponentInParent<SaveHandler>();
             rowCollider = GetComponent<BoxCollider>();
             if (rowCollider == null)
             {
@@ -64,6 +66,17 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 if (rowCollider != null)
                     rowCollider.enabled = true;
             }
+        }
+
+        public override void OnLeftClicked(bool mod1, bool mod2)
+        {
+            if (handler != null && canBeClicked)
+            {
+                var (ctrl, shift) = SaveHandler.GetSelectionModifiers();
+                handler.SelectEntry(this, ctrl, shift);
+            }
+            // 保留点击音效/通用事件；EntryTemplate 上的旧 SelectEntry 绑定已移除
+            base.OnLeftClicked(mod1, mod2);
         }
 
         public void Bind(BuildingInfo info)

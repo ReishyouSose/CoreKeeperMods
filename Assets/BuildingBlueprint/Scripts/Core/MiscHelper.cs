@@ -121,8 +121,9 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                    self.yMin <= other.yMax &&
                    self.yMax >= other.yMin;
         }
-        public static ObjectDataCD TileToObject(TileCD tile, in TileWithTilesetToObjectDataMapCD tileSetMap)
+        public static ObjectDataCD TileToObject(TileCD tile, in TileWithTilesetToObjectDataMapCD tileSetMap, out bool notRequire)
         {
+            notRequire = false;
             TileType type = tile.tileType;
             switch (tile.tileType)
             {
@@ -130,18 +131,21 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                     type = TileType.wall;
                     break;
                 case TileType.roofHole:
+                    notRequire = true;
                     return new()
                     {
                         objectID = ObjectID.RoofingTool,
                         variation = 0
                     };
                 case TileType.water:
+                    notRequire = true;
                     return new()
                     {
                         objectID = ObjectID.Bucket,
                         variation = tile.tileset + 1
                     };
                 case TileType.dugUpGround:
+                    notRequire = true;
                     return new()
                     {
                         objectID = ObjectID.WoodHoe

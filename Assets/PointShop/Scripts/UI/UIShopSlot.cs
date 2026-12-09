@@ -94,15 +94,7 @@ namespace Assets.PointShop.Scripts.UI
             if (info == null)
                 return;
             objectBuffer = new ContainedObjectsBuffer { objectData = objData };
-            int limitPrice = way switch
-            {
-                ObtainWay.Explore => 1000,
-                ObtainWay.Chest => 20,
-                ObtainWay.Enemy => 100,
-                ObtainWay.Boss => 50,
-                _ => sellPrice
-            };
-            Price = Math.Min(limitPrice, sellPrice);
+            Price = sellPrice;
             Way = way;
             ZoneName = zoneName;
             var color = Manager.ui.GetSlotBorderRarityColor(info.rarity, false, Color.white);

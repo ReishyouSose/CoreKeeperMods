@@ -146,6 +146,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.LargeWoodenDestructible:
                 case LootTableID.DiggingSpot:
                 case LootTableID.SlimeBlobs:
+                case LootTableID.DirtFishes:
+                case LootTableID.DirtFishingLoot:
                     zone = Dirt;
                     return true;
                 case LootTableID.ClayPot:
@@ -158,10 +160,14 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.LargeAncientDestructible:
                 case LootTableID.AbioticFactorDestructible:
                 case LootTableID.AbioticFactorLargeDestructible:
+                case LootTableID.StoneFishes:
+                case LootTableID.StoneFishingLoot:
                     zone = Stone;
                     return true;
                 case LootTableID.LarvaHiveDestructible:
                 case LootTableID.HiveDungeon:
+                case LootTableID.LarvaFishes:
+                case LootTableID.LarvaFishingLoot:
                     zone = LarvaHive;
                     return true;
                 case LootTableID.ScarletChest:
@@ -172,6 +178,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.WoodenNatureDestructable:
                 case LootTableID.LargeWoodenNatureDestructable:
                 case LootTableID.PoisonSlimeBlobs:
+                case LootTableID.NatureFishes:
+                case LootTableID.NatureFishingLoot:
                     zone = Nature;
                     return true;
                 case LootTableID.OctarineChest:
@@ -179,6 +187,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.DiggingSpotSea:
                 case LootTableID.JellyfishDestructible:
                 case LootTableID.LargeJellyfishDestructible:
+                case LootTableID.SeaFishes:
+                case LootTableID.SeaFishingLoot:
                     zone = Sea;
                     return true;
                 case LootTableID.GalaxiteChest:
@@ -190,11 +200,15 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.GreenLargeDesertDestructible:
                 case LootTableID.DesertTempleDestructible:
                 case LootTableID.LargeDesertTempleDestructible:
+                case LootTableID.DesertFishes:
+                case LootTableID.DesertFishingLoot:
                     zone = Desert;
                     return true;
                 case LootTableID.SolariteChest:
                 case LootTableID.CrystalDestructible:
                 case LootTableID.LargeCrystalDestructible:
+                case LootTableID.CrystalFishes:
+                case LootTableID.CrystalFishingLoot:
                     zone = Crystal;
                     return true;
                 case LootTableID.AlienChest:
@@ -206,6 +220,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.PassageChest:
                 case LootTableID.PassageDestructible:
                 case LootTableID.LargePassageDestructible:
+                case LootTableID.PassageFishes:
+                case LootTableID.PassageFishingLoot:
                     zone = Passage;
                     return true;
                 case LootTableID.CicadaDungeonChest:
@@ -215,6 +231,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.MoldDungeonChest:
                 case LootTableID.MoldDestructable:
                 case LootTableID.LargeMoldDestructable:
+                case LootTableID.MoldFishes:
+                case LootTableID.MoldFishingLoot:
                     zone = Mold;
                     return true;
                 case LootTableID.CityDungeonChest:
@@ -226,6 +244,8 @@ namespace Assets.PointShop.Scripts.Core
                 case LootTableID.DiggingSpotLava:
                 case LootTableID.LavaWoodenDestructible:
                 case LootTableID.LargeLavaWoodenDestructible:
+                case LootTableID.LavaFishes:
+                case LootTableID.LavaFishingLoot:
                     zone = Lava;
                     return true;
                 case LootTableID.ReluciteChest:
@@ -260,6 +280,7 @@ namespace Assets.PointShop.Scripts.Core
                     zone = ByTileLookup;
                     break;
                 case ObjectID.AlienChest:
+                case ObjectID.CoreBoss:
                     zone = Alien;
                     break;
                 case ObjectID.SlipperySlimeBoss:

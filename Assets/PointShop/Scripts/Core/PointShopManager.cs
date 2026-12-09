@@ -15,6 +15,13 @@ namespace Assets.PointShop.Scripts.Core
     {
         public static ShopZoneDataBlock[] ZoneSort { get; private set; }
         public static Dictionary<FixedString64Bytes, List<ShopOffer>> shops;
+        private static readonly ObtainWay[] ShopWays =
+        {
+            ObtainWay.Explore,
+            ObtainWay.Chest,
+            ObtainWay.Enemy,
+            ObtainWay.Boss,
+        };
         private static Dictionary<ObjectID, DropLootAuthoring> loots;
         private static Dictionary<ObjectID, InventoryAuthoring> chests;
         private static Dictionary<ObjectID, ChangeVariationWhenContainingObjectAuthoring> changeChests;
@@ -149,10 +156,13 @@ namespace Assets.PointShop.Scripts.Core
             lootChance = new();
             static void Add(ObjectID id, FixedString64Bytes zone, ObtainWay way, float chance)
             {
+                // Fishing 只是来源标记；商店里合并进 Explore，不产生独立条目。
+                if (way == ObtainWay.Fishing)
+                    way = ObtainWay.Explore;
                 if (!lootChance.TryGetValue(id, out var value))
                     lootChance[id] = value = new();
                 if (!value.TryGetValue(zone, out var chances))
-                    value[zone] = chances = new float[4];
+                    value[zone] = chances = new float[Enum.GetValues(typeof(ObtainWay)).Length];
                 chances[(int)way] += chance;
             }
             var lootTables = Manager.mod.LootTable;
@@ -209,7 +219,49 @@ namespace Assets.PointShop.Scripts.Core
                 }
             }
             AddByLoot(LootTableID.AlienEventTerminal, fromChest, true);
+
+            // 钓鱼的掉落表不属于任何 DropLootAuthoring 物体，世界搜索找不到，
+            // 这里手动把鱼表和杂物表加入积分商店。Fishing 只是来源标记，
+            // Add() 会把它合并到 Explore 掉率里，不会单独生成商品条目。
+            const ObtainWay fishingWay = ObtainWay.Fishing;
+            void AddFishingTable(LootTableID id, FixedString64Bytes zone)
+            {
+                if (!map.TryGetValue(id, out var table))
+                    return;
+                foreach (var info in table.lootInfos)
+                {
+                    Add(info.objectID, zone, fishingWay, info.editorVisualDropChance / 100f);
+                }
+            }
+            AddFishingTable(LootTableID.DirtFishes, Dirt);
+            AddFishingTable(LootTableID.DirtFishingLoot, Dirt);
+            AddFishingTable(LootTableID.LarvaFishes, LarvaHive);
+            AddFishingTable(LootTableID.LarvaFishingLoot, LarvaHive);
+            AddFishingTable(LootTableID.StoneFishes, Stone);
+            AddFishingTable(LootTableID.StoneFishingLoot, Stone);
+            AddFishingTable(LootTableID.NatureFishes, Nature);
+            AddFishingTable(LootTableID.NatureFishingLoot, Nature);
+            AddFishingTable(LootTableID.MoldFishes, Mold);
+            AddFishingTable(LootTableID.MoldFishingLoot, Mold);
+            AddFishingTable(LootTableID.SeaFishes, Sea);
+            AddFishingTable(LootTableID.SeaFishingLoot, Sea);
+            AddFishingTable(LootTableID.DesertFishes, Desert);
+            AddFishingTable(LootTableID.DesertFishingLoot, Desert);
+            AddFishingTable(LootTableID.LavaFishes, Lava);
+            AddFishingTable(LootTableID.LavaFishingLoot, Lava);
+            AddFishingTable(LootTableID.CrystalFishes, Crystal);
+            AddFishingTable(LootTableID.CrystalFishingLoot, Crystal);
+            AddFishingTable(LootTableID.PassageFishes, Passage);
+            AddFishingTable(LootTableID.PassageFishingLoot, Passage);
         }
+        internal static int GetPriceLimit(ObtainWay way) => way switch
+        {
+            ObtainWay.Explore => 1000,
+            ObtainWay.Chest => 100,
+            ObtainWay.Enemy => 100,
+            ObtainWay.Boss => 50,
+            _ => int.MaxValue,
+        };
         private static void InitShopItem()
         {
             shops = new();
@@ -217,6 +269,7 @@ namespace Assets.PointShop.Scripts.Core
                 return;
             static void Add(ShopItemDataBlock item, FixedString64Bytes zone, ObtainWay way, int price, int amount)
             {
+                price = Math.Min(price, GetPriceLimit(way));
                 if (!shops.TryGetValue(zone, out var items))
                     shops[zone] = items = new();
                 items.Add(new() { Item = item, Price = price, Way = way, Amount = amount });
@@ -239,6 +292,8 @@ namespace Assets.PointShop.Scripts.Core
                 {
                     CurrencyType.EnvironmentChest => ObtainWay.Chest,
                     CurrencyType.BossChest => ObtainWay.Boss,
+                    CurrencyType.PointCoin => ObtainWay.Old,
+                    CurrencyType.OverridePointCoin => ObtainWay.Old,
                     _ => ObtainWay.Old,
                 };
             }
@@ -255,9 +310,10 @@ namespace Assets.PointShop.Scripts.Core
                 item.ObjectID = id;
                 bool hasAuthoredZone = item.Zone.TryGet(out var authoredZone);
                 var dataZone = authoredZone.name;
+                var dataWay = CatalogWay(item.Currency);
                 if (hasAuthoredZone && (dataZone == "None" || dataZone == "Meadow"))
                 {
-                    Add(item, dataZone, CatalogWay(item.Currency), item.Price, item.Amount);
+                    Add(item, dataZone, dataWay, item.Price, item.Amount);
                     continue;
                 }
                 if (!lootChance.TryGetValue(id, out var chanceByZone))
@@ -267,18 +323,17 @@ namespace Assets.PointShop.Scripts.Core
                         Debug.LogWarning("[" + itemName + "] no loot and no zone dataBlock ref");
                         continue;
                     }
-                    Add(item, dataZone, ObtainWay.Explore, item.Price, item.Amount);
+                    Add(item, dataZone, dataWay, item.Price, item.Amount);
                 }
                 else
                 {
                     foreach (var (zone, chances) in chanceByZone)
                     {
-                        for (int i = 0; i < 4; i++)
+                        foreach (var way in ShopWays)
                         {
-                            var chance = chances[i];
+                            var chance = chances[(int)way];
                             if (chance <= 0)
                                 continue;
-                            ObtainWay way = (ObtainWay)i;
                             int price;
                             int amount;
                             if (chance > 1f)

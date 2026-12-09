@@ -38,9 +38,7 @@ namespace Assets.TerraZenith.Scripts.System
         private BufferLookup<SummarizedConditionEffectsBuffer> effectLookup;
         private BufferLookup<SummarizedConditionsBuffer> conditionsLookup;
         private EntityQuery EnemyQueue;
-        private EntityQuery PlayerQueue;
-        private PlayerAttackLookups lookups;
-        private PlayerAttackShared shared;
+        private EntityQuery triggerQuery;
 
         protected override void OnCreate()
         {
@@ -69,9 +67,19 @@ namespace Assets.TerraZenith.Scripts.System
                 All = new ComponentType[] { typeof(EnemyCD), typeof(HealthCD), typeof(LocalTransform) },
                 None = new ComponentType[] { typeof(CattleCD), typeof(EntityDestroyedCD) }
             });
-            PlayerQueue = EntityManager.CreateEntityQuery(typeof(PlayerGhost));
-            lookups = new(ref CheckedStateRef);
-            shared = new(ref CheckedStateRef);
+            triggerQuery = EntityManager.CreateEntityQuery(new EntityQueryDesc
+            {
+                All = new ComponentType[]
+                {
+                    ComponentType.ReadOnly<ZenithWeaponTriggerTag>(),
+                    ComponentType.ReadOnly<RandomCD>(),
+                    ComponentType.ReadOnly<EquippedObjectCD>(),
+                    ComponentType.ReadOnly<ClientInput>(),
+                    ComponentType.ReadOnly<LocalTransform>(),
+                    ComponentType.ReadOnly<GhostOwner>(),
+                    ComponentType.ReadOnly<ManaCostForQueuedAttackCD>(),
+                }
+            });
             RequireForUpdate<PugDatabase.DatabaseBankCD>();
             RequireForUpdate<ConditionsTableCD>();
             RequireForUpdate<NetworkTime>();
@@ -106,19 +114,27 @@ namespace Assets.TerraZenith.Scripts.System
             bool firstTime = networkTime.IsFirstTimeFullyPredictingTick;
             var currentTick = networkTime.ServerTick;
             var ecb = CreateCommandBuffer();
-            int blades = ZenithBalance.Slashs.Length;
+            // 没有真正触发攻击时，连 enemy/player 的临时 Native 容器都不要分配。
+            // 否则每帧 ToEntityArray/TempJob 会一直漏，靠近 boss 时很容易 OOM。
+            if (triggerQuery.IsEmpty)
+                return;
+            int blades = ZenithBalance.Slashs?.Length ?? 0;
+            if (blades <= 0)
+                return;
             float searchSQ = ZenithBalance.SearchRadiumSqrt;
             float jitterRadius = ZenithBalance.JitterRadius;
             var shortAxisRandom = ZenithBalance.ShortAxisRandom;
             var terraFx = ZenithBalance.Terra_PxFix;
-            lookups.Update(ref CheckedStateRef);
-            var players = PlayerQueue.ToEntityListAsync(Allocator.TempJob, out var jobWait);
-            shared.Update(ref CheckedStateRef, ecb, players);
             var enemies = EnemyQueue.ToEntityArray(Allocator.TempJob);
-            var job = Entities.ForEach((Entity entity, ref RandomCD random, ref ZenithWeaponTriggerTag trigger,
+            Entities.ForEach((Entity entity, ref RandomCD random, ref ZenithWeaponTriggerTag trigger,
                 in EquippedObjectCD equipped, in ClientInput input, in LocalTransform transform,
                 in GhostOwner ghostOwner, in ManaCostForQueuedAttackCD manaCost) =>
             {
+                // 只有 ZenithAttackSystem 真正触发攻击时才生成刀光。
+                // 这个 tag 平时是 disabled 的，但 WithAll 仍然会匹配 disabled 组件；
+                // 之前没有这个判断，只要装备着天顶剑就会每 tick 无限生成弹幕。
+                if (!triggerLookup.IsComponentEnabled(entity))
+                    return;
                 int count = trigger.Count;
                 trigger.Count = (count + 1) % 3;
                 triggerLookup.SetComponentEnabled(entity, false);
@@ -244,7 +260,7 @@ namespace Assets.TerraZenith.Scripts.System
                 .WithBurst()
                 .WithAll<ZenithWeaponTriggerTag>()
                 .WithDisposeOnCompletion(enemies)
-                .ScheduleParallel(JobHandle.CombineDependencies(Dependency, jobWait));
+                .Schedule();
             base.OnUpdate();
         }
     }

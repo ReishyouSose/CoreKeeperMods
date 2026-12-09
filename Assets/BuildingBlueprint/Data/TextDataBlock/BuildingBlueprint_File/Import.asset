@@ -55,7 +55,7 @@ MonoBehaviour:
           m_low: 8319415704751845611
           m_high: -6023042414290333943
       title: "\u5BFC\u5165"
-      description: "\u4ECE\u526A\u8D34\u677F\u5BFC\u5165\u84DD\u56FE"
+      description: "\u4ECE\u526A\u8D34\u677F\u5BFC\u5165\u84DD\u56FE\n\u4F4D\u4E8E\u6536\u85CF\u76EE\u5F55\u65F6\u4E0D\u53EF\u7528"
     - m_language:
         m_address:
           m_low: -2957573344710624914
@@ -67,7 +67,10 @@ MonoBehaviour:
           m_low: 681352171529052915
           m_high: 2314507893210082619
       title: Import
-      description: Import a blueprint from the clipboard
+      description: 'Import a blueprint from the clipboard
+
+        Not available
+        when in the favorite directory'
     - m_language:
         m_address:
           m_low: 6040640903323332866
@@ -135,7 +138,10 @@ MonoBehaviour:
         m_low: 0
         m_high: 0
     title: Import
-    description: Import a blueprint from the clipboard
+    description: 'Import a blueprint from the clipboard
+
+      Not available when
+      in the favorite directory'
   m_shouldBeLocalized: 1
   m_header: BuildingBlueprint_File
   references:

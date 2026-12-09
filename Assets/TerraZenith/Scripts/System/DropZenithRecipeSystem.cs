@@ -8,7 +8,7 @@ using Unity.Transforms;
 namespace Assets.PointShop.Scripts.Systems
 {
     [UpdateInGroup(typeof(PredictedSimulationSystemGroup))]
-    [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation | WorldSystemFilterFlags.ClientSimulation)]
+    [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
     [UpdateAfter(typeof(DropLootSystem))]
     public partial class DropZenithRecipeSystem : PugSimulationSystemBase
     {
@@ -33,6 +33,8 @@ namespace Assets.PointShop.Scripts.Systems
                 return;
             var ecb = CreateCommandBuffer();
             var recipe = this.recipe;
+            if (recipe == ObjectID.None)
+                return;
             var database = this.database;
             var chanceLookup = this.chanceLookup;
             Entities.ForEach((Entity entity, ref RandomCD random, in KilledByPlayerCD killed, in LocalTransform trans, in LevelCD level) =>

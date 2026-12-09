@@ -5,7 +5,6 @@ using Assets.BuildingBlueprint.Scripts.Systems;
 using CoreLib.Submodule.UserInterface.Interface;
 using Pug.UnityExtensions;
 using System.Collections.Generic;
-using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -13,6 +12,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
 {
     // 蓝图 UI 外壳：生命周期、面板互斥、保存/摧毁两个动作、输入路由。
     // 选区数据与交互在 BoxSelector，渲染在 MarkRenderer，详情面板在 InfoPanelHandler。
+    [RequireComponent(typeof(ButtonSkinRoot))]
     public class BlueprintUI : MonoBehaviour, IModUI
     {
         internal static BlueprintUI Ins { get; private set; }
@@ -80,7 +80,10 @@ namespace Assets.BuildingBlueprint.Scripts.UI
             ShowInfoContainer();
             HideUI();
         }
-
+        private void Start()
+        {
+            GetComponent<ButtonSkinRoot>().SetIndex(BBConfig.DefaultSkin.Value);
+        }
         public void HideUI()
         {
             open = false;
@@ -106,12 +109,12 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 Marks.RebuildNow();
             }
 
-            if (BuildingBlueprint.ClearSelected.Value)
+            if (BBConfig.ClearSelected.Value)
                 ClearRecord();
             // 不论是否清空都拉一次权威快照：
             // 换世界/换角色后 UI 是常驻的，旧显示/旧修订号只能靠 ResetAll 校正
             Box.RequestDisplaySync();
-            if (BuildingBlueprint.ExitPlaceMode.Value)
+            if (BBConfig.ExitPlaceMode.Value)
                 ExitPlaceMode();
         }
 
@@ -300,7 +303,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public void Destory()
         {
             var player = Manager.main.player;
-            if (player.guestMode || BuildingBlueprint.DestoryPrivileges.Value && player.adminPrivileges <= 0)
+            if (player.guestMode || BBConfig.DestoryPrivileges.Value && player.adminPrivileges <= 0)
             {
                 BuildingBlueprint.ShowTip("BuildingBlueprint/DestoryNoPermission");
                 return;

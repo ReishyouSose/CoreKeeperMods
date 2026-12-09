@@ -13,6 +13,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         private int askedFrame = -1;
 
         private BuildingInfo Info => handler != null ? handler.Current : null;
+        // 多选时 Current 仍然指向某个“主选中/锚点”条目，
+        // 但材料按钮此时应该只显示提示，不能展示这个条目的材料。
+        private bool CanShowMaterials => handler != null && handler.IsSingleEntrySelection;
 
         protected override void Awake()
         {
@@ -25,7 +28,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public override List<MaterialInfo> GetRequiredMaterials(bool isRepairing, bool isReinforcing)
         {
             var info = Info;
-            if (info == null)
+            if (info == null || !CanShowMaterials)
                 return base.GetRequiredMaterials(isRepairing, isReinforcing);
 
             askedFrame = Time.frameCount;
@@ -34,7 +37,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public override TextAndFormatFields GetHoverTitle()
         {
             var info = Info;
-            if (info == null)
+            if (info == null || !CanShowMaterials)
                 return base.GetHoverTitle();
             return new()
             {
@@ -44,7 +47,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         public override List<TextAndFormatFields> GetHoverDescription()
         {
             var info = Info;
-            if (info == null)
+            if (info == null || !CanShowMaterials)
                 return base.GetHoverDescription();
 
             string page = info.TooltipPageLabel();
@@ -60,7 +63,7 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         {
             base.LateUpdate();
             var info = Info;
-            if (info == null || Time.frameCount - askedFrame > 1)
+            if (info == null || !CanShowMaterials || Time.frameCount - askedFrame > 1)
                 return;
 
             float scroll = Input.mouseScrollDelta.y;
