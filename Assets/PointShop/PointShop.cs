@@ -31,7 +31,7 @@ namespace Assets.PointShop
             API.Authoring.OnObjectTypeAdded += Authoring_OnObjectTypeAdded;
             ConfigFile file = new(nameof(PointShop) + "/Config.cfg", true);
             ShowSwitch = file.Bind("General", nameof(ShowSwitch), true, null, new(ConfigAccessLevel.Client));
-            PointMultiplier = file.Bind("General", nameof(PointMultiplier), 1, new(string.Empty, new AcceptableValueRange<int>(1, 3)), new(ConfigAccessLevel.Client));
+            PointMultiplier = file.Bind("General", nameof(PointMultiplier), 1, new(string.Empty, new AcceptableValueRange<int>(1, 3)), new(ConfigAccessLevel.Admin));
             DebugMode = file.Bind("General", nameof(DebugMode), false, null, new(ConfigAccessLevel.Admin));
         }
 
