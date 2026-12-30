@@ -15,6 +15,7 @@ MonoBehaviour:
   metadata:
     guid: 41cca58433454eddb4c27d360f8d3b06
     name: PointShop
+    version: 2.0.0
     displayName: 
     skipSafetyChecks: 0
     disableScripts: 0
@@ -44,20 +45,16 @@ MonoBehaviour:
       guid: cf2a5d10b535c1c4e8856317937ece4a
     - path: Scripts/Scripts/UI/GridLayoutUIComponent.cs
       guid: 713140ae1f3da6c41b1fc31b7a98c5f7
-    - path: Scripts/Scripts/Systems/WallPointRecorderSystem.cs
-      guid: b481a060cdb74ac3b973f52cae3b66f5
+    - path: Scripts/Scripts/Systems/PointSyncClientSystem.cs
+      guid: 6afbb7cc5877afa49bc0d3b0daafc1b3
     - path: Scripts/Scripts/Systems/PointShopSystem.cs
       guid: 3ce997709d1b34f46b52db2872c43520
+    - path: Scripts/Scripts/Systems/PointShopSyncServerSystem.cs
+      guid: dedfc4f265ee5684c8a3d108f63e5f64
     - path: Scripts/Scripts/Systems/PointShopRPC.cs
       guid: 8f0d471420fdccb4ba9193bf35428cfc
     - path: Scripts/Scripts/Systems/PointGainReportSystem.cs
       guid: 477ddc08132907d458fddbc1ccca3571
-    - path: Scripts/Scripts/Systems/PointCurrencySaveSystem.cs
-      guid: 8b37d9fbf6694f079f1a983be7008a7a
-    - path: Scripts/Scripts/Systems/PointCurrencyPlayerRestoreSystem.cs
-      guid: 8b162a2215ea45bab9e85f77f7693fa1
-    - path: Scripts/Scripts/Systems/PlayerPlacedWallSystem.cs
-      guid: 57175178faad86246b8ad53853bef896
     - path: Scripts/Scripts/Systems/GainPointSystem.cs
       guid: 9f572fe230559e747a6984eb2c3fdef3
     - path: Scripts/Scripts/Systems/DropPointCD.cs
@@ -66,18 +63,14 @@ MonoBehaviour:
       guid: 535262b2d6cf2404d9fc27ee427dc786
     - path: Scripts/Scripts/Systems/ChestPointSystem.cs
       guid: dc859c99a9387314597954cfce5669d2
-    - path: Scripts/Scripts/Systems/BuyFailureRPC.cs
-      guid: d46bb37ac45a25541a0500c656dae775
+    - path: Scripts/Scripts/Systems/AttackerTrackSystem.cs
+      guid: 8f21019109d37d841b44d8007bbefa52
     - path: Scripts/Scripts/Systems/AlienPointSystem.cs
       guid: 56f296a716c8b2d408986daf0371db39
     - path: Scripts/Scripts/Core/ZoneLookup.cs
       guid: eca4b3e1530ccd941bdf899ed4b45d61
     - path: Scripts/Scripts/Core/ZoneDataBlock.cs
       guid: 1108f85387ce3394a9c72c3096f34d85
-    - path: Scripts/Scripts/Core/WallPointRecorderAuthoring.cs
-      guid: faac99dc70d70c44cbd479c7aac0c84a
-    - path: Scripts/Scripts/Core/WallPointLedger.cs
-      guid: cf0a02652cc753e42b44178a29c28ab9
     - path: Scripts/Scripts/Core/ShopOffer.cs
       guid: 766c75507d4aa264e9dfa16fc99f9ab1
     - path: Scripts/Scripts/Core/ShopItemLevelDataBlock.cs
@@ -86,16 +79,26 @@ MonoBehaviour:
       guid: e26f87d0ed301554fbef331ee17af09c
     - path: Scripts/Scripts/Core/ShopItemCategory.cs
       guid: 86a13da682341fe408bf8cfbbd6c94d0
+    - path: Scripts/Scripts/Core/SerializedPointCurrency.cs
+      guid: 7310e255e2053fd4c960eee520e4de94
     - path: Scripts/Scripts/Core/PointShopManager.cs
       guid: e5bd285b2bdd04c43ac4277caf848ae0
+    - path: Scripts/Scripts/Core/PointShopCharacterSavePatch.cs
+      guid: a20b9a436b5817241b17f0f400740e65
+    - path: Scripts/Scripts/Core/PointSave.cs
+      guid: 4c615088ecd782c41a630e00f3848f63
     - path: Scripts/Scripts/Core/PointGainReportRPC.cs
       guid: fcf80880a0f06264c8ab3b5d73545082
     - path: Scripts/Scripts/Core/PointGain.cs
       guid: d09de74b4a6388143aea3342a51df818
+    - path: Scripts/Scripts/Core/PointCurrencySyncRPC.cs
+      guid: 7411a2ded0596b043a4531488a0511e6
     - path: Scripts/Scripts/Core/PointCurrencySaved.cs
       guid: 718f176a7e824dc7ae0baef86ad533e1
     - path: Scripts/Scripts/Core/PointCurrencyBuffer.cs
       guid: 668f536a0b2044c489db7466f230e485
+    - path: Scripts/Scripts/Core/OldAttackerCD.cs
+      guid: c4dc2c81377a4824ba4161eb5d0562e7
     - path: Scripts/Scripts/Core/ObtainWay.cs
       guid: 6b0f098a2c0cefe4ba08bdd87804b9c8
     - path: Scripts/Scripts/Core/GainPointBuffer.cs
@@ -104,9 +107,13 @@ MonoBehaviour:
       guid: c16f0d194752f7748840321e403a1eb2
     - path: Scripts/Scripts/Core/CurrencyType.cs
       guid: a78f53962cc8b7644b593153c3dd858b
+    - path: Scripts/Scripts/Core/AttackerTrackBuffer.cs
+      guid: bf64e57016645444a9ff31b44b3701b5
     - path: Scripts/PointShop.cs
       guid: 17b9590c60c6ffb44bfd9ffcc35425ae
     - path: Scripts/Generated/AlienPointSystem__System_17336099950.g.cs
+      guid: 
+    - path: Scripts/Generated/AttackerTrackSystem__System_17172399020.g.cs
       guid: 
     - path: Scripts/Generated/ChestPointSystem__System_16681369490.g.cs
       guid: 
@@ -114,55 +121,56 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/GainPointSystem__System_11030126530.g.cs
       guid: 
-    - path: Scripts/Generated/PlayerPlacedWallSystem__System_18992928100.g.cs
-      guid: 
-    - path: Scripts/Generated/PointCurrencyPlayerRestoreSystem__System_5794420760.g.cs
-      guid: 
     - path: Scripts/Generated/PointGainReportSystem__System_6540641390.g.cs
+      guid: 
+    - path: Scripts/Generated/PointShopSyncServerSystem__System_7047149060.g.cs
       guid: 
     - path: Scripts/Generated/PointShopSystem__System_11569199260.g.cs
       guid: 
     - path: Scripts/Generated/PointShopSystem__System_11569199261.g.cs
       guid: 
-    - path: Scripts/Generated/WallPointRecorderSystem__System_5739233240.g.cs
+    - path: Scripts/Generated/PointSyncClientSystem__System_18535993700.g.cs
+      guid: 
+    - path: Scripts/Generated/Assets.PointShop.Scripts.Core_AttackerTrackBufferSerializer.cs
       guid: 
     - path: Scripts/Generated/Assets.PointShop.Scripts.Core_PointCurrencyBufferSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.PointShop.Scripts.Core_PointGainReportRPCCommandSerializer.cs
+    - path: Scripts/Generated/Assets.PointShop.Scripts.Core_PointCurrencySyncRPCCommandSerializer.cs
       guid: 
-    - path: Scripts/Generated/Assets.PointShop.Scripts.Systems_BuyFailureRPCCommandSerializer.cs
+    - path: Scripts/Generated/Assets.PointShop.Scripts.Core_PointGainReportRPCCommandSerializer.cs
       guid: 
     - path: Scripts/Generated/Assets.PointShop.Scripts.Systems_PointShopRPCCommandSerializer.cs
       guid: 
     - path: Scripts/Generated/GhostComponentSerializerCollection.cs
       guid: 
-    - path: Bundles/PointShop_Windows.assetbundle
-      guid: 
-    - path: Bundles/PointShop_Windows.assetbundle.manifest
-      guid: 
     - path: Bundles/PointShop_Linux.assetbundle
       guid: 
     - path: Bundles/PointShop_Linux.assetbundle.manifest
+      guid: 
+    - path: Bundles/PointShop_Windows.assetbundle
+      guid: 
+    - path: Bundles/PointShop_Windows.assetbundle.manifest
       guid: 
     dependencies:
     - modName: CoreLib
       required: 1
   modPath: Assets\PointShop
+  steamThumbnailPath: 
   forceReimport: 1
   buildBundles: 1
   cacheBundles: 1
   buildLinux: 1
   assets:
   - path: Assets/PointShop/Currency.prefab
-    hash: 0A3D833E9EC2214F1362F785E1C69C3EB5A3FD16AD1E1999783E841D33CA77E2:67095f78de4d0bf4341c0d824dbf1b79
+    hash: 0A3D833E9EC2214F1362F785E1C69C3EB5A3FD16AD1E1999783E841D33CA77E2:7aac1bc33beba6f91568384b87a5f35e
   - path: Assets/PointShop/Currency_Boss.prefab
-    hash: 15F5E3A42716395169D4899CDF2012FBCCB399813E882C4D32F4EE87DB4A588F:3ed225418400fba344fa53d00e36ea5c
+    hash: 982307FE849C4B14B769DBD708FABBD2B9A7BCA1790D39C662375A134F7CE4C2:d1ce84763be1f8db5f5dfeee30e30343
   - path: Assets/PointShop/Currency_Chest.prefab
-    hash: 50BA611F109C374280F1970936D8B3D85E68B5709DFF94EF25D1000BF0AC37ED:c05376fa4a9eb52c02ffbf73da74411d
+    hash: FE79C3456A030B0FE426DB2434FCEFF1F50C02263F5DB1E943DEFDBAD1C9F813:c3d77893ae399b289fcb6ce53727903b
   - path: Assets/PointShop/Currency_Enemy.prefab
-    hash: BA5845821A621748CD05262FEAA94606412F0416582AEE6513656A386F51B28D:a6c493a586b9db98e23fe92dd7436ebe
+    hash: 31C11B67A5422475AEA63BA5A75D9C5404696DE2A2C0A6BCFB52E79DAF73BDA9:8cf7c1bfc2f52c500d95e0f647b1a21b
   - path: Assets/PointShop/Currency_Explore.prefab
-    hash: 2FFB8229D055823BB17C9E6E72FAC448B773988E2CF6E709929B2D48592338EC:25099833235f34dd92b2e200e248383c
+    hash: 335E57AC981BADE56FECF40BF5D2FBFCF0BAC1FA29A06B71AA9230EB0D0D649E:425828c1e2ebcda6da1286bb938e87d8
   - path: Assets/PointShop/Data/EntityAuthoringDataBlock/PointShop_BossPoint.asset
     hash: 6CEA57720F40EA5D64C8EDC8E2437CDC92F8574546213F1C4653490543B3DA19:dae51ff95d4728565aaca34c93b1117d
   - path: Assets/PointShop/Data/EntityAuthoringDataBlock/PointShop_ChestPoint.asset
@@ -233,6 +241,8 @@ MonoBehaviour:
     hash: 897346540B3CDCD7BFA1C1730A79417C127978A4B46D312C3042BA486D1BEEA1:95fab5f51bfb5e73e7bd532ad8577090
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/NatureGemstone.asset
     hash: BEE116A6B039EAC96DFAAC7D1AB56B312BD5D243A01484EAAFDBCF4E1F57A23F:94636daac71817805ec1b1381c79d223
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/New Data Block 1.asset
+    hash: 02EA48AA1A4465CE8CFB2BF35F31BC86880AE2DC5BC7E60DE09CF1DD9B966FBC:cbc201d29dc71d99a2a9f4f4c295928f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/PottedAlienFlower.asset
     hash: 417AA7139FF24290239117C6C346A1DF85A37C3C0B9242E7EF4BD31C0C672718:114f0926f41895118bf8285a45846cf8
   - path: Assets/PointShop/Data/ShopItemDataBlock/Alien/SeaGemstone.asset
@@ -365,6 +375,8 @@ MonoBehaviour:
     hash: C866F9DD10B1DFE1F466EA4D756E3F8F04175429FA1BF660A7C4297566E28AC8:108e4e2e89c195e934720c39dd8042cf
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/VendingMachineBroken.asset
     hash: A5AFFF089EE0B40F00F44999B833EC86DCA50CD9C4106A9DA404DC1B8996BA76:595967f257166824729a752b1fc8204d
+  - path: Assets/PointShop/Data/ShopItemDataBlock/City/WallCityBlock.asset
+    hash: 2A0005E2EC7869953B07A47BF6470DBE5557973835B1D8AFE97579EC35660A8B:e34365a7503742193bc7b398dcf3a6bd
   - path: Assets/PointShop/Data/ShopItemDataBlock/City/WhiteGlassRing.asset
     hash: 20C4E79EC644383FF3E3FF0D3388653A4322CB7E2A7BA4EA9099617E4D8F174E:6dc504c994a8158426cae663163f33a0
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/AmmoniteNecklace.asset
@@ -441,6 +453,8 @@ MonoBehaviour:
     hash: 25568E58674F855E58A73B8FAB4A41F7CB3459FE0E5C67FE959EE8E56C6E3E1B:a926758b5cb6f24094e7c5ed7b1afc77
   - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/TinSledge.asset
     hash: 4E438DB43EB2A10EF5BDAF15704F7BD5DFB4F65E766C7A78CBDBB4113A87CBA1:72ad7e896f13c54129167aa57cd84c78
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Clay/WallClayBlock.asset
+    hash: 362F9858F3DC962CC450690D29429F462C8AF2C4CBD22EB928FF1C812DED7C9F:10e6c26db6982f12c739a26fe112e62d
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AgarthaReport.asset
     hash: B6E42FD30E60908582E313D97743533EF0C02F45AF8E2540FC169A5F06FF72D2:03eb8de296ac29aefa73a82ffd277f2a
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/AncientGemNecklace.asset
@@ -555,6 +569,8 @@ MonoBehaviour:
     hash: CFFB538A210D0979D92F72DD4B9B3D40C75A721F1496EC2FD70C9AB4DD65B5C7:31d777134a6be69732a01e38dc87d5a2
   - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/TowerShellNecklace.asset
     hash: 24E3D7A02E46997F25890D49CA05CB0582E6DDF662FCBEE16B27BEE6212D9D4B:2dc0470164bd733428e3ed2dc20619d6
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Crystal/WallCrystalBlock.asset
+    hash: 7C9E420CF577AC80CB406C24CD161FAF46501DF166ECBA75CCF2B1721E539FBC:3d83befacac21b1e98b76ea98f7e9711
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/AncientSpear.asset
     hash: 68AD71BCA35438869B2ADD5ED91E279204E392D3EF179F83703457907F781278:ca22dd2f815158a603889843cdd201f1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/AoA_DesertVinyl.asset
@@ -733,8 +749,12 @@ MonoBehaviour:
     hash: D5FA467ED1634B76955BE36B5D07CE48C5D8451FF2E9BBFA78985BB201FEF990:f7fd6934dd92bc87e5191fef1140f6d2
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/UnlockedQueenChest.asset
     hash: 46B28D81C7561ED4018246F72428B9E591C5B90BD178EB5B59A18795FABA3D51:5086dac35518c5e2fed222aadbfe20a6
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WallDesertBlock.asset
+    hash: 5F81D0494E34120834E063FFCE03FB5829F310FA0D0CF92DEEDC0802714A58AD:70af9ef3c5df9731b45979bfa0db3d48
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WallDesertTempleBlock.asset
-    hash: 9D0D0B292E4B5301862DCAF7C0447910B1620E4BD5CAD0F27D4F2066A3136AE9:c0ad950bbc18c37e37f179b886ba9f7f
+    hash: 5BB3AF0ADAC91E9EDEB4257AA4BDDE5C565784C1B2EA93CB91D1A7D1E66BC4E9:9b35e1573027d1c90e81f09e4b1a8256
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WallDesertTempleBlock2.asset
+    hash: 31F9A76DE9716E40B423FE34D5BA28101D815A7295F884AAAE18C37FD6C5D7C7:7ca3724d67124acb2028055b8b4055e7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/WhiteWhistle.asset
     hash: 6D0FDD8A680874D003995A94F7D41BF672288E23D7D5023C13D94D607AAF0906:06f1e955978d001fdb2d89a748752731
   - path: Assets/PointShop/Data/ShopItemDataBlock/Desert/ZealotSword.asset
@@ -823,6 +843,12 @@ MonoBehaviour:
     hash: DCD07DEDFBEF7E2AFAF7FE0B856E534A9F946F2FCCE5648A700A5A5364F526A5:8203787594247af086333d90a791edab
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/TomeOfRange.asset
     hash: 825B597947C6B0ADB6279712FD79F0BD850DB36F3D73B21DFB825B27A453FD61:bb15cf34a9ca000d8a12ab6dd08736fb
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WallDirtBlock.asset
+    hash: 724329AFFE161D374F75F5F2BB222B578DD99D26E1EA171724AE101FC0567D78:35eb6b265fc15579f1d673cb7971d6a3
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WallSandBlock.asset
+    hash: 3AC0094DE79D7CA2E04B071459A10B0BCED0A8059D8E67011F699119AE96677E:fbcb14e3c3d0221e173749bb69634690
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WallTurfBlock.asset
+    hash: 52C943207B4336BAD80A3013F28B4B56E975EB1369C6E62CBE8475A1A7C3F1F0:d4254094c2e283d2260b657d5a12329f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WarriorChestplate.asset
     hash: 4636E3550739372A5B475D18598E076DFBA6994E8586198F4D20368A035856AD:22173a96302ebd1f7f8439c48bf6483b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Dirt/WarriorGreaves.asset
@@ -905,6 +931,12 @@ MonoBehaviour:
     hash: 091EB785054A4404BC749A5A373159143A6DA87327F0D5D2C3347D8308692720:f4c624d3f143b8e86a6473dc5b16c5ea
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/SahabarMonument.asset
     hash: 7CB979DF230D55B636E7B7E36255644CC43A09101F2AEE17A30722D70ADF75C2:fc624fce211ff3d7dbf9a26431b76360
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallExcavationBlock.asset
+    hash: 34F2A1DE4F4BDE3B79C0E603B2699657CB5F5A67145531CDE05C288243FAAC24:c3d0093f01d41392d131d41746df5d2f
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallExcavationDungeonBlock.asset
+    hash: FD06256473C8CD35D25BD4F5E3DF7D68646A7B3F0057DF97642F5E46C3F6D74B:f1c0e4a7877e61b35005eee2565733e2
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallExcavationRockBlock.asset
+    hash: 025B08982158DED1E8B3CC49FDE2500964832AC6882020A974F96174BDE1FB8B:300cad68335d5c19dc74bc626e96640b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallGauge.asset
     hash: D9DF006BCEEA6E47417FF48E95CB725FA20D8EE4A77CD0A738FF7BB1A6F4A80E:1609e2b4fb92f6d6c25498dd38027725
   - path: Assets/PointShop/Data/ShopItemDataBlock/Excavation/WallMetalSheet.asset
@@ -957,6 +989,8 @@ MonoBehaviour:
     hash: 41C56781766A65DFD1F8959DF4C9D33ABD2FCA908A431199A81869A41F08A8F1:4f115ca31c32f008cfb29451c4261ca7
   - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/ToothedRing.asset
     hash: 954B3D506DB8DA6A3DBA820F6692F1CD6A2FE7C32D94A849D340CC3944A063CF:7978ecc2df48b76f2db734a8c3c420b3
+  - path: Assets/PointShop/Data/ShopItemDataBlock/LarvaHive/WallHiveBlock.asset
+    hash: BCA4DCCCC7F76602D153B63569C9F236C845BC36CF063F018E14B8334797118C:e9fa89e82505c746d0b2b9d03b9dd55e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/AoA_LavaVinyl.asset
     hash: B30B76366686E536640D851AB24E01AE527C1F786DED5FB195315DA3778DAE6D:9238e30101d4a8b259d90dfee214009c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/AoA_ObsidianGreatsword.asset
@@ -1047,6 +1081,8 @@ MonoBehaviour:
     hash: DE6CBA159B8F43CC95B3813217D72A467EA3C2F57D184B8D92C0507CEF017E76:a65297122a09f8be5ac88bd5b177d5ea
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/Stalagmite.asset
     hash: 0D31021E6C22561212C297526AFB22F9D212BC14D42054D168CC06E5A237FE94:0bd067878b9ade7072c37ff9081b31df
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/WallLavaBlock.asset
+    hash: 18FF9070CB9674CCF776FCAC7F9C6C999CE9FEBF80D9CC34BA2EDBFCB2C31906:1b0f7ffb23395b2dc6198ebed512db93
   - path: Assets/PointShop/Data/ShopItemDataBlock/Lava/Wheelbarrow.asset
     hash: 61E63BB308D89B34CDFBA89AA1CBC21F7932DE59F56F3F28C65621E9A93CBF14:efdedea7eb25d0e5369091b65a794d44
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/BlastingDung.asset
@@ -1073,6 +1109,8 @@ MonoBehaviour:
     hash: F23BBCA73FD42881A4B28044FC358B232F2BB82C5083277B570835ECE6034B57:efd71c35c11f9581dc4cb1cd0247cda7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/Milk.asset
     hash: A5F7A3CFE4BD803692B3D398F9092E7F29B9A272DF4CC7A63015D29E1F711D4E:f6ea89f73010234d3459403ae0da70b5
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/New Data Block.asset
+    hash: 0040406EC636FB3A9C64B069D2ECC80D321B803BD4EAC95A5D768B04883EF25F:e028beabc660d65ef974b662f2b0d292
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/PottedGoldenOrbBush.asset
     hash: 6A723B58A34357E594C0A9D650D3D74C01A3558729621E198B1CF0AD5692DF15:3791cdbdde6d1de6165a21b5dc72efc1
   - path: Assets/PointShop/Data/ShopItemDataBlock/Meadow/Raptor.asset
@@ -1153,6 +1191,8 @@ MonoBehaviour:
     hash: 82CADB91898FA47CAE3F0CA3F02145D29A594079C21084D4848F710A7F86E53C:fb09e54c59e2198ba75b585f6599623c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/ViciousRing.asset
     hash: 14D32F0C6519600B9BE54DF30F3BB9592FAEABE125EA15D2CA20F7377C67A2A3:b6827f15dc6784e4c3e0e35ab72e9df3
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Mold/WallMoldBlock.asset
+    hash: 868D22DEAD10B0FF0081686C24D3912170125FD0601F08693B40C8D4FF1FB78D:6fe59be783d0395e2f86276b07a558d6
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/Fern.asset
     hash: C95F8E9E2FE92AEED9E862B93F8C015E0F8098EA238224DF07C6746943640AD2:e577469e1c0c5c6b0946b7e5fdc42ac4
   - path: Assets/PointShop/Data/ShopItemDataBlock/Moss/MossBreastArmor.asset
@@ -1295,6 +1335,8 @@ MonoBehaviour:
     hash: 2A17428188533A44698B8799FD28C1DD83A968AACF067308F7223E86F4AF845E:cb39c7eddc182be26e7578f5fad2b2f9
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/TomeOfPoison.asset
     hash: 391FF8BACC8CC5641572FBF714027FA99699E80347226B985504A0B01CB68054:1962345defb279344910b8e95512899e
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/WallGrassBlock.asset
+    hash: 5DD40A727CF6BC29BE5458F83D139396A496B0E79A01F21DAB24AAEF8185EA01:976988884168bc34dcac56ead5e73cb5
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/WaterKelp.asset
     hash: 1BE097B5ED7309923F9FA53FBD61F3F83A83608629DB2B02B95C320A8EDDBBA5:d956362760941e4a5e9404a80ee80825
   - path: Assets/PointShop/Data/ShopItemDataBlock/Nature/WaterLily.asset
@@ -1375,6 +1417,8 @@ MonoBehaviour:
     hash: 744544CC932655EF489F5653297946209FF84AB9E0F304ADDB12CDE446A75CF6:3c7888f21bd1fce520d70570bd00a2f7
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/StoneLantern.asset
     hash: AAD8BE4A4C574C2834B16AF408EB11E1DCE76D89F3877B575E28211E0F206AAC:aa8fbe4abdb8681b469d853fbc3b9468
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/WallOasisBlock.asset
+    hash: 87EA52F3937C01D570DE77C45498EA52938060C7BBA0EFBE85E0A0D8FE0358E1:64bc889c6e5c1b89c12118547d15985f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Oasis/WaterReed.asset
     hash: D61D12AFD70CDFC1B0AA4ECE8BA0A3B3BC0303D8D246C68D73AC31685E9CB047:88eeddcad9e0a90ba1bfe1d0680523b5
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/AoA_ChronolithBeacon.asset
@@ -1409,6 +1453,8 @@ MonoBehaviour:
     hash: 51BC8755F58A1218CCBAA25CAD36916B45FCDD60E56599049D1798F4D7904342:bbf699c18a7b998f69f1f8c77527b63f
   - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/TallBarnacleGrass.asset
     hash: CDF73B767BA0F4A8707427993191E2CAE653BDF06131B068E7EF84A0473ABFEA:d660a4e43b1aeb16f7c8bbc152577da0
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Passage/WallPassageBlock.asset
+    hash: 57940C0943435F77C2E9328533B318068199CB97AF335E4354B0842D6D03751A:ea4c767788bbe4f1f8d5c8f214a2ec25
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/AnchorAxe.asset
     hash: 83F1FB4E3C9805C34BD19DDDFE6319332A84CFAFCAD298954B2CC5A5D5791BB0:eb5ca9759fc6f70e80f1e9531cbd962e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/AoA_SeaVinyl.asset
@@ -1551,6 +1597,8 @@ MonoBehaviour:
     hash: 91B05A80FB0B8E37FEA17F4C7D9A837905F5109F0E9A79BE8DBE72134727C296:befbaf937747fcd66ebd9ae37044c04e
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/TurtleShell.asset
     hash: 756E5C0A53AE94E09467F147C07FC38E1EAB0382B036BD5B0F01A3371453B334:6de734c97b9195e343fb1cccb098dadf
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/WallLimestoneBlock.asset
+    hash: F7F735899CB5DD2D5DB1487958BE1EF8776523D554324C4BA8DD918F5BC6A914:fbe25fa7e5128383f71f3f0d806113c9
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/WoodenRing.asset
     hash: D02FBEDFA50C4CEA60F2D0DF9EB39F3388D6F9AF6E6F316EB0535CF9FC07CAF2:282cc2ae18784cca97470ccfe9d6c538
   - path: Assets/PointShop/Data/ShopItemDataBlock/Sea/WoodenSign1.asset
@@ -1699,6 +1747,10 @@ MonoBehaviour:
     hash: 4786FC51734D8F853C3B45D8744194B11F64D793D4AB7C5E1AA300B934F8789C:64f5f52ed0d67ed2e04e76e4a0022206
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/TrenchcoatBreastArmor.asset
     hash: 2127DFBCAA53C48A1A08A79665653EEF714C17FF9558B7158BD4C92EEE9FB1E8:0b396044abe1b6ad517a64ea64838c1d
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/WallDarkStoneBlock.asset
+    hash: 6DD4A0C01E80ACB0825CC09AABD06DD81667A85033B2DFADF512826C90657D08:b1b2e77a57455ce81d23d9499b437c17
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/WallStoneBlock.asset
+    hash: 91F523D5A0970A9F6187DB71E2796F54EE4DCE1D941B9E6AE4FA7AB94E90EE69:e2ba973271d3f165e82b0e761be11360
   - path: Assets/PointShop/Data/ShopItemDataBlock/Stone/WaterWell.asset
     hash: 5BACF883C17F883904F06E617BAC0C71E51AF0FF2C0C35647EE5FD56B5301377:862b2e888703f0329b62323950e34d0c
   - path: Assets/PointShop/Data/ShopItemDataBlock/Void/DeadTree.asset
@@ -1721,6 +1773,8 @@ MonoBehaviour:
     hash: B5B2BE1D006C010AF604371A6E0273F2ABB137AB19FAE2E48526B5657C9D3F50:22b1c3e53adb59243fa2911dce31a03b
   - path: Assets/PointShop/Data/ShopItemDataBlock/Void/VoidLarvaCocoonTrophy.asset
     hash: 0FF012927FC52B439D95454BD527A310DEC5F2522C848BA9A1476D6F0457CD84:4e9a53534e6fd651e582957dfc202c37
+  - path: Assets/PointShop/Data/ShopItemDataBlock/Void/WallExcavationVoidBlock.asset
+    hash: 988B430154BED04F47A7E6518998A8F65EF9354BF1875A8EA4651B2BE469E64F:6867347ed11d1c7dcf9586e10b91dd22
   - path: Assets/PointShop/Data/ShopItemLevelDataBlock/Common.asset
     hash: 50972E90CEDD14CF2385387C1967F0895C02409DE9CD5AD664AC661719496BE9:b30d6d99a6ba588fd88cc709611771d2
   - path: Assets/PointShop/Data/ShopItemLevelDataBlock/Rare.asset
@@ -1810,7 +1864,7 @@ MonoBehaviour:
   - path: Assets/PointShop/PointIcon.png
     hash: 2C601BD0952A3D6BD5D09D2F78C3A552A3718B52082862096DB4B7F287EEB6D7:8da81439fc21325257c8ccf8ad3e58c8
   - path: Assets/PointShop/PointShopUI.prefab
-    hash: 44BB7970B0E7165B871514E4636FF9A953782F94B45B4727A13539CA0A3543E0:804b6443ed7710d6878d4896f9930f45
+    hash: 44BB7970B0E7165B871514E4636FF9A953782F94B45B4727A13539CA0A3543E0:ab2faae4adef5142346a75cbfd875e72
   - path: Assets/PointShop/ShopCoin.png
     hash: 0FE4C4F244035EBCD393B517FC32497099665A8C80AD2209D2FA0B4E78134E00:8e5652155a1e43527fb883c758eecd4c
   - path: Assets/PointShop/ShopCoin_Small.png
@@ -1818,5 +1872,5 @@ MonoBehaviour:
   - path: Assets/PointShop/ShopSwitchUI.prefab
     hash: 000E2A0A62FE5C66A854859A09F8B1CB5CB9A538E6F0C92F776515EBD119E3EC:3367e511fc3a0f4026c32e6d8fcb6687
   - path: Assets/PointShop/WallPointRecorder.prefab
-    hash: 09D87AD822AC43F8E4AEAFEE9416EEDEC61B4866C08EAB701B7DCD1FCCABF824:7f4ee7a8599dc2b1f462de1dca812298
+    hash: 09D87AD822AC43F8E4AEAFEE9416EEDEC61B4866C08EAB701B7DCD1FCCABF824:e84ffea9bb4e09ae2c214fe1e3916eae
   lastBuildLinux: 1

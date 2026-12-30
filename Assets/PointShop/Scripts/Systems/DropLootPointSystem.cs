@@ -26,15 +26,15 @@ namespace Assets.PointShop.Scripts.Systems
         private ComponentLookup<HasBeenDiscoveredCD> discoveredLookup;
         private ComponentLookup<IsBeingTransformedCD> transformedLookup;
         private BufferLookup<ContainedObjectsBuffer> inventoryLookup;
-        private BufferLookup<PointCurrencyBuffer> currencyLookup;
-        private EntityQuery pendingPointQuery;
+        private BufferLookup<AttackerTrackBuffer> attackerLookup;
+        private NativeHashSet<int> bans;
+        private NativeHashSet<int2> walls;
         private readonly FixedString64Bytes byTileLookup = ZoneLookup.ByTileLookup;
+        private TileAccessor tileAccessor;
+        private TickTimer timer;
+        private uint tickRate;
         protected override void OnCreate()
         {
-            pendingPointQuery = GetEntityQuery(
-                ComponentType.ReadOnly<GainPointCD>(),
-                ComponentType.ReadOnly<KilledByPlayerCD>(),
-                ComponentType.Exclude<PointsGrantedCD>());
             bossLookup = SystemAPI.GetComponentLookup<BossCD>(true);
             enemyLookup = SystemAPI.GetComponentLookup<EnemyCD>(true);
             cattleLookup = SystemAPI.GetComponentLookup<CattleCD>(true);
@@ -48,12 +48,20 @@ namespace Assets.PointShop.Scripts.Systems
             discoveredLookup = SystemAPI.GetComponentLookup<HasBeenDiscoveredCD>(true);
             transformedLookup = SystemAPI.GetComponentLookup<IsBeingTransformedCD>(true);
             inventoryLookup = SystemAPI.GetBufferLookup<ContainedObjectsBuffer>(true);
-            currencyLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
+            attackerLookup = SystemAPI.GetBufferLookup<AttackerTrackBuffer>(true);
             RequireForUpdate<GainPointBuffer>();
             RequireForUpdate<NetworkTime>();
             RequireForUpdate<SubMapRegistry>();
-            WallPointLedger.EnsureCreated();
+            bans = PointShopManager.GetCraftables();
+            walls = new(512, Allocator.Persistent);
+            tickRate = (uint)PlatformConfiguration.Instance.SessionConfiguration.SimulationTickRate;
+            timer = new(10, tickRate);
             base.OnCreate();
+        }
+        protected override void OnStartRunning()
+        {
+            tileAccessor = CreateTileAccessor();
+            base.OnStartRunning();
         }
         protected override void OnUpdate()
         {
@@ -75,21 +83,26 @@ namespace Assets.PointShop.Scripts.Systems
             var inventoryLookup = this.inventoryLookup;
             var zoneLookup = this.zoneLookup;
             var transformLookup = this.transformLookup;
-            var currencyLookup = this.currencyLookup;
             var byTileLookup = this.byTileLookup;
-            var tileLookup = CreateTileAccessor();
-            var wallChunks = WallPointLedger.Chunks;
-            if (!pendingPointQuery.IsEmpty)
-                WallPointLedger.Dirty = true;
-            Entities.ForEach((Entity entity, in GainPointCD gain, in KilledByPlayerCD killed) =>
+            var attackerLookup = this.attackerLookup;
+            var tileAccessor = this.tileAccessor;
+            tileAccessor.Update(this);
+            var walls = this.walls;
+            var bans = this.bans;
+            var serverTick = networkTime.ServerTick;
+            var tickRate = this.tickRate;
+            var timer = this.timer;
+            Entities.ForEach((Entity entity, in ObjectDataCD objData, in GainPointCD gain, in KilledByPlayerCD killed) =>
             {
                 ecb.AddComponent<PointsGrantedCD>(entity);
+                if (bans.Contains((int)objData.objectID))
+                    return;
                 var zone = gain.Zone;
-                if (lootLookup.TryGetComponent(entity,out var loot) && ZoneLookup.TryFromLootTable(loot.lootTableID, out var lootZone))
+                if (lootLookup.TryGetComponent(entity, out var loot) && ZoneLookup.TryFromLootTable(loot.lootTableID, out var lootZone))
                     zone = lootZone;
                 else if (zone == byTileLookup && transformLookup.TryGetComponent(entity, out var trans))
                 {
-                    if (!ZoneLookup.TryResolveGround(tileLookup, trans.Position, out zone))
+                    if (!ZoneLookup.TryResolveGround(tileAccessor, trans.Position, out zone))
                         return;
                 }
                 if (gain.Way == ObtainWay.Chest)
@@ -99,38 +112,43 @@ namespace Assets.PointShop.Scripts.Systems
                 }
                 if (gain.Way == ObtainWay.Wall)
                 {
-                    // 玩家放置的墙：原版放置路径当场就打了标记
-                    if (discoveredLookup.HasComponent(entity))
-                        return;
                     // 账本兜底：一个格子一辈子只给一次墙体分（放墙拆墙、蓝图重建都算同一格）
                     if (!transformLookup.TryGetComponent(entity, out var wallTrans))
                         return;
                     int2 cell = wallTrans.Position.RoundToInt2();
-                    var chunk = WallPointLedger.ChunkOf(cell);
-                    if (!wallChunks.TryGetValue(chunk, out var bits))
-                        bits = default;
-                    if (!WallPointLedger.TrySet(ref bits, cell))
+                    if (!walls.Add(cell))
                         return;
-                    wallChunks.Remove(chunk);
-                    wallChunks.Add(chunk, bits);
                 }
-                gainBuffer.Add(new()
+                if (attackerLookup.TryGetBuffer(entity, out var attackers))
                 {
-                    Player = killed.playerEntity,
-                    Way = gain.Way,
-                    Zone = zone,
-                });
+                    foreach (var attacker in attackers)
+                    {
+                        timer.Start(attacker.AttackTick);
+                        if (timer.IsTimerElapsed(serverTick))
+                            continue;
+                        gainBuffer.Add(new()
+                        {
+                            Player = attacker.Player,
+                            Way = gain.Way,
+                            Zone = zone,
+                        });
+                    }
+                }
+                else
+                {
+                    gainBuffer.Add(new()
+                    {
+                        Player = killed.playerEntity,
+                        Way = gain.Way,
+                        Zone = zone,
+                    });
+                }
             })
                 .WithName("DropLootPointSystem")
                 .WithBurst()
                 .WithNone<PointsGrantedCD>()
                 .Schedule();
             base.OnUpdate();
-        }
-        protected override void OnDestroy()
-        {
-            WallPointLedger.Dispose();
-            base.OnDestroy();
         }
     }
 }

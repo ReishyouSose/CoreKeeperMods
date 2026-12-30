@@ -81,9 +81,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   sellValue: 1
   buyValueMultiplier: 1
-  icon: {fileID: 21300000, guid: 81e673856ad1c694f8239b1b16e619d3, type: 2}
+  icon: {fileID: -1374906106, guid: b751093e7bc3afc448a6da1f13ca1724, type: 3}
   iconOffset: {x: 0, y: 0}
-  smallIcon: {fileID: 21300000, guid: 81e673856ad1c694f8239b1b16e619d3, type: 2}
+  smallIcon: {fileID: -1374906106, guid: b751093e7bc3afc448a6da1f13ca1724, type: 3}
   isStackable: 1
   requiredObjectsToCraft: []
   craftingTime: 0

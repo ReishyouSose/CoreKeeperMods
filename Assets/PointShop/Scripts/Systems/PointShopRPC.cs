@@ -9,7 +9,6 @@ namespace Assets.PointShop.Scripts.Systems
     {
         public Entity Player;
         public ObjectData Item;
-        public ObjectID Boss;
         public ObtainWay Way;
         public int Price;
         public bool Scale;

@@ -327,10 +327,16 @@
         "com.unity.modules.imgui": "1.0.0"
       }
     },
-    "dev.pugstorm.corekeeper.assets": {
-      "version": "file:../ImportedGameFolders/dev.pugstorm.corekeeper.assets-1.2.0.tgz",
+    "dev.pugstorm.assetripper": {
+      "version": "file:dev.pugstorm.assetripper",
       "depth": 0,
-      "source": "local-tarball",
+      "source": "embedded",
+      "dependencies": {}
+    },
+    "dev.pugstorm.corekeeper.assets": {
+      "version": "file:dev.pugstorm.corekeeper.assets",
+      "depth": 0,
+      "source": "embedded",
       "dependencies": {}
     },
     "dev.pugstorm.mod": {
@@ -340,6 +346,12 @@
       "dependencies": {
         "dev.pugstorm.scriptabledata": "0.1.0"
       }
+    },
+    "dev.pugstorm.mod.examples": {
+      "version": "file:dev.pugstorm.mod.examples",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
     },
     "dev.pugstorm.scriptabledata": {
       "version": "file:dev.pugstorm.scriptabledata",

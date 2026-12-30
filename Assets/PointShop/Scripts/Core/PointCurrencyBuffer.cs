@@ -1,9 +1,12 @@
-﻿using Unity.Collections;
+﻿using Newtonsoft.Json;
+using System;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.NetCode;
 
 namespace Assets.PointShop.Scripts.Core
 {
+    [Serializable]
     [InternalBufferCapacity(0)]
     public struct PointCurrencyBuffer : IBufferElementData, IModSerializable<PointCurrencySaved>
     {
@@ -25,6 +28,7 @@ namespace Assets.PointShop.Scripts.Core
         [GhostField]
         public uint Boss;
 
+        [JsonIgnore]
         // 改字段布局时 +1，旧版本记录会被丢弃并按默认值重新开始
         public int SaveVersion => 1;
 

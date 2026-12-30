@@ -123,7 +123,6 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
                 var e = ecb.CreateEntity(placeArchetype);
                 ecb.SetComponent(e, placeCommand);
             }
-            TrackInventoryChanges();
             base.OnUpdate();
         }
 
@@ -134,9 +133,27 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
         private uint inventoryHash;
         private List<Entity> chestCache;
         private int chestCacheFrame = -1;
+        // 只有在“需要显示材料”时（BuildingInfo.GetMaterails 被调用）才扫描背包，
+        // 并且最多 1 次/秒。GetNearbyChests() 内部是
+        // CollisionWorld.OverlapSphere(玩家, 10 米) + 排序，原版只在打开合成界面时调；
+        // 以前这里是每帧扫一次，基地越密越贵，而且不打开界面也照跑。
+        private const float InventoryScanInterval = 1f;
+        private float nextInventoryScan;
 
-        private void TrackInventoryChanges()
+        // 界面打开时调用：下一次取材料时立刻扫描，不等节流间隔
+        public void InvalidateInventory()
         {
+            nextInventoryScan = 0f;
+            inventoryHash = 0u; // 强制判定为“变了”，让已缓存的材料数立刻刷新
+        }
+
+        // 由 BuildingInfo.GetMaterails 调用（真正要显示材料时）。
+        // 1 秒内重复调用只比较版本号，不会重复扫描；force=true 时跳过节流（点击放置前强制核对）。
+        public void RefreshInventoryIfDue(bool force = false)
+        {
+            if (!force && UnityEngine.Time.unscaledTime < nextInventoryScan)
+                return;
+            nextInventoryScan = UnityEngine.Time.unscaledTime + InventoryScanInterval;
             var player = Manager.main.player;
             if (player == null)
                 return;

@@ -265,36 +265,41 @@ namespace Assets.BuildingBlueprint.Scripts.Core
                 materials = list;
                 this.variations = variations;
             }
-            // 背包或附近箱子一变就重算（BuildingPlaceClient 每 tick 维护 InventoryVersion）
+            // 背包或附近箱子一变就重算；扫描本身由 BuildingPlaceClient 节流到 1 次/秒，
+            // 且只在取材料（真正要显示）时才会触发。
             var client = BuildingPlaceClient.Ins;
-            if (client != null && client.InventoryVersion != countedVersion)
+            if (client != null)
             {
-                countedVersion = client.InventoryVersion;
-                var chests = client.GetNearbyChests();
-                for (int i = 0; i < materials.Count; i++)
+                client.RefreshInventoryIfDue();
+                if (client.InventoryVersion != countedVersion)
                 {
-                    var material = materials[i];
-                    int variation = this.variations[i];
-                    int available = client.GetExistObjectAmount(player.entity, material.objectID, variation);
-                    Entity chest = Entity.Null;
-                    if (chests != null)
+                    countedVersion = client.InventoryVersion;
+                    var chests = client.GetNearbyChests();
+                    for (int i = 0; i < materials.Count; i++)
                     {
-                        for (int c = 0; c < chests.Count; c++)
+                        var material = materials[i];
+                        int variation = this.variations[i];
+                        int available = client.GetExistObjectAmount(player.entity, material.objectID, variation);
+                        Entity chest = Entity.Null;
+                        if (chests != null)
                         {
-                            int inChest = client.GetAmountIn(chests[c], material.objectID, variation);
-                            if (inChest <= 0)
-                                continue;
-                            available += inChest;
-                            // 和原版一样：只标记第一只装着它的箱子
-                            if (chest == Entity.Null)
-                                chest = chests[c];
+                            for (int c = 0; c < chests.Count; c++)
+                            {
+                                int inChest = client.GetAmountIn(chests[c], material.objectID, variation);
+                                if (inChest <= 0)
+                                    continue;
+                                available += inChest;
+                                // 和原版一样：只标记第一只装着它的箱子
+                                if (chest == Entity.Null)
+                                    chest = chests[c];
+                            }
                         }
+                        material.amountAvailable = available;
+                        if (hintOnly[i])
+                            material.amountAvailable = material.amountNeeded;
+                        material.nearbyChestWithMaterial = chest;
+                        material.nearbyChestIcon = ChestIcon(chest);
                     }
-                    material.amountAvailable = available;
-                    if (hintOnly[i])
-                        material.amountAvailable = material.amountNeeded;
-                    material.nearbyChestWithMaterial = chest;
-                    material.nearbyChestIcon = ChestIcon(chest);
                 }
             }
             variations = this.variations;
@@ -320,7 +325,11 @@ namespace Assets.BuildingBlueprint.Scripts.Core
             if (player == null)
                 return true;
             if (recount)
+            {
+                // 放置前强制核对：跳过节流，按当前背包/箱子立刻重数
+                BuildingPlaceClient.Ins?.RefreshInventoryIfDue(true);
                 countedVersion = uint.MaxValue;
+            }
             var list = GetMaterails(out _);
             if (list == null)
                 return true;

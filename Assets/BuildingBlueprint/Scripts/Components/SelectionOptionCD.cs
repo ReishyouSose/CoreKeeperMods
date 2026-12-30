@@ -4,8 +4,10 @@ using Unity.NetCode;
 
 namespace Assets.BuildingBlueprint.Scripts.Components
 {
+    // 只做服务器/客户端之间的 UI 状态同步（Ghost），不进任何存档。
+    // 选择状态（筛选开关、operator、是否放置/展开）本来就不该跟玩家存档走。
     [GhostComponent]
-    public struct SelectionOptionCD : IComponentData, IModSerializable<SelectionOptionSaved>
+    public struct SelectionOptionCD : IComponentData
     {
         [GhostField]
         public SelectionLayer Layer;
@@ -26,22 +28,6 @@ namespace Assets.BuildingBlueprint.Scripts.Components
 
         [GhostField]
         public bool Open;
-
-        public int SaveVersion => 1;
-
-        public SelectionOptionSaved Serialize() => new()
-        {
-            EntityEnabled = EntityEnabled,
-            TileEnabled = TileEnabled,
-        };
-
-        public bool Deserialize(in SelectionOptionSaved saved)
-        {
-            EntityEnabled = saved.EntityEnabled;
-            TileEnabled = saved.TileEnabled;
-            Layer = EntityEnabled && !TileEnabled ? SelectionLayer.Entity : SelectionLayer.Tile;
-            return true;
-        }
 
         public static implicit operator SelectionOperator(SelectionOptionCD cd) =>
             (SelectionOperator)cd.Operator;

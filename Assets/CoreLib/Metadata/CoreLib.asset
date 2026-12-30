@@ -20,7 +20,7 @@ MonoBehaviour:
     disableScripts: 0
     accessesExtraAssemblies: 1
     disableHarmonyPatching: 0
-    requiredOn: 3
+    requiredOn: 0
     files:
     - path: Scripts/UserInterface/UserInterfaceModule.cs
       guid: e3fa4b5f9b94ab04fbdd3f57286d1c92

@@ -15,6 +15,7 @@ MonoBehaviour:
   metadata:
     guid: 88cca6ae6a68467d8a5088ca01274e09
     name: BuildingBlueprint
+    version: 2.0.0
     displayName: 
     skipSafetyChecks: 0
     disableScripts: 0
@@ -96,8 +97,6 @@ MonoBehaviour:
       guid: 71b00a9eb84248c46863e69f7d832ccd
     - path: Scripts/Scripts/Systems/SelectionSaveClient.cs
       guid: cb3c41ef364cc07458aa61d9eb627746
-    - path: Scripts/Scripts/Systems/SelectionOptionSaveSystem.cs
-      guid: 511e27785fbb62e4c83f6925133d3599
     - path: Scripts/Scripts/Systems/SelectionDisplayClient.cs
       guid: 6a30ab275d6ce5040abe45267dbb05ab
     - path: Scripts/Scripts/Systems/BuildingSelectServer.cs
@@ -188,8 +187,6 @@ MonoBehaviour:
       guid: efc992e7eac3ed743b154739f1dfb35e
     - path: Scripts/Scripts/Components/SelectionRPCs.cs
       guid: fb0024390ddec7a44b87476c5580e310
-    - path: Scripts/Scripts/Components/SelectionOptionSaved.cs
-      guid: 5d8d6a04276062c4cb1e132fa98c9f78
     - path: Scripts/Scripts/Components/SelectionOptionCD.cs
       guid: 4271033a4f2dc1b4fa218f769f8d111d
     - path: Scripts/Scripts/Components/PlaceCommandRPC.cs
@@ -242,25 +239,26 @@ MonoBehaviour:
       guid: 
     - path: Scripts/Generated/GhostComponentSerializerCollection.cs
       guid: 
-    - path: Bundles/BuildingBlueprint_Windows.assetbundle
-      guid: 
-    - path: Bundles/BuildingBlueprint_Windows.assetbundle.manifest
-      guid: 
     - path: Bundles/BuildingBlueprint_Linux.assetbundle
       guid: 
     - path: Bundles/BuildingBlueprint_Linux.assetbundle.manifest
+      guid: 
+    - path: Bundles/BuildingBlueprint_Windows.assetbundle
+      guid: 
+    - path: Bundles/BuildingBlueprint_Windows.assetbundle.manifest
       guid: 
     dependencies:
     - modName: CoreLib
       required: 1
   modPath: Assets\BuildingBlueprint
+  steamThumbnailPath: 
   forceReimport: 1
   buildBundles: 1
   cacheBundles: 1
   buildLinux: 1
   assets:
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab
-    hash: B39807D663E7C439D8AE5ECF6FB00EE7A91D76AB891C9618AD307C7C43E91664:3bc2c6b3ede6d8cffcd8e9a2465a02f6
+    hash: FBF432DACB05138A2B4299431B8E7E01D4359A6ED5CCF189B871A72286026F21:b329bc3f5782ae18e72d418b7cb95b04
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab.bak
     hash: 04FA23F2B597262818848E0D119F3CC0E1DF5DDC867FE3504D857A35797E7B29:d88ae6816fed2de003ec11d2012cc17f
   - path: Assets/BuildingBlueprint/BlueprintUI.prefab.preopbak
@@ -374,7 +372,7 @@ MonoBehaviour:
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Refresh.asset
     hash: F350282262B6D1F6BA892AA6E5A662BCC39C4B128A8A77301A5DF7532F03C19C:3268500f8b56e6d0560bfd54ffe03cde
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/Rename.asset
-    hash: A0A7EF1CE52DBB2AB884E0BF7A04A31EBC9AB017EFB3D881936A06C76BAE98CF:226746f0857caca451659e819a5b8edb
+    hash: 9F2CE172C085FCC22FED0288AC0C93B988005AD9CF73C6CC805FED5E53219ADA:62fc18cec0c99b362bfdaa924607bbe8
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_File/ResetCoordinate.asset
     hash: A61D5813A5DCAD5B07F2EB3381DD942FBF32F4CB2471200FA3ACE70154C206BA:583e223321f53ffaf26a578ed9021b1f
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_PlaceOperator/Clockwise.asset
@@ -499,12 +497,14 @@ MonoBehaviour:
     hash: 9ACD3F2D1F34A62F238226756047E4BD6C608B7106D4CB5739D98DEA9C04C26C:4e2c0634762b9386f330ac06ed481114
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Filter.asset
     hash: 9F750E4CE0CB3182EDC4A2DCC6F92B72DF8E4C92BEBD2EDD76BDDB07F4DD05E3:8acdb6b52f1d10684efb91805315d21f
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Redo.asset
+    hash: 9DFD330E923281899395EA0428F9E5A296DC76BE48CBD04F5CD67B10A10BAF73:02993225b6076265fb7a739944cf8f6e
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Skin.asset
     hash: AD6458F78085ADEA4A8F62E25FE2C3AAFB756B028FBCA2B8436515C120A6FC48:f7349e85a637382fbedbacd2301575bd
-  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/TargetSwitch.asset
-    hash: B5ED5B6FEB05AAD755408569B3241131555E09A51812432EBE4CC56031DEE9EE:75349fd998128481b0b27179d998a469
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Tips.asset
-    hash: 15AD451935AE8C3C8B852FDA42A527071ECFD278DB6B8CD16FA80B2B65FDF889:a330efbd4c99c2688b07834af0f61828
+    hash: 2F073EB3C475048685A6BD88BC6825F6A30B83D75774D9C0FA6E1D7135E59520:45b98321aa49be018d8ddf16e55f30bb
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/BuildingBlueprint_UI/Undo.asset
+    hash: E3B4B921CFC3CDC74E586FC68486C0FF82EB83327EBBCFCE6FA30D222F795873:9d59963a6afcf9b60b439e96775cfd80
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Copy.asset
     hash: 38F0CA4DC1DA01CCBEEC38ED3C523B5275DCECE52F098B0E43E8DBE88E25A2CC:d00f0636d392a92d116c660dc64d2332
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_CopyBlueprint.asset
@@ -527,6 +527,8 @@ MonoBehaviour:
     hash: FED5DA7EE34C87839214A676F2AA5170D45FAF5746AFF73C5C1AA673D50AB45B:22fb2c624e8f1b2ce1837cda022bf1a0
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Redo.asset
     hash: C306F29CDD42DA2A8A446176A13D0AC4B721A7A31461FAA70BE82A51EFD6DFB3:1ca2e45d944759027024c04074518534
+  - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Rename.asset
+    hash: CAE32B9CD801247E76616D6DE93F936FABE210226A04CEF51A08D760DE81FED6:2574a2de9a6b1799d8a41c8e342338be
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Rotate.asset
     hash: 8FBECE5BA1C98E28DDE37F5458609AE87746A6BC92C7FE63508FC70FE53B77D1:fbe24511e4c0fd399b82edf26d59981e
   - path: Assets/BuildingBlueprint/Data/TextDataBlock/ControlMapper/BuildingBlueprint_Undo.asset

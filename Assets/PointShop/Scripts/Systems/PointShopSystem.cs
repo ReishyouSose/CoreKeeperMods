@@ -15,13 +15,11 @@ namespace Assets.PointShop.Scripts.Systems
     {
         private static PointShopClient ins;
         private NativeQueue<PointShopRPC> sendQueue;
-        private NativeQueue<BuyFailureRPC> receiveQueue;
         private EntityArchetype archetype;
         protected override void OnCreate()
         {
             ins = this;
             sendQueue = new NativeQueue<PointShopRPC>(Allocator.Persistent);
-            receiveQueue = new NativeQueue<BuyFailureRPC>(Allocator.Persistent);
             archetype = EntityManager.CreateArchetype(typeof(PointShopRPC), typeof(SendRpcCommandRequest));
             base.OnCreate();
         }
@@ -34,40 +32,14 @@ namespace Assets.PointShop.Scripts.Systems
                 ecb.SetComponent(e, rpc);
             }
 
-
-            var receive = receiveQueue;
-            while (receive.TryDequeue(out var failure))
-            {
-                var shop = PointShopUI.Ins;
-                switch (failure.Reason)
-                {
-                    case 0:
-                        shop.WarnNotDefeat();
-                        break;
-                    case 1:
-                        //shop.CurrentShopSlot.WarnNotEnough();
-                        break;
-                }
-            }
-            Entities.ForEach((Entity e, in BuyFailureRPC rpc) =>
-            {
-                ecb.DestroyEntity(e);
-                receive.Enqueue(rpc);
-            })
-                .WithName("ReceiveBuyFailure")
-                .WithBurst()
-                .WithAll<ReceiveRpcCommandRequest>()
-                .Schedule();
-
             base.OnUpdate();
         }
-        public static void TryBuyItem(Entity player, ObjectDataCD item, ObjectID boss, ObtainWay way, int price, bool scale, string zone)
+        public static void TryBuyItem(Entity player, ObjectDataCD item, ObtainWay way, int price, bool scale, string zone)
         {
             ins.sendQueue.Enqueue(new()
             {
                 Player = player,
                 Item = item,
-                Boss = boss,
                 Way = way,
                 Price = price,
                 Scale = scale,
@@ -79,21 +51,13 @@ namespace Assets.PointShop.Scripts.Systems
     [UpdateInGroup(typeof(SimulationSystemGroup))]
     public partial class PointShopServer : PugSimulationSystemBase
     {
-        private ComponentLookup<LocalTransform> transLookup;
-        private BufferLookup<ContainedObjectsBuffer> containedLookup;
-        private BufferLookup<PointCurrencyBuffer> currencyLookup;
         private ComponentLookup<GodModeCD> godModeLookup;
-        private EntityArchetype archetype;
         protected override void OnCreate()
         {
             NeedDatabase();
             RequireForUpdate<KilledEnemiesBuffer>();
             RequireForUpdate<InventoryChangeBuffer>();
-            transLookup = SystemAPI.GetComponentLookup<LocalTransform>();
-            containedLookup = SystemAPI.GetBufferLookup<ContainedObjectsBuffer>();
-            currencyLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
             godModeLookup = SystemAPI.GetComponentLookup<GodModeCD>(true);
-            archetype = EntityManager.CreateArchetype(typeof(BuyFailureRPC), typeof(SendRpcCommandRequest));
             base.OnCreate();
         }
         protected override void OnUpdate()
@@ -103,18 +67,18 @@ namespace Assets.PointShop.Scripts.Systems
             if (!SystemAPI.TryGetSingletonBuffer<KilledEnemiesBuffer>(out var killeds))
                 return;
             var ecb = CreateCommandBuffer();
-            var transLookup = this.transLookup;
-            var containedLookup = this.containedLookup;
-            var currencyLookup = this.currencyLookup;
+            // 原因同 GainPointSystem：lookup 缓存在 OnCreate 会把 chunk 变更版本写成旧值，
+            // 这里又要读又要写积分/背包，所以每帧重新取。
+            var transLookup = SystemAPI.GetComponentLookup<LocalTransform>(true);
+            var containedLookup = SystemAPI.GetBufferLookup<ContainedObjectsBuffer>();
+            var currencyLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
             var godModeLookup = this.godModeLookup;
             var database = this.database;
-            var archetype = this.archetype;
             var coin = PointShop.Coin;
             Entities.ForEach((Entity e, in PointShopRPC rpc, in ReceiveRpcCommandRequest receive) =>
             {
                 ecb.DestroyEntity(e);
                 var player = rpc.Player;
-                var boss = rpc.Boss;
                 bool usePointCoin = rpc.Way == ObtainWay.Old;
                 var price = rpc.Price;
                 // 只有玩家自己开了上帝模式才跳过消耗；创造世界不再等于免费
@@ -153,7 +117,6 @@ namespace Assets.PointShop.Scripts.Systems
                         var currency = coin;
                         if (!InventoryUtility.HasObject(containedLookup, player, currency, price))
                         {
-                            SendFailure(ecb, archetype, 1, receive);
                             return;
                         }
                         inv.Add(new()
@@ -209,7 +172,6 @@ namespace Assets.PointShop.Scripts.Systems
                         }
                         if (!success)
                         {
-                            SendFailure(ecb, archetype, 1, receive);
                             return;
                         }
                     }
@@ -220,12 +182,6 @@ namespace Assets.PointShop.Scripts.Systems
                 .WithBurst()
                 .Schedule();
             base.OnUpdate();
-        }
-        private static void SendFailure(EntityCommandBuffer ecb, EntityArchetype archetype, int reason, ReceiveRpcCommandRequest receive)
-        {
-            var e = ecb.CreateEntity(archetype);
-            ecb.SetComponent(e, new BuyFailureRPC() { Reason = reason });
-            ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = receive.SourceConnection });
         }
         public static void GetExchangePrice(ObtainWay way, out int require, out int count)
         {

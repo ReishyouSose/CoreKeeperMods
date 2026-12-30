@@ -93,7 +93,6 @@ namespace Assets.PointShop.Scripts.UI
             int x = 0, y = 0;
             ObtainWay? shown = null;
             var zoneID = zone.ZoneID;
-            var boss = zone.Boss;
             foreach (var offer in PointShopManager.GetShopItems(zone))
             {
                 if (shown != offer.Way)
@@ -115,7 +114,7 @@ namespace Assets.PointShop.Scripts.UI
                 }
                 slot = slots[x++];
                 var item = offer.Item;
-                slot.SetLimit(zoneID, boss);
+                slot.SetLimit(zoneID);
                 int amount = offer.Amount > 0 ? offer.Amount : item.Amount;
                 slot.SetItem(new ObjectData { objectID = item.ObjectID, variation = item.Variation, amount = amount }, offer.Price, offer.Way, zone.name);
                 slot.transform.SetParent(Content, false);

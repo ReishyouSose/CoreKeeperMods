@@ -27,12 +27,14 @@ namespace Assets.PointShop.Scripts.Core
         private static Dictionary<ObjectID, ChangeVariationWhenContainingObjectAuthoring> changeChests;
         private static Dictionary<ObjectID, GainPointCD> gain;
         internal static Dictionary<ObjectID, Dictionary<FixedString64Bytes, float[]>> lootChance;
+        private static List<ObjectID> craftables;
         internal static void EarlyInit()
         {
             loots = new();
             chests = new();
             changeChests = new();
             gain = new();
+            craftables = new();
             API.Authoring.OnObjectTypeAdded += (entity, authoring, manager) =>
             {
                 if (AnalyzeAuthoring(authoring, out var way, out var zone))
@@ -40,8 +42,26 @@ namespace Assets.PointShop.Scripts.Core
                     GainPointCD _gain = new() { Way = way, Zone = zone };
                     gain.TryAdd(authoring.GetEntityObjectID(), _gain);
                     manager.AddComponentData(entity, _gain);
-                    if (way == ObtainWay.Chest)
-                        manager.AddComponent<CanBeDiscoveredCD>(entity);
+                    switch (way)
+                    {
+                        case ObtainWay.Chest:
+                            manager.AddComponent<CanBeDiscoveredCD>(entity);
+                            break;
+                        case ObtainWay.Boss:
+                            manager.AddBuffer<AttackerTrackBuffer>(entity);
+                            break;
+                    }
+                }
+                if (authoring.TryGetComponent(out RecipeAuthoring recipe))
+                    craftables.Add(recipe.objectToCraft.objectID);
+                if (authoring.TryGetComponent(out CraftingAuthoring craft))
+                {
+                    foreach (var item in craft.canCraftObjects)
+                    {
+                        var modID = API.Authoring.GetObjectID(item.moddedObjectID);
+                        modID = modID == ObjectID.None ? item.objectID : modID;
+                        craftables.Add(modID);
+                    }
                 }
             };
         }
@@ -147,7 +167,7 @@ namespace Assets.PointShop.Scripts.Core
                 return false;
             if (!loots.TryAdd(objID, loot))
             {
-                Debug.LogWarning($"[{objID}] has an another loot at vari {authoring.GetEntityVariation()}");
+                //Debug.LogWarning($"[{objID}] has an another loot at vari {authoring.GetEntityVariation()}");
             }
             return true;
         }
@@ -172,7 +192,8 @@ namespace Assets.PointShop.Scripts.Core
             {
                 if (lootID != LootTableID.Empty && seenTables.Add(lootID))
                 {
-                    var lt = map[lootID];
+                    if (!map.TryGetValue(lootID, out var lt))
+                        return;
                     var (zone, way) = gain;
                     if (TryFromLootTable(lootID, out var lootZone))
                         zone = lootZone;
@@ -292,9 +313,7 @@ namespace Assets.PointShop.Scripts.Core
                 {
                     CurrencyType.EnvironmentChest => ObtainWay.Chest,
                     CurrencyType.BossChest => ObtainWay.Boss,
-                    CurrencyType.PointCoin => ObtainWay.Old,
-                    CurrencyType.OverridePointCoin => ObtainWay.Old,
-                    _ => ObtainWay.Old,
+                    _ => ObtainWay.Explore,
                 };
             }
             foreach (var item in dataBlocks)
@@ -310,19 +329,19 @@ namespace Assets.PointShop.Scripts.Core
                 item.ObjectID = id;
                 bool hasAuthoredZone = item.Zone.TryGet(out var authoredZone);
                 var dataZone = authoredZone.name;
-                var dataWay = CatalogWay(item.Currency);
                 if (hasAuthoredZone && (dataZone == "None" || dataZone == "Meadow"))
                 {
-                    Add(item, dataZone, dataWay, item.Price, item.Amount);
+                    Add(item, dataZone, ObtainWay.Old, item.Price, item.Amount);
                     continue;
                 }
                 if (!lootChance.TryGetValue(id, out var chanceByZone))
                 {
                     if (!hasAuthoredZone)
                     {
-                        Debug.LogWarning("[" + itemName + "] no loot and no zone dataBlock ref");
+                        //Debug.LogWarning("[" + itemName + "] no loot and no zone dataBlock ref");
                         continue;
                     }
+                    var dataWay = CatalogWay(item.Currency);
                     Add(item, dataZone, dataWay, item.Price, item.Amount);
                 }
                 else
@@ -382,6 +401,15 @@ namespace Assets.PointShop.Scripts.Core
                     return a.Item.ObjectID.CompareTo(b.Item.ObjectID);
                 });
             }
+        }
+        public static NativeHashSet<int> GetCraftables()
+        {
+            NativeHashSet<int> obj = new(256, Allocator.Persistent);
+            foreach (var craft in craftables)
+            {
+                obj.Add((int)craft);
+            }
+            return obj;
         }
     }
 }

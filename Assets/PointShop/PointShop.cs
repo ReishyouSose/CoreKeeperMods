@@ -21,15 +21,18 @@ namespace Assets.PointShop
         public static ObjectID WallPointRecorder { get; private set; }
         public static ConfigEntry<bool> ShowSwitch { get; private set; }
         public static ConfigEntry<int> PointMultiplier { get; private set; }
+        public static ConfigEntry<bool> DebugMode { get; private set; }
         public void EarlyInit()
         {
             CoreLibMod.LoadSubmodule(typeof(UserInterfaceModule), typeof(ControlMappingModule));
             ControlMappingModule.AddKeyboardBind(Open, KeyboardKeyCode.P, ModifierKey.Control);
             PointShopManager.EarlyInit();
+            new PointSave().Load();
             API.Authoring.OnObjectTypeAdded += Authoring_OnObjectTypeAdded;
             ConfigFile file = new(nameof(PointShop) + "/Config.cfg", true);
             ShowSwitch = file.Bind("General", nameof(ShowSwitch), true, null, new(ConfigAccessLevel.Client));
             PointMultiplier = file.Bind("General", nameof(PointMultiplier), 1, new(string.Empty, new AcceptableValueRange<int>(1, 3)), new(ConfigAccessLevel.Client));
+            DebugMode = file.Bind("General", nameof(DebugMode), false, null, new(ConfigAccessLevel.Admin));
         }
 
         private void Authoring_OnObjectTypeAdded(Unity.Entities.Entity entity, GameObject authoringData, Unity.Entities.EntityManager entityManager)

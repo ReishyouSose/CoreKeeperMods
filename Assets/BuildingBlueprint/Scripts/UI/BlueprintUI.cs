@@ -34,7 +34,6 @@ namespace Assets.BuildingBlueprint.Scripts.UI
         private bool open;
         // 保存请求已发出，等服务器生成命令回来
         private bool savePending;
-        private float saveRequestTime;
         private const string PopKey = "BuildingBlueprint/NoSelected";
         public GameObject Root => transform.GetChild(0).gameObject;
         // 蓝图界面是否打开（含放置模式）
@@ -108,6 +107,9 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 Marks.MarkBaseDirty();
                 Marks.RebuildNow();
             }
+            // 材料数是被动的：只在显示材料时才重算（1 次/秒）。
+            // 打开界面时清掉节流，保证第一次显示就是当前数量
+            BuildingPlaceClient.Ins?.InvalidateInventory();
 
             if (BBConfig.ClearSelected.Value)
                 ClearRecord();
@@ -267,7 +269,6 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 return;
             // 选区可能整块都在镜头外：不要用本地窗口记录判断空，交给服务器裁决
             savePending = true;
-            saveRequestTime = Time.unscaledTime;
             BuildingSelectClient.SendSave();
         }
 
@@ -332,8 +333,6 @@ namespace Assets.BuildingBlueprint.Scripts.UI
                 return;
             }
             Marks.SetDisplay(SelectHandler.Option.EntityEnabled, SelectHandler.Option.TileEnabled);
-            if (savePending && Time.unscaledTime - saveRequestTime > 5f)
-                savePending = false;
             Marks.Refresh();
             // 存档/放置面板打开时选择面板已隐藏，不要再显示选区 hover
             if (!SelectHandler.gameObject.activeSelf)

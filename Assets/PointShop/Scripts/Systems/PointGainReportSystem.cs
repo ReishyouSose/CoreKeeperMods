@@ -16,7 +16,6 @@ namespace Assets.PointShop.Scripts.Systems
         protected override void OnCreate()
         {
             queue = new(Allocator.Persistent);
-            Enabled = false;
             base.OnCreate();
         }
         protected override void OnUpdate()

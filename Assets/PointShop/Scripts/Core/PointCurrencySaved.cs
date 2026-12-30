@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+using System;
 using Unity.Collections;
 
 namespace Assets.PointShop.Scripts.Core
@@ -14,7 +16,6 @@ namespace Assets.PointShop.Scripts.Core
         public uint Chest;
         public uint Enemy;
         public uint Boss;
-
         public readonly ulong TypeHash => SavedTypeHash;
     }
 }

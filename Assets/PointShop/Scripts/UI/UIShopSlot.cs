@@ -43,7 +43,6 @@ namespace Assets.PointShop.Scripts.UI
         [HideInInspector] public int Price;
         [HideInInspector] public int Zone;
         [HideInInspector] public string ZoneName;
-        [HideInInspector] public ObjectID Boss;
         [HideInInspector] public ObtainWay Way;
 
         public SpriteRenderer ItemIcon;
@@ -58,7 +57,7 @@ namespace Assets.PointShop.Scripts.UI
             var player = Manager.main.player;
             if (player == null)
                 return;
-            PointShopClient.TryBuyItem(player.entity, objectBuffer.objectData, Boss, Way, Price, player.inputModule.IsButtonCurrentlyDown(PlayerInput.InputType.PICK_UP_10), ZoneName);
+            PointShopClient.TryBuyItem(player.entity, objectBuffer.objectData, Way, Price, player.inputModule.IsButtonCurrentlyDown(PlayerInput.InputType.PICK_UP_10), ZoneName);
             AudioManager.Sfx(SfxID.twitch, player.transform.position, 0.1f, 0.55f, 0.1f, true);
         }
         public override void OnRightClicked(bool mod1, bool mod2)
@@ -77,10 +76,9 @@ namespace Assets.PointShop.Scripts.UI
                 }, Price, Way, ZoneName);
             }
         }
-        public void SetLimit(int zone, ObjectID boss)
+        public void SetLimit(int zone)
         {
             Zone = zone;
-            Boss = boss;
         }
         public void SetItem(ObjectData objData, int sellPrice, ObtainWay way, string zoneName)
         {

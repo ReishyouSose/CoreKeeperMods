@@ -8,16 +8,18 @@ namespace Assets.PointShop.Scripts.Systems
     [WorldSystemFilter(WorldSystemFilterFlags.ServerSimulation)]
     public partial class GainPointSystem : PugSimulationSystemBase
     {
-        private BufferLookup<PointCurrencyBuffer> currencyLookup;
-        private ComponentLookup<PlayerGhost> playerLookup;
         private EntityArchetype archetype;
+        private BufferLookup<PointCurrencyBuffer> pointLookup;
+        private ComponentLookup<PlayerGhost> playerLookup;
+        private uint tickRate;
         protected override void OnCreate()
         {
+            pointLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
+            playerLookup = SystemAPI.GetComponentLookup<PlayerGhost>(true);
             EntityManager.CreateSingletonBuffer<GainPointBuffer>("GainPointBuffer");
             RequireForUpdate<GainPointBuffer>();
-            currencyLookup = SystemAPI.GetBufferLookup<PointCurrencyBuffer>();
-            playerLookup = SystemAPI.GetComponentLookup<PlayerGhost>();
             archetype = EntityManager.CreateArchetype(typeof(PointGainReportRPC), typeof(SendRpcCommandRequest));
+            RequireForUpdate<NetworkTime>();
             base.OnCreate();
         }
         protected override void OnUpdate()
@@ -25,16 +27,22 @@ namespace Assets.PointShop.Scripts.Systems
             if (!SystemAPI.TryGetSingletonBuffer<GainPointBuffer>(out var buffer))
                 return;
             int multiplier = PointShop.PointMultiplier.Value;
-            var currencyLookup = this.currencyLookup;
-            var playerLookup = this.playerLookup;
-            var ecb = CreateCommandBuffer();
+            // lookup 必须每帧重新取：BufferLookup 在构造时就把 GlobalSystemVersion 复制成快照，
+            // 缓存在 OnCreate 里的 lookup 写 buffer 时会把 chunk 的变更版本盖成创建时的旧版本。
+            // 那样 ModBufferSerializationSystem 会认为这段 buffer 没变，直接跳过，
+            // 结果存档里写进输出世界上一轮留下的旧积分。
             var archetype = this.archetype;
+            var pointLookup = this.pointLookup;
+            var playerLookup = this.playerLookup;
+            pointLookup.Update(this);
+            var ecb = CreateCommandBuffer();
+            var debugMode = PointShop.DebugMode.Value;
             foreach (var gain in buffer)
             {
                 var player = gain.Player;
                 if (!playerLookup.TryGetComponent(player, out var playerGhost))
                     continue;
-                if (!currencyLookup.TryGetBuffer(gain.Player, out var currencies))
+                if (!pointLookup.TryGetBuffer(gain.Player, out var currencies))
                     continue;
                 var zone = gain.Zone;
                 for (int i = 0; i < currencies.Length; i++)
@@ -76,9 +84,12 @@ namespace Assets.PointShop.Scripts.Systems
                     currency.Enemy += (uint)(enemy * multiplier);
                     currency.Boss += (uint)(boss * multiplier);
                     currencies[i] = currency;
-                    /*Entity e = ecb.CreateEntity(archetype);
-                    ecb.SetComponent(e, new PointGainReportRPC() { Zone = zone, Way = gain.Way });
-                    ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = playerGhost.connection });*/
+                    if (debugMode)
+                    {
+                        Entity e = ecb.CreateEntity(archetype);
+                        ecb.SetComponent(e, new PointGainReportRPC() { Zone = zone, Way = gain.Way });
+                        ecb.SetComponent(e, new SendRpcCommandRequest() { TargetConnection = playerGhost.connection });
+                    }
                     break;
                 }
             }

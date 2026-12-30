@@ -76,3 +76,8 @@ crashlytics-build.properties
 
 # Jetbrains
 .idea/
+
+# Local imported Core Keeper packages
+/Packages/dev.pugstorm.corekeeper.assets/
+/Packages/dev.pugstorm.assetripper/
+/Packages/dev.pugstorm.mod.examples/

@@ -15,13 +15,11 @@ namespace Assets.PointShop.Scripts.Systems
         private static readonly FixedString64Bytes Alien = "Alien";
         private ComponentLookup<PlayerGhost> playerLookup;
         private ComponentLookup<LocalTransform> transLookup;
-        private ComponentLookup<GainPointCD> gainLookup;
         private ComponentLookup<MarkAsAlienCD> alienLookup;
         protected override void OnCreate()
         {
             playerLookup = SystemAPI.GetComponentLookup<PlayerGhost>(true);
             transLookup = SystemAPI.GetComponentLookup<LocalTransform>(true);
-            gainLookup = SystemAPI.GetComponentLookup<GainPointCD>();
             alienLookup = SystemAPI.GetComponentLookup<MarkAsAlienCD>(true);
             RequireForUpdate<GainPointBuffer>();
             base.OnCreate();
@@ -30,7 +28,8 @@ namespace Assets.PointShop.Scripts.Systems
         protected override void OnUpdate()
         {
             var ecb = CreateCommandBuffer();
-            var gainLookup = this.gainLookup;
+            // 写 GainPointCD 也要用当前帧的版本号，否则变更检测会看到旧版本
+            var gainLookup = SystemAPI.GetComponentLookup<GainPointCD>();
             var alienLookup = this.alienLookup;
             var alien = Alien;
             Entities.ForEach((in EnemySpawnerPlatformCD platform) =>
