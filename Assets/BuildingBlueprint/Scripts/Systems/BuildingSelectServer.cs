@@ -937,7 +937,9 @@ namespace Assets.BuildingBlueprint.Scripts.Systems
             {
                 if (authoringData.TryGetComponent(out EntityMonoBehaviourData data))
                 {
-                    if (data.objectInfo.icon == null)
+                    // A dedicated server build has no sprites, so icon is null for almost every prefab there.
+                    // Fall back to PlaceableObjectAuthoring, which marks the objects a player can place.
+                    if (data.objectInfo.icon == null && !authoringData.TryGetComponent<PlaceableObjectAuthoring>(out _))
                         return;
                     if (data.objectInfo.objectType == ObjectType.Critter)
                         return;
